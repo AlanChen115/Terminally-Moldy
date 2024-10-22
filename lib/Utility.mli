@@ -1,3 +1,1 @@
-module type Coordinate = sig
-  type t
-end
+type coordinate = int * int

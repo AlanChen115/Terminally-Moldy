@@ -1,3 +1,1 @@
-module Coordinate = struct
-  type t = int * int
-end
+type coordinate = int * int

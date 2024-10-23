@@ -2,7 +2,9 @@ open Utility
 
 (**OrderedCoord is a module that uses the coordinate type, and adds a compare function
 to make it a Map.OrderedType. Coords are first compared by x coordinates, and if they 
-  are the same, then by Y coordinates. *)
+  are the same, then by Y coordinates.
+
+@author Aiden Caporaso, amc558*)
 module OrderedCoord : Map.OrderedType = struct
   type t = coordinate
 

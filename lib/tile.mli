@@ -27,10 +27,10 @@ type t = {
 
    This is subject to change should we decide to add new fields to the record.*)
 
-val create_empty : unit -> t
-(**[create_empty ()] will return a new empty tile of type Vacant with it's
+val create_empty : t
+(**[create_empty] will return a new empty tile of type Vacant with it's
    representation being entirely spaces.*)
 
-val create_wall : unit -> t
-(**[create_wall ()] will return a new wall tile of type Wall with its sprite
-   being "#####" "#####" on two separate lines. *)
+val create_wall : t
+(**[create_wall] will return a new wall tile of type Wall with its sprite being
+   "#####" "#####" on two separate lines. *)

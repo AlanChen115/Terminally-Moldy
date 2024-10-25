@@ -1,7 +1,9 @@
 (**[tile] is a module with a type [Tile.t] depicting one tile on the map.
 
    Each tile will have a tile_type and a visual representation to be printed out
-   on the board. *)
+   on the board.
+
+   TLDR: a tile has a type and a visual representation stored in a record. *)
 
 type tile_type =
   | Vacant

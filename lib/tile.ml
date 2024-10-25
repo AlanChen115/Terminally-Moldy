@@ -1,8 +1,8 @@
+open Utility
+
 type tile_type =
   | Vacant
   | Wall
-
-type image = string * string
 
 type t = {
   t_type : tile_type;

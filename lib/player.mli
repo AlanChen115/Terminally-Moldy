@@ -1,5 +1,20 @@
 open Utility
 
-type t
+type t = {
+  sprite : image;
+  position : coordinate;
+  facing : direction;
+}
+(**[t] Is a record containing all internal fields of the player. [sprite] is the
+   image used to represent the player. [position] is the current coordinate
+   position of the player.
 
-val get_player_coordinate : t -> coordinate
+   More fields may be added in the future.*)
+
+val blank_player : t
+(**[blank_player] returns a player with all values set to the default value. *)
+
+val create_player_basic : image -> coordinate -> t
+(**[create_player_basic] creates a new player with sprite and a coordinate, with
+   all other fields set to default. A new constructor called create_player may
+   be created to account for new fields. *)

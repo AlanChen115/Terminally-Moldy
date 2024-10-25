@@ -115,3 +115,6 @@ let () =
 
   print_endline
     "__________________________________________________________________________________"
+in
+let _ = Sys.command "clear" in
+print_endline "We found our clearing method, lads."

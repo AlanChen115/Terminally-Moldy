@@ -1,5 +1,6 @@
 open Utility
 open Tile
+open Player
 
 (**OrderedCoord is a module that uses the coordinate type, and adds a compare
    function to make it a Map.OrderedType. Coords are first compared by x
@@ -26,6 +27,7 @@ exception FileNotFound
 let create_board file =
   let loaded_file = Csv.load file in
   let board_data =
+    (*iterates over the csv using index cord system*)
     List.mapi
       (fun y_index lst ->
         List.mapi
@@ -35,5 +37,66 @@ let create_board file =
   in
   Board.of_list (List.flatten board_data)
 
-let get_seen_board brd plyr = failwith "TODO"
-let display_board brd = failwith "TODO"
+(**[text_from_tile] is the text reper of either the top boundry, first or second
+   row, or bottom boundry depented on flag passed in*)
+let text_from_tile (brd : Tile.t Board.t) (cord : coordinate) line =
+  if Board.mem cord brd then
+    match line with
+    | "top" | "bottom" -> " --- "
+    (*Lazy implementation need to accoutn for objects on tile later/remove
+      barriers between walls*)
+    | "row1" -> fst (Board.find cord brd).sprite
+    | "row2" -> snd (Board.find cord brd).sprite
+    | _ -> failwith "Tile Undefined line"
+  else "     "
+
+(**[helper_combo] is the helper function for printable_board_from_list used to
+   help delimit spacing issues printing tiles bigger than 1*)
+let helper_combo output brd x max_x y line =
+  let line_index =
+    match line with
+    | "top" -> 0
+    | "row1" -> 1
+    | "row2" -> 2
+    | "bottom" -> 3
+    | _ -> failwith "Invalid line type"
+  in
+  let if_middle_row = line_index = 1 || line_index = 2 in
+  output.((!y * 3) + line_index) <-
+    (output.((!y * 3) + line_index)
+    ^ (if if_middle_row then "|" else " ")
+    ^ text_from_tile brd (!x, !y) line
+    ^ if if_middle_row && x = ref (max_x - 1) then "|" else "")
+
+(**[printable_board_from_list] ****NEEDS TO BE MODIFIED TO WORK WITH MISSING
+   TILES FOR NON SQUARE BOARDS AND FOR PLAYER NOT SEEN**** given a board, is a
+   string list that can be iterated through and printed out on the main screen*)
+let printable_board_from_list brd max_cord min_cord =
+  let max_x = fst max_cord - fst min_cord + 1 in
+  let max_y = snd max_cord - snd min_cord + 1 in
+  let output = Array.make ((max_y * 3) + 1) "" in
+  let y = ref 0 in
+  while !y < max_y do
+    let x = ref 0 in
+    while !x < max_x do
+      helper_combo output brd x max_x y "top";
+      helper_combo output brd x max_x y "row1";
+      helper_combo output brd x max_x y "row2";
+      if !y = max_y - 1 then helper_combo output brd x max_x y "bottom";
+      x := !x + 1
+    done;
+    y := !y + 1
+  done;
+  Array.to_list output
+
+let display_board brd =
+  let max_cord = fst (Board.max_binding brd) in
+  let min_cord = fst (Board.min_binding brd) in
+  printable_board_from_list brd max_cord min_cord
+
+let get_seen_board brd plyr =
+  let brd =
+    Board.filter (fun (x, y) _ -> Player.vision_function plyr x y) brd
+  in
+  (* let brd = Board.filter (Player.vision_function plyr.facing) in *)
+  brd

@@ -18,3 +18,7 @@ val create_player_basic : ?sprt:image -> coordinate -> t
 (**[create_player_basic] creates a new player with sprite and a coordinate, with
    all other fields set to default. A new constructor called create_player may
    be created to account for new fields. *)
+
+val vision_function : t -> int -> int -> bool
+(**[vision_function] is the function that determines what tiles are viewable
+   from a given orientation from [t] and produces said function*)

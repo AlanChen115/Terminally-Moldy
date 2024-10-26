@@ -7,7 +7,10 @@ type tile_type =
 type t = {
   t_type : tile_type;
   sprite : image;
+  contents : int (*entity*) list;
 }
 
-let create_empty = { t_type = Vacant; sprite = ("     ", "     ") }
-let create_wall = { t_type = Wall; sprite = ("#####", "#####") }
+let create_tile = function
+  | "V" -> { t_type = Vacant; sprite = ("     ", "     "); contents = [] }
+  | "W" -> { t_type = Wall; sprite = ("#####", "#####"); contents = [] }
+  | _ -> failwith "unknown tile type"

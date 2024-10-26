@@ -2,10 +2,10 @@ open OUnit2
 open Cs3110_final_project.Tile
 
 (**[empty_tile] is a vacant tile created for testing. *)
-let empty_tile = Cs3110_final_project.Tile.create_empty
+let empty_tile = Cs3110_final_project.Tile.create_tile "V"
 
 (**[wall_tile] is a wall tile created for testing. *)
-let wall_tile = Cs3110_final_project.Tile.create_wall
+let wall_tile = Cs3110_final_project.Tile.create_tile "W"
 
 (**[tile_tests] is the list of all test cases created for tile. *)
 let tile_tests =

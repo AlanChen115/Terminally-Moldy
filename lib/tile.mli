@@ -18,15 +18,13 @@ type tile_type =
 type t = {
   t_type : tile_type;
   sprite : Utility.image;
+  contents : (*entitty*) int list;
 }
 (**[t] is a record with all relevant data of a tile.
 
    This is subject to change should we decide to add new fields to the record.*)
 
-val create_empty : t
-(**[create_empty] will return a new empty tile of type Vacant with it's
-   representation being entirely spaces.*)
-
-val create_wall : t
-(**[create_wall] will return a new wall tile of type Wall with its sprite being
-   "#####" "#####" on two separate lines. *)
+val create_tile : string -> t
+(**[create] will return a new empty [tile] of type dependent on [string] passed
+   in with name of contents being either: "empty" or "wall" with representation
+   as ' ' or '#'*)

@@ -27,7 +27,7 @@ open Cs3110_final_project.Player
    "__________________________________________________________________________________"
    in let _ = Sys.command "clear" in print_endline "We found our clearing\n
    method, lads." *)
-let () =
+let printBoard i =
   let sample =
     display_board (create_board "data/levels/testroom2.csv")
     (* (get_seen_board (create_board "data/levels/testroom.csv") blank_player)
@@ -36,4 +36,30 @@ let () =
   (* while true do *)
   (* ignore (Sys.command "clear"); *)
   List.iter print_endline sample
+
 (* done *)
+let continue i = print_endline "I don't know what to do with this"
+
+(*reads the terminal for choice by the player*)
+let rec main_menu option =
+  try
+    (*currently calls the printboard function*)
+    if option = "START" then printBoard 1
+      (*calls the continue function doesn't do anything*)
+    else if option = "CONTINUE" then continue 1
+      (*returns a invalid argument and quits the program entirely*)
+    else if option = "QUIT" then invalid_arg "QUIT"
+    else
+      (*tells the user to try again*)
+      let _ = print_endline "Try Again" in
+      main_menu (read_line ())
+  with invalid_arg -> print_endline "Successfully quit"
+
+(*prints out the options of the main menu*)
+let _ =
+  print_endline "Main Menu\n\n";
+  print_endline "START\n";
+  print_endline "CONTINUE\n";
+  print_endline "QUIT\n\n";
+  print_endline "Enter START to start";
+  main_menu (read_line ())

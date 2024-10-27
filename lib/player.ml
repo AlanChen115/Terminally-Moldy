@@ -17,7 +17,7 @@ let blank_player =
 
 (*optional arg as a defualt sprite*)
 let create_player_basic ?(sprt = (" \\^/ ", " /*\\ ")) ?(direction = Up) coor =
-  { sprite = sprt; position = coor; facing = direction }
+  { sprite = sprt; position = coor; facing = direction; visionRadius = 6 }
 
 let vision_function (player : t) =
   match player.facing with

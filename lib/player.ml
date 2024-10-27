@@ -60,3 +60,17 @@ let move movement_direction player =
         create_player_basic (fst player.position + 1, snd player.position)
       else create_player_basic ~direction:Down player.position
   | _ -> invalid_arg "Not a valid direction"
+
+let rec get_row plyr x y : coordinate list =
+  let px, _ = plyr.position in
+  if x >= px + plyr.visionRadius then [ (x, y) ]
+  else (x, y) :: get_row plyr (x + 1) y
+
+let rec get_all_tiles plyr y =
+  let px, py = plyr.position in
+  if y >= py + plyr.visionRadius then
+    [ get_row plyr (px - plyr.visionRadius) y ]
+  else get_row plyr (px - plyr.visionRadius) y :: get_all_tiles plyr (y + 1)
+
+let seen_board plyr =
+  get_all_tiles plyr ((plyr.position |> fst) - plyr.visionRadius)

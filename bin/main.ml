@@ -31,8 +31,8 @@ open Terminal
 let printBoard i =
   let sample =
     display_board (create_board "data/levels/testroom2.csv")
-    (* (get_seen_board (create_board "data/levels/testroom.csv") blank_player)
-       seen_board currently broken*)
+    (* display_board (get_seen_board (create_board "data/levels/testroom2.csv")
+       blank_player) *)
   in
   (* while true do *)
   (* ignore (Sys.command "clear"); *)
@@ -50,20 +50,20 @@ let continue i = print_endline "I don't know what to do with this"
 let rec main_menu option =
   try
     (*currently calls the printboard function*)
-    if option = "START" then printBoard 1
-      (*calls the continue function doesn't do anything*)
-    else if option = "CONTINUE" then continue 1
-      (*returns a invalid argument and quits the program entirely*)
+    if option = "START" then
+      printBoard 1 (*calls the continue function doesn't do anything*)
+    else if option = "CONTINUE" then
+      continue 1 (*returns a invalid argument and quits the program entirely*)
     else if option = "QUIT" then invalid_arg "QUIT"
     else
       (*tells the user to try again*)
       let _ = print_endline "Try Again" in
       main_menu (read_line ())
-  with invalid_arg -> print_endline "Successfully quit"
+  with invalid_arg -> print_endline "Successfully\n\n   quit"
 
 (*prints out the options of the main menu*)
 let _ =
-  print_endline "Main Menu\n\n";
+  print_endline "Main\n\n   Menu\n\n";
   print_endline "START\n";
   print_endline "CONTINUE\n";
   print_endline "QUIT\n\n";

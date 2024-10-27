@@ -61,12 +61,12 @@ let helper_combo output brd x max_x y line =
     | "bottom" -> 3
     | _ -> failwith "Invalid line type"
   in
-  let if_middle_row = line_index = 1 || line_index = 2 in
-  output.((!y * 3) + line_index) <-
-    (output.((!y * 3) + line_index)
-    ^ (if if_middle_row then "|" else " ")
-    ^ text_from_tile brd (!x, !y) line
-    ^ if if_middle_row && x = ref (max_x - 1) then "|" else "")
+  let index = (y * 3) + line_index in
+  let is_middle_row = line_index = 1 || line_index = 2 in
+  let left_border = if is_middle_row then "|" else " " in
+  let right_border = if is_middle_row && x = max_x - 1 then "|" else "" in
+  let tile_text = text_from_tile brd (x, y) line in
+  output.(index) <- output.(index) ^ left_border ^ tile_text ^ right_border
 
 (**[printable_board_from_list] ****NEEDS TO BE MODIFIED TO WORK WITH MISSING
    TILES FOR NON SQUARE BOARDS AND FOR PLAYER NOT SEEN**** given a board, is a
@@ -79,10 +79,8 @@ let printable_board_from_list brd max_cord min_cord =
   while !y < max_y do
     let x = ref 0 in
     while !x < max_x do
-      helper_combo output brd x max_x y "top";
-      helper_combo output brd x max_x y "row1";
-      helper_combo output brd x max_x y "row2";
-      if !y = max_y - 1 then helper_combo output brd x max_x y "bottom";
+      List.iter (helper_combo output brd !x max_x !y) [ "top"; "row1"; "row2" ];
+      if !y = max_y - 1 then helper_combo output brd !x max_x !y "bottom";
       x := !x + 1
     done;
     y := !y + 1

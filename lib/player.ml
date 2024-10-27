@@ -51,4 +51,4 @@ let move movement_direction player =
       if check_player_direction Down player then
         create_player_basic (fst player.position + 1, snd player.position)
       else create_player_basic ~direction:Down player.position
-  | _ -> invalid_arg "QUIT"
+  | _ -> invalid_arg "Not a valid direction"

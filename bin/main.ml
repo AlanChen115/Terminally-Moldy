@@ -39,19 +39,32 @@ let printBoard i =
   List.iter print_endline sample
 
 (* done *)
-let rec start i =
+
+let terminal_width = Size.get_columns ()
+let terminal_height = Size.get_rows ()
+
+let unbox_option = function
+  | Some x -> x
+  | None -> 0
+
+let print_middle str = unbox_option terminal_width - guess_printed_width str
+
+(*Starts the game with the player on the correct square idk if we want the
+  things in here in here*)
+let rec start player =
   let _ = printBoard 1 in
   let movement = read_line () in
-  try move movement (create_player_basic (0, 0)) with invalid_arg -> start 1
+  try move movement player with invalid_arg -> start player
 
+(*Whatever continue is supposed to do *)
 let continue i = print_endline "I don't know what to do with this"
 
 (*reads the terminal for choice by the player*)
 let rec main_menu option =
   try
     (*currently calls the printboard function*)
-    if option = "START" then
-      printBoard 1 (*calls the continue function doesn't do anything*)
+    if option = "START" then printBoard 1
+      (*calls the continue function doesn't do anything*)
     else if option = "CONTINUE" then
       continue 1 (*returns a invalid argument and quits the program entirely*)
     else if option = "QUIT" then invalid_arg "QUIT"

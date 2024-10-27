@@ -3,6 +3,7 @@ open Utility
 type tile_type =
   | Vacant
   | Wall
+  | Void
 
 type t = {
   t_type : tile_type;
@@ -11,6 +12,6 @@ type t = {
 }
 
 let create_tile = function
-  | "V" -> { t_type = Vacant; sprite = ("     ", "     "); contents = [] }
+  | "V" -> { t_type = Vacant; sprite = ("𝃚𝃚𝃚𝃚𝃚", "𝃚𝃚𝃚𝃚𝃚"); contents = [] }
   | "W" -> { t_type = Wall; sprite = ("#####", "#####"); contents = [] }
-  | _ -> failwith "unknown tile type"
+  | _ -> { t_type = Void; sprite = ("     ", "     "); contents = [] }

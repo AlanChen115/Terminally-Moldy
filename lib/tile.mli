@@ -9,6 +9,7 @@ open Utility
 type tile_type =
   | Vacant
   | Wall
+  | Void
       (**[tile_type] is an enumeraton depicting all possible types of tiles in
          the game.
 

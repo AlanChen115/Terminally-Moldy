@@ -1,6 +1,5 @@
 open Cs3110_final_project.Level
 open Cs3110_final_project.Player
-open Terminal
 
 (* let () = let _ = print_endline
    "__________________________________________________________________________________"
@@ -28,9 +27,11 @@ open Terminal
    "__________________________________________________________________________________"
    in let _ = Sys.command "clear" in print_endline "We found our clearing\n
    method, lads." *)
+exception Quit
+
 let printBoard i =
   let sample =
-    display_board (create_board "data/levels/testroom2.csv")
+    display_board (create_board "data/levels/testroom.csv")
     (* display_board (get_seen_board (create_board "data/levels/testroom2.csv")
        blank_player) *)
   in
@@ -54,12 +55,12 @@ let rec main_menu option =
       printBoard 1 (*calls the continue function doesn't do anything*)
     else if option = "CONTINUE" then
       continue 1 (*returns a invalid argument and quits the program entirely*)
-    else if option = "QUIT" then invalid_arg "QUIT"
+    else if option = "QUIT" then raise Quit
     else
       (*tells the user to try again*)
       let _ = print_endline "Try Again" in
       main_menu (read_line ())
-  with invalid_arg -> print_endline "Successfully\n\n   quit"
+  with Quit -> print_endline "Successfully\n\n   quit"
 
 (*prints out the options of the main menu*)
 let _ =

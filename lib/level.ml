@@ -50,9 +50,17 @@ let text_from_tile (brd : Tile.t Board.t) (cord : coordinate) line =
     | _ -> failwith "Tile Undefined line"
   else "     "
 
+let is_tile_void brd (x, y) =
+  if Board.mem (x, y) brd then (Board.find (x, y) brd).t_type = Void else true
+
 (**[helper_combo] is the helper function for printable_board_from_list used to
    help delimit spacing issues printing tiles bigger than 1*)
-let helper_combo output brd x max_x y line =
+let helper_combo output brd x max_x y max_y line =
+  let top_tile_is_void = is_tile_void brd (x, y - 1) in
+  let bottom_tile_is_void = is_tile_void brd (x, y + 1) in
+  let left_tile_is_void = is_tile_void brd (x - 1, y) in
+  let right_tile_is_void = is_tile_void brd (x + 1, y) in
+  let current_tile_is_void = is_tile_void brd (x, y) in
   let line_index =
     match line with
     | "top" -> 0
@@ -63,9 +71,32 @@ let helper_combo output brd x max_x y line =
   in
   let index = (y * 3) + line_index in
   let is_middle_row = line_index = 1 || line_index = 2 in
-  let left_border = if is_middle_row then "|" else " " in
-  let right_border = if is_middle_row && x = max_x - 1 then "|" else "" in
-  let tile_text = text_from_tile brd (x, y) line in
+  let left_border =
+    if
+      is_middle_row
+      && ((not current_tile_is_void)
+         || (current_tile_is_void && not left_tile_is_void))
+    then "|"
+    else " "
+  in
+  let right_border =
+    if
+      is_middle_row
+      && x = max_x - 1
+      && ((not current_tile_is_void)
+         || (current_tile_is_void && not right_tile_is_void))
+    then "|"
+    else ""
+  in
+  let tile_text =
+    match
+      (current_tile_is_void, top_tile_is_void, bottom_tile_is_void, line_index)
+    with
+    | true, true, _, 0 -> "     "
+    | true, _, true, 3 -> "     "
+    | _ -> text_from_tile brd (x, y) line
+  in
+
   output.(index) <- output.(index) ^ left_border ^ tile_text ^ right_border
 
 (**[printable_board_from_list] ****NEEDS TO BE MODIFIED TO WORK WITH MISSING
@@ -79,8 +110,10 @@ let printable_board_from_list brd max_cord min_cord =
   while !y < max_y do
     let x = ref 0 in
     while !x < max_x do
-      List.iter (helper_combo output brd !x max_x !y) [ "top"; "row1"; "row2" ];
-      if !y = max_y - 1 then helper_combo output brd !x max_x !y "bottom";
+      List.iter
+        (helper_combo output brd !x max_x !y max_y)
+        [ "top"; "row1"; "row2" ];
+      if !y = max_y - 1 then helper_combo output brd !x max_x !y max_y "bottom";
       x := !x + 1
     done;
     y := !y + 1

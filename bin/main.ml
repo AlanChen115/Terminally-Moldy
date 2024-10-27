@@ -44,7 +44,7 @@ let rec start i =
   let movement = read_line () in
   try move movement (create_player_basic (0, 0)) with invalid_arg -> start 1
 
-let continue i = print_endline "I don't know what to do with this"
+let continue i = print_endline "I don't know what to do with this."
 
 (*reads the terminal for choice by the player*)
 let rec main_menu option =
@@ -63,9 +63,9 @@ let rec main_menu option =
 
 (*prints out the options of the main menu*)
 let _ =
-  print_endline "Main\n\n   Menu\n\n";
+  print_endline "\n\nMain Menu\n\n";
   print_endline "START\n";
   print_endline "CONTINUE\n";
   print_endline "QUIT\n\n";
   print_endline "Enter START to start";
-  main_menu (read_line ())
+  main_menu (String.uppercase_ascii (read_line ()))

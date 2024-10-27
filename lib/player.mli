@@ -4,6 +4,7 @@ type t = {
   sprite : image;
   position : coordinate;
   facing : direction;
+  visionRadius : int;
 }
 (**[t] Is a record containing all internal fields of the player. [sprite] is the
    image used to represent the player. [position] is the current coordinate
@@ -14,7 +15,8 @@ type t = {
 val blank_player : t
 (**[blank_player] returns a player with all values set to the default value. *)
 
-val create_player_basic : ?sprt:image -> ?direction:direction -> coordinate -> t
+val create_player_basic :
+  ?sprt:image -> ?direction:direction -> ?vR:int -> coordinate -> t
 (**[create_player_basic] creates a new player with sprite and a coordinate, with
    all other fields set to default. A new constructor called create_player may
    be created to account for new fields. *)
@@ -29,3 +31,9 @@ val move : string -> t -> t
    direction specified by [direction] the player will turn in that direction.
    Raises [Invalid Argument] if a valid direction (UP, DOWN, LEFT RIGHT) is not
    passed in *)
+
+val seen_board : t -> coordinate list list
+(**[seen_board t] is the list of all coordinates within the player's vision
+   list.
+
+   Does return coordinates that are not in the map to be filtered externally. *)

@@ -10,8 +10,8 @@ let blank_player =
   { sprite = ("     ", "     "); position = (0, 0); facing = Up }
 
 (*optional arg as a defualt sprite*)
-let create_player_basic ?(sprt = (" \\^/ ", " /*\\ ")) coor =
-  { blank_player with sprite = sprt; position = coor }
+let create_player_basic ?(sprt = (" \\^/ ", " /*\\ ")) ?(direction = Up) coor =
+  { sprite = sprt; position = coor; facing = direction }
 
 let vision_function (player : t) =
   match player.facing with
@@ -29,3 +29,26 @@ let vision_function (player : t) =
       fun x y ->
         (x * x) + (y * y) = 36
         && x > -abs (int_of_float (0.5 *. float_of_int y))
+
+let check_player_direction movement_direction player =
+  movement_direction = player.facing
+
+let move movement_direction player =
+  match movement_direction with
+  | "LEFT" ->
+      if check_player_direction Left player then
+        create_player_basic (fst player.position - 1, snd player.position)
+      else create_player_basic ~direction:Left player.position
+  | "RIGHT" ->
+      if check_player_direction Right player then
+        create_player_basic (fst player.position + 1, snd player.position)
+      else create_player_basic ~direction:Right player.position
+  | "UP" ->
+      if check_player_direction Up player then
+        create_player_basic (fst player.position + 1, snd player.position)
+      else create_player_basic ~direction:Up player.position
+  | "DOWN" ->
+      if check_player_direction Down player then
+        create_player_basic (fst player.position + 1, snd player.position)
+      else create_player_basic ~direction:Down player.position
+  | _ -> invalid_arg "QUIT"

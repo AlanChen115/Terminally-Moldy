@@ -1,5 +1,6 @@
 open Cs3110_final_project.Level
 open Cs3110_final_project.Player
+open Terminal
 
 (* let () = let _ = print_endline
    "__________________________________________________________________________________"
@@ -38,6 +39,11 @@ let printBoard i =
   List.iter print_endline sample
 
 (* done *)
+let rec start i =
+  let _ = printBoard 1 in
+  let movement = read_line () in
+  try move movement (create_player_basic (0, 0)) with invalid_arg -> start 1
+
 let continue i = print_endline "I don't know what to do with this"
 
 (*reads the terminal for choice by the player*)

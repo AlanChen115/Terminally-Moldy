@@ -14,7 +14,7 @@ type t = {
 val blank_player : t
 (**[blank_player] returns a player with all values set to the default value. *)
 
-val create_player_basic : ?sprt:image -> coordinate -> t
+val create_player_basic : ?sprt:image -> ?direction:direction -> coordinate -> t
 (**[create_player_basic] creates a new player with sprite and a coordinate, with
    all other fields set to default. A new constructor called create_player may
    be created to account for new fields. *)
@@ -22,3 +22,10 @@ val create_player_basic : ?sprt:image -> coordinate -> t
 val vision_function : t -> int -> int -> bool
 (**[vision_function] is the function that determines what tiles are viewable
    from a given orientation from [t] and produces said function*)
+
+val move : string -> t -> t
+(**[move direction player] is the [player] such that the player has moved in the
+   [direction] passed into the function. If the player is not facing in the
+   direction specified by [direction] the player will turn in that direction.
+   Raises [Invalid Argument] if a valid direction (UP, DOWN, LEFT RIGHT) is not
+   passed in *)

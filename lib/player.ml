@@ -16,8 +16,9 @@ let blank_player =
   }
 
 (*optional arg as a defualt sprite*)
-let create_player_basic ?(sprt = (" \\^/ ", " /*\\ ")) ?(direction = Up) coor =
-  { sprite = sprt; position = coor; facing = direction; visionRadius = 6 }
+let create_player_basic ?(sprt = (" \\^/ ", " /*\\ ")) ?(direction = Up)
+    ?(vR = 6) coor =
+  { sprite = sprt; position = coor; facing = direction; visionRadius = vR }
 
 let vision_function (player : t) =
   match player.facing with
@@ -63,14 +64,14 @@ let move movement_direction player =
 
 let rec get_row plyr x y : coordinate list =
   let px, _ = plyr.position in
-  if x >= px + plyr.visionRadius then [ (x, y) ]
-  else (x, y) :: get_row plyr (x + 1) y
+  if x <= px - plyr.visionRadius then [ (x, y) ]
+  else (x, y) :: get_row plyr (x - 1) y
 
 let rec get_all_tiles plyr y =
   let px, py = plyr.position in
-  if y >= py + plyr.visionRadius then
-    [ get_row plyr (px - plyr.visionRadius) y ]
-  else get_row plyr (px - plyr.visionRadius) y :: get_all_tiles plyr (y + 1)
+  if y <= py - plyr.visionRadius then
+    [ get_row plyr (px + plyr.visionRadius) y ]
+  else get_row plyr (px + plyr.visionRadius) y :: get_all_tiles plyr (y - 1)
 
 let seen_board plyr =
-  get_all_tiles plyr ((plyr.position |> fst) - plyr.visionRadius)
+  get_all_tiles plyr ((plyr.position |> snd) + plyr.visionRadius)

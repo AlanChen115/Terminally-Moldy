@@ -15,7 +15,8 @@ type t = {
 val blank_player : t
 (**[blank_player] returns a player with all values set to the default value. *)
 
-val create_player_basic : ?sprt:image -> ?direction:direction -> coordinate -> t
+val create_player_basic :
+  ?sprt:image -> ?direction:direction -> ?vR:int -> coordinate -> t
 (**[create_player_basic] creates a new player with sprite and a coordinate, with
    all other fields set to default. A new constructor called create_player may
    be created to account for new fields. *)

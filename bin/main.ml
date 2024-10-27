@@ -47,7 +47,17 @@ let unbox_option = function
   | Some x -> x
   | None -> 0
 
-let print_middle str = unbox_option terminal_width - guess_printed_width str
+let print_middle str =
+  let space_width = guess_printed_width " " in
+  let space_number =
+    ref
+      ((unbox_option terminal_width - guess_printed_width str) / 2 / space_width)
+  in
+  while !space_number > 0 do
+    print_string " ";
+    space_number := !space_number - 1
+  done;
+  print_endline str
 
 (*Starts the game with the player on the correct square idk if we want the
   things in here in here*)
@@ -70,15 +80,16 @@ let rec main_menu option =
     else if option = "QUIT" then invalid_arg "QUIT"
     else
       (*tells the user to try again*)
-      let _ = print_endline "Try Again" in
+      let _ = print_middle "Try Again" in
       main_menu (read_line ())
-  with invalid_arg -> print_endline "Successfully\n\n   quit"
+  with invalid_arg -> print_middle "Successfully quit"
 
 (*prints out the options of the main menu*)
 let _ =
-  print_endline "\n\nMain Menu\n\n";
-  print_endline "START\n";
-  print_endline "CONTINUE\n";
-  print_endline "QUIT\n\n";
-  print_endline "Enter START to start";
+  print_endline "\n\n";
+  print_middle "Main Menu \n\n";
+  print_middle "START\n";
+  print_middle "CONTINUE\n";
+  print_middle "QUIT\n\n";
+  print_middle "Enter START to start";
   main_menu (String.uppercase_ascii (read_line ()))

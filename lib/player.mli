@@ -4,6 +4,7 @@ type t = {
   sprite : image;
   position : coordinate;
   facing : direction;
+  visionRadius : int;
 }
 (**[t] Is a record containing all internal fields of the player. [sprite] is the
    image used to represent the player. [position] is the current coordinate

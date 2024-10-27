@@ -76,9 +76,9 @@ let rec main_menu option =
 
 (*prints out the options of the main menu*)
 let _ =
-  print_endline "Main\n\n   Menu\n\n";
+  print_endline "\n\nMain Menu\n\n";
   print_endline "START\n";
   print_endline "CONTINUE\n";
   print_endline "QUIT\n\n";
   print_endline "Enter START to start";
-  main_menu (read_line ())
+  main_menu (String.uppercase_ascii (read_line ()))

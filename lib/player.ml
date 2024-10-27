@@ -4,30 +4,38 @@ type t = {
   sprite : image;
   position : coordinate;
   facing : direction;
+  visionRadius : int;
 }
 
 let blank_player =
-  { sprite = ("     ", "     "); position = (0, 0); facing = Up }
+  {
+    sprite = ("     ", "     ");
+    position = (0, 0);
+    facing = Up;
+    visionRadius = 6;
+  }
 
 (*optional arg as a defualt sprite*)
 let create_player_basic ?(sprt = (" \\^/ ", " /*\\ ")) ?(direction = Up) coor =
-  { sprite = sprt; position = coor; facing = direction }
+  { sprite = sprt; position = coor; facing = direction; visionRadius = 6 }
 
 let vision_function (player : t) =
   match player.facing with
   | Up ->
       fun x y ->
-        (x * x) + (y * y) = 36 && y > abs (int_of_float (0.5 *. float_of_int x))
+        (x * x) + (y * y) = player.visionRadius
+        && y > abs (int_of_float (0.5 *. float_of_int x))
   | Down ->
       fun x y ->
-        (x * x) + (y * y) = 36
+        (x * x) + (y * y) = player.visionRadius
         && y > -abs (int_of_float (0.5 *. float_of_int x))
   | Left ->
       fun x y ->
-        (x * x) + (y * y) = 36 && x > abs (int_of_float (0.5 *. float_of_int y))
+        (x * x) + (y * y) = player.visionRadius
+        && x > abs (int_of_float (0.5 *. float_of_int y))
   | Right ->
       fun x y ->
-        (x * x) + (y * y) = 36
+        (x * x) + (y * y) = player.visionRadius
         && x > -abs (int_of_float (0.5 *. float_of_int y))
 
 let check_player_direction movement_direction player =

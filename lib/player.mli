@@ -30,3 +30,9 @@ val move : string -> t -> t
    direction specified by [direction] the player will turn in that direction.
    Raises [Invalid Argument] if a valid direction (UP, DOWN, LEFT RIGHT) is not
    passed in *)
+
+val seen_board : t -> coordinate list list
+(**[seen_board t] is the list of all coordinates within the player's vision
+   list.
+
+   Does return coordinates that are not in the map to be filtered externally. *)

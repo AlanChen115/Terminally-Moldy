@@ -2,6 +2,8 @@ open Cs3110_final_project.Level
 open Cs3110_final_project.Player
 open Terminal
 
+exception IncorrectInput
+
 (* let () = let _ = print_endline
    "__________________________________________________________________________________"
    in let _ = print_endline "| |" in let _ = print_endline "| |" in
@@ -28,7 +30,7 @@ open Terminal
    "__________________________________________________________________________________"
    in let _ = Sys.command "clear" in print_endline "We found our clearing\n
    method, lads." *)
-let printBoard i =
+let printBoard print_function =
   let sample =
     display_board (create_board "data/levels/testroom2.csv")
     (* display_board (get_seen_board (create_board "data/levels/testroom2.csv")
@@ -36,7 +38,7 @@ let printBoard i =
   in
   (* while true do *)
   (* ignore (Sys.command "clear"); *)
-  List.iter print_endline sample
+  List.iter print_function sample
 
 (* done *)
 
@@ -61,10 +63,22 @@ let print_middle str =
 
 (*Starts the game with the player on the correct square idk if we want the
   things in here in here*)
-let rec start player =
-  let _ = printBoard 1 in
-  let movement = read_line () in
-  try move movement player with invalid_arg -> start player
+let rec start_game player =
+  let _ =
+    printBoard print_endline;
+    print_endline "Please enter W,A,S,D to move"
+  in
+  let movement = String.uppercase_ascii (read_line ()) in
+  let newBoard movement =
+    match movement with
+    | "W" -> move "UP" player
+    | "A" -> move "LEFT" player
+    | "S" -> move "DOWN" player
+    | "D" -> move "RIGHT" player
+    | _ -> raise IncorrectInput
+  in
+  print_endline "movement done";
+  start_game (newBoard movement)
 
 (*Whatever continue is supposed to do *)
 let continue i = print_endline "I don't know what to do with this"
@@ -73,7 +87,7 @@ let continue i = print_endline "I don't know what to do with this"
 let rec main_menu option =
   try
     (*currently calls the printboard function*)
-    if option = "START" then printBoard 1
+    if option = "START" then start_game (create_player_basic (0, 0))
       (*calls the continue function doesn't do anything*)
     else if option = "CONTINUE" then
       continue 1 (*returns a invalid argument and quits the program entirely*)

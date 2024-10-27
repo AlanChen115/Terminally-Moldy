@@ -1,7 +1,9 @@
 open Cs3110_final_project.Level
 open Cs3110_final_project.Player
+open Terminal
 
 exception IncorrectInput
+exception Quit
 
 (* let () = let _ = print_endline
    "__________________________________________________________________________________"
@@ -29,13 +31,7 @@ exception IncorrectInput
    "__________________________________________________________________________________"
    in let _ = Sys.command "clear" in print_endline "We found our clearing\n
    method, lads." *)
-<<<<<<< HEAD
-exception Quit
-
-let printBoard i =
-=======
 let printBoard print_function =
->>>>>>> refs/remotes/origin/main
   let sample =
     display_board (create_board "data/levels/testroom.csv")
     (* display_board (get_seen_board (create_board "data/levels/testroom2.csv")
@@ -101,11 +97,7 @@ let rec main_menu option =
       (*tells the user to try again*)
       let _ = print_middle "Try Again" in
       main_menu (read_line ())
-<<<<<<< HEAD
-  with Quit -> print_endline "Successfully\n\n   quit"
-=======
-  with invalid_arg -> print_middle "Successfully quit"
->>>>>>> refs/remotes/origin/main
+  with Quit -> print_endline "Successfully   quit"
 
 (*prints out the options of the main menu*)
 let _ =

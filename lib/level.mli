@@ -32,3 +32,5 @@ val move : direction -> Player.t -> 'a board -> Player.t
    direction. If the tile the player tries to move to is not vacant, player will
    stay in the same position. Raises [Invalid Argument] if a valid direction
    (UP, DOWN, LEFT RIGHT) is not passed in *)
+
+val print_bindings : 'a board -> unit

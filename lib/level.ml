@@ -126,7 +126,17 @@ let display_board brd =
   printable_board_from_list brd max_cord min_cord
 
 let get_seen_board (brd : 'a board) (plyr : Player.t) : 'a board =
-  failwith "TODO"
+  let px, py = plyr.position in
+  let seen_board = ref Board.empty in
+  for x = 0 - plyr.visionRadius to plyr.visionRadius do
+    for y = 0 - plyr.visionRadius to plyr.visionRadius do
+      seen_board :=
+        match Board.find_opt (px + x, py + y) brd with
+        | None -> Board.add (px + x, py + y) (create_tile " ") !seen_board
+        | Some t -> Board.add (px + x, py + y) t !seen_board
+    done
+  done;
+  !seen_board
 
 let check_player_direction movement_direction player (brd : 'a board) =
   let px, py = player.position in
@@ -180,3 +190,9 @@ let move movement_direction player brd =
           (fst player.position, snd player.position + 1)
           ~direction:Down
       else create_player_basic ~direction:Down player.position
+
+let print_bindings brd =
+  Board.iter
+    (fun (x, y) value ->
+      print_endline ("(" ^ string_of_int x ^ "," ^ string_of_int y ^ ")"))
+    brd

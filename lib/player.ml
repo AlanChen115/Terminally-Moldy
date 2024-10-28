@@ -17,7 +17,7 @@ let blank_player =
 
 (*optional arg as a defualt sprite*)
 let create_player_basic ?(sprt = (" \\^/ ", " /*\\ ")) ?(direction = Up)
-    ?(vR = 6) coor =
+    ?(vR = 4) coor =
   { sprite = sprt; position = coor; facing = direction; visionRadius = vR }
 
 let vision_function (player : t) =

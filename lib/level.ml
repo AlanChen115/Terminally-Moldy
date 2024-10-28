@@ -125,9 +125,42 @@ let display_board brd =
   let min_cord = fst (Board.min_binding brd) in
   printable_board_from_list brd max_cord min_cord
 
-let get_seen_board brd plyr =
-  let brd =
-    Board.filter (fun (x, y) _ -> Player.vision_function plyr x y) brd
-  in
-  (* let brd = Board.filter (Player.vision_function plyr.facing) in *)
-  brd
+let display_seen_board (brd : 'a board) plyr =
+  let px, py = plyr.position in
+  for i = 0 - plyr.visionRadius to plyr.visionRadius do
+    Printf.printf " _____"
+  done;
+  print_endline "";
+  Printf.printf "|";
+  for y = 0 - plyr.visionRadius to plyr.visionRadius do
+    for x = 0 - plyr.visionRadius to plyr.visionRadius do
+      let current_tile = Board.find_opt (px + x, py + y) brd in
+      match current_tile with
+      | None -> Printf.printf "     |"
+      | Some t ->
+          if (x, y) = (0, 0) then Printf.printf "%s" (fst plyr.sprite ^ "|")
+          else
+            Printf.printf "%s"
+              ("("
+              ^ string_of_int (px + x)
+              ^ ","
+              ^ string_of_int (py + y)
+              ^ ")" ^ "|")
+    done;
+    print_endline "";
+    Printf.printf "|";
+    for x = 0 - plyr.visionRadius to plyr.visionRadius do
+      let current_tile = Board.find_opt (px + x, py + y) brd in
+      match current_tile with
+      | None -> Printf.printf "     |"
+      | Some t ->
+          if (x, y) = (0, 0) then Printf.printf "%s" (snd plyr.sprite ^ "|")
+          else Printf.printf "%s" (snd t.sprite ^ "|")
+    done;
+    print_endline "";
+    for x = 0 - plyr.visionRadius to plyr.visionRadius do
+      Printf.printf " _____"
+    done;
+    print_endline "";
+    Printf.printf "|"
+  done

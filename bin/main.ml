@@ -67,7 +67,7 @@ let print_middle str =
   things in here in here*)
 let rec start_game player =
   let _ =
-    printBoard print_endline;
+    display_seen_board (create_board "data/levels/testroom2.csv") player;
     print_endline "Please enter W,A,S,D to move"
   in
   let movement = String.uppercase_ascii (read_line ()) in
@@ -89,7 +89,7 @@ let continue i = print_endline "I don't know what to do with this"
 let rec main_menu option =
   try
     (*currently calls the printboard function*)
-    if option = "START" then start_game (create_player_basic (0, 0))
+    if option = "START" then start_game (create_player_basic (2, 2))
       (*calls the continue function doesn't do anything*)
     else if option = "CONTINUE" then
       continue 1 (*returns a invalid argument and quits the program entirely*)

@@ -18,8 +18,8 @@ val create_board : string -> 'a board
    based on data in that file. *)
 
 val get_seen_board : 'a board -> Player.t -> 'a board
-(**[get_board board player] Given the position of a player and a board, print
-   out the board that can be seen by the player. *)
+(**[get_board board player] Given the position of a player and a board, return a
+   sub-board containing all tiles visible to the player.. *)
 
 val display_board : 'a board -> string list
 (**[display_board] given any board (collection of tiles) return a printable
@@ -34,3 +34,4 @@ val move : direction -> Player.t -> 'a board -> Player.t
    (UP, DOWN, LEFT RIGHT) is not passed in *)
 
 val print_bindings : 'a board -> unit
+(**[print_bindings brd] prints all coordinate bindings of a board.*)

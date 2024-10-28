@@ -1,7 +1,7 @@
 open Utility
 
 type t = {
-  sprite : image;
+  sprite : directionalImage;
   position : coordinate;
   facing : direction;
   visionRadius : int;
@@ -9,15 +9,29 @@ type t = {
 
 let blank_player =
   {
-    sprite = ("     ", "     ");
+    sprite =
+      {
+        upSprite = ("     ", "     ");
+        rightSprite = ("     ", "     ");
+        leftSprite = ("     ", "     ");
+        downSprite = ("     ", "     ");
+      };
     position = (0, 0);
     facing = Up;
     visionRadius = 6;
   }
 
+let default_sprite =
+  {
+    upSprite = (" |^| ", " /-\\ ");
+    rightSprite = (" \\__\\", " /--/");
+    leftSprite = ("/__/ ", "\\--\\ ");
+    downSprite = (" \\-/ ", " |v| ");
+  }
+
 (*optional arg as a defualt sprite*)
-let create_player_basic ?(sprt = (" \\^/ ", " /*\\ ")) ?(direction = Up)
-    ?(vR = 4) coor =
+let create_player_basic ?(sprt = default_sprite) ?(direction = Up) ?(vR = 4)
+    coor =
   { sprite = sprt; position = coor; facing = direction; visionRadius = vR }
 
 let vision_function (player : t) =
@@ -46,19 +60,27 @@ let move movement_direction player =
   match movement_direction with
   | Left ->
       if check_player_direction Left player then
-        create_player_basic (fst player.position - 1, snd player.position)
+        create_player_basic
+          (fst player.position - 1, snd player.position)
+          ~direction:Left
       else create_player_basic ~direction:Left player.position
   | Right ->
       if check_player_direction Right player then
-        create_player_basic (fst player.position + 1, snd player.position)
+        create_player_basic
+          (fst player.position + 1, snd player.position)
+          ~direction:Right
       else create_player_basic ~direction:Right player.position
   | Up ->
       if check_player_direction Up player then
-        create_player_basic (fst player.position, snd player.position - 1)
+        create_player_basic
+          (fst player.position, snd player.position - 1)
+          ~direction:Up
       else create_player_basic ~direction:Up player.position
   | Down ->
       if check_player_direction Down player then
-        create_player_basic (fst player.position, snd player.position + 1)
+        create_player_basic
+          (fst player.position, snd player.position + 1)
+          ~direction:Down
       else create_player_basic ~direction:Down player.position
 
 let rec get_row plyr x y : coordinate list =
@@ -74,3 +96,10 @@ let rec get_all_tiles plyr y =
 
 let seen_board plyr =
   get_all_tiles plyr ((plyr.position |> snd) + plyr.visionRadius)
+
+let get_sprite plyr =
+  match plyr.facing with
+  | Up -> plyr.sprite.upSprite
+  | Down -> plyr.sprite.downSprite
+  | Left -> plyr.sprite.leftSprite
+  | Right -> plyr.sprite.rightSprite

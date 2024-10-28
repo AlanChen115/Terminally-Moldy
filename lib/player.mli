@@ -1,7 +1,7 @@
 open Utility
 
 type t = {
-  sprite : image;
+  sprite : directionalImage;
   position : coordinate;
   facing : direction;
   visionRadius : int;
@@ -16,7 +16,7 @@ val blank_player : t
 (**[blank_player] returns a player with all values set to the default value. *)
 
 val create_player_basic :
-  ?sprt:image -> ?direction:direction -> ?vR:int -> coordinate -> t
+  ?sprt:directionalImage -> ?direction:direction -> ?vR:int -> coordinate -> t
 (**[create_player_basic] creates a new player with sprite and a coordinate, with
    all other fields set to default. A new constructor called create_player may
    be created to account for new fields. *)
@@ -37,3 +37,7 @@ val seen_board : t -> coordinate list list
    list.
 
    Does return coordinates that are not in the map to be filtered externally. *)
+
+val get_sprite : t -> image
+(**[get_sprite] t returns the corresponding sprite based on the way the entity
+   is facing. *)

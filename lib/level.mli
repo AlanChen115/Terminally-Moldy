@@ -18,9 +18,8 @@ val create_board : string -> 'a board
    based on data in that file. *)
 
 val display_seen_board : 'a board -> Player.t -> unit
-(**[display_board board player] Given the position of a player, return board of
-   tiles that the player can see. These are the tiles in the player's vision. By
-   defualt, the player can only see 1 tile around them and a radius of 6*)
+(**[display_board board player] Given the position of a player and a board,
+   print out the board that can be seen by the player. *)
 
 val display_board : 'a board -> string list
 (**[display_board] given any board (collection of tiles) return a printable

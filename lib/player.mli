@@ -25,13 +25,6 @@ val vision_function : t -> int -> int -> bool
 (**[vision_function] is the function that determines what tiles are viewable
    from a given orientation from [t] and produces said function*)
 
-val move : direction -> t -> t
-(**[move direction player] is the [player] such that the player has moved in the
-   [direction] passed into the function. If the player is not facing in the
-   direction specified by [direction] the player will turn in that direction.
-   Raises [Invalid Argument] if a valid direction (UP, DOWN, LEFT RIGHT) is not
-   passed in *)
-
 val seen_board : t -> coordinate list list
 (**[seen_board t] is the list of all coordinates within the player's vision
    list.

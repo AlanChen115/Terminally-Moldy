@@ -201,3 +201,56 @@ let display_seen_board (brd : 'a board) plyr =
     print_endline "";
     Printf.printf "|"
   done
+
+let check_player_direction movement_direction player (brd : 'a board) =
+  let px, py = player.position in
+  movement_direction = player.facing
+  &&
+  match movement_direction with
+  | Up -> (
+      match Board.find_opt (px, py - 1) brd with
+      | None -> false
+      | Some x when x.t_type != Vacant -> false
+      | _ -> true)
+  | Down -> (
+      match Board.find_opt (px, py + 1) brd with
+      | None -> false
+      | Some x when x.t_type != Vacant -> false
+      | _ -> true)
+  | Right -> (
+      match Board.find_opt (px + 1, py) brd with
+      | None -> false
+      | Some x when x.t_type != Vacant -> false
+      | _ -> true)
+  | Left -> (
+      match Board.find_opt (px - 1, py) brd with
+      | None -> false
+      | Some x when x.t_type != Vacant -> false
+      | _ -> true)
+
+let move movement_direction player brd =
+  match movement_direction with
+  | Left ->
+      if check_player_direction Left player brd then
+        create_player_basic
+          (fst player.position - 1, snd player.position)
+          ~direction:Left
+      else create_player_basic ~direction:Left player.position
+  | Right ->
+      if check_player_direction Right player brd then
+        create_player_basic
+          (fst player.position + 1, snd player.position)
+          ~direction:Right
+      else create_player_basic ~direction:Right player.position
+  | Up ->
+      if check_player_direction Up player brd then
+        create_player_basic
+          (fst player.position, snd player.position - 1)
+          ~direction:Up
+      else create_player_basic ~direction:Up player.position
+  | Down ->
+      if check_player_direction Down player brd then
+        create_player_basic
+          (fst player.position, snd player.position + 1)
+          ~direction:Down
+      else create_player_basic ~direction:Down player.position

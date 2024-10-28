@@ -24,3 +24,11 @@ val display_seen_board : 'a board -> Player.t -> unit
 val display_board : 'a board -> string list
 (**[display_board] given any board (collection of tiles) return a printable
    String List List *)
+
+val move : direction -> Player.t -> 'a board -> Player.t
+(**[move direction player board] is the [player] such that the player has moved
+   in the [direction] passed into the function. If the player is not facing in
+   the direction specified by [direction] the player will turn in that
+   direction. If the tile the player tries to move to is not vacant, player will
+   stay in the same position. Raises [Invalid Argument] if a valid direction
+   (UP, DOWN, LEFT RIGHT) is not passed in *)

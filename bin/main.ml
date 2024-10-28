@@ -66,17 +66,18 @@ let print_middle str =
 (*Starts the game with the player on the correct square idk if we want the
   things in here in here*)
 let rec start_game player =
+  let brd = create_board "data/levels/testroom3.csv" in
   let _ =
-    display_seen_board (create_board "data/levels/testroom3.csv") player;
+    display_seen_board brd player;
     print_endline "Please enter W,A,S,D to move"
   in
   let movement = String.uppercase_ascii (read_line ()) in
   let newBoard movement =
     match String.uppercase_ascii movement with
-    | "W" -> move Up player
-    | "A" -> move Left player
-    | "S" -> move Down player
-    | "D" -> move Right player
+    | "W" -> move Up player brd
+    | "A" -> move Left player brd
+    | "S" -> move Down player brd
+    | "D" -> move Right player brd
     | _ -> raise IncorrectInput
   in
   print_endline "movement done";

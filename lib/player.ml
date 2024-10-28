@@ -53,36 +53,6 @@ let vision_function (player : t) =
         (x * x) + (y * y) = player.visionRadius
         && x > -abs (int_of_float (0.5 *. float_of_int y))
 
-let check_player_direction movement_direction player =
-  movement_direction = player.facing
-
-let move movement_direction player =
-  match movement_direction with
-  | Left ->
-      if check_player_direction Left player then
-        create_player_basic
-          (fst player.position - 1, snd player.position)
-          ~direction:Left
-      else create_player_basic ~direction:Left player.position
-  | Right ->
-      if check_player_direction Right player then
-        create_player_basic
-          (fst player.position + 1, snd player.position)
-          ~direction:Right
-      else create_player_basic ~direction:Right player.position
-  | Up ->
-      if check_player_direction Up player then
-        create_player_basic
-          (fst player.position, snd player.position - 1)
-          ~direction:Up
-      else create_player_basic ~direction:Up player.position
-  | Down ->
-      if check_player_direction Down player then
-        create_player_basic
-          (fst player.position, snd player.position + 1)
-          ~direction:Down
-      else create_player_basic ~direction:Down player.position
-
 let rec get_row plyr x y : coordinate list =
   let px, _ = plyr.position in
   if x <= px - plyr.visionRadius then [ (x, y) ]

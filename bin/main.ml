@@ -78,7 +78,7 @@ let rec start_game player =
     | "A" -> move Left player brd
     | "S" -> move Down player brd
     | "D" -> move Right player brd
-    | _ -> raise IncorrectInput
+    | _ -> player
   in
   print_endline "movement done";
   start_game (newBoard movement)

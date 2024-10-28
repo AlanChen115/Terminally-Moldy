@@ -188,7 +188,7 @@ let display_seen_board (brd : 'a board) plyr =
         | None, None when y <> plyr.visionRadius -> "      "
         | Some t1, Some t2
           when t1.t_type = Void && t2.t_type = Void && x <> plyr.visionRadius ->
-            "     "
+            "      "
         | Some t1, Some t2
           when t1.t_type = Void && t2.t_type = Void && y <> plyr.visionRadius ->
             "      "

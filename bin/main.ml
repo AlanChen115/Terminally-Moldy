@@ -66,7 +66,7 @@ let print_middle str =
 (*Starts the game with the player on the correct square idk if we want the
   things in here in here*)
 let rec start_game player =
-  let brd = create_board "data/levels/hallofdaedalus.csv" in
+  let brd = create_board "data/levels/thebridge.csv" in
   let _ =
     display_seen_board brd player;
     print_endline "Please enter W,A,S,D to move"

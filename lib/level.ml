@@ -126,6 +126,7 @@ let display_board brd =
   printable_board_from_list brd max_cord min_cord
 
 let display_seen_board (brd : 'a board) plyr =
+  let _ = Sys.command "clear" in
   let px, py = plyr.position in
   for i = 0 - plyr.visionRadius to plyr.visionRadius do
     Printf.printf " _____"
@@ -139,13 +140,7 @@ let display_seen_board (brd : 'a board) plyr =
       | None -> Printf.printf "     |"
       | Some t ->
           if (x, y) = (0, 0) then Printf.printf "%s" (fst plyr.sprite ^ "|")
-          else
-            Printf.printf "%s"
-              ("("
-              ^ string_of_int (px + x)
-              ^ ","
-              ^ string_of_int (py + y)
-              ^ ")" ^ "|")
+          else Printf.printf "%s" (fst t.sprite ^ "|")
     done;
     print_endline "";
     Printf.printf "|";

@@ -137,7 +137,18 @@ let display_seen_board (brd : 'a board) plyr =
     for x = 0 - plyr.visionRadius to plyr.visionRadius do
       let current_tile = Board.find_opt (px + x, py + y) brd in
       match current_tile with
-      | None -> Printf.printf "     |"
+      | None ->
+          Printf.printf "%s"
+            (match Board.find_opt (px + x + 1, py + y) brd with
+            | None when x <> plyr.visionRadius -> "      "
+            | Some t when t.t_type = Void && plyr.visionRadius <> x -> "      "
+            | _ -> "     |")
+      | Some t when t.t_type = Void ->
+          Printf.printf "%s"
+            (match Board.find_opt (px + x + 1, py + y) brd with
+            | None when x <> plyr.visionRadius -> "      "
+            | Some t when t.t_type = Void && plyr.visionRadius <> x -> "      "
+            | _ -> "     |")
       | Some t ->
           if (x, y) = (0, 0) then Printf.printf "%s" (fst plyr.sprite ^ "|")
           else Printf.printf "%s" (fst t.sprite ^ "|")
@@ -147,14 +158,43 @@ let display_seen_board (brd : 'a board) plyr =
     for x = 0 - plyr.visionRadius to plyr.visionRadius do
       let current_tile = Board.find_opt (px + x, py + y) brd in
       match current_tile with
-      | None -> Printf.printf "     |"
+      | None ->
+          Printf.printf "%s"
+            (match Board.find_opt (px + x + 1, py + y) brd with
+            | None when x <> plyr.visionRadius -> "      "
+            | Some t1 when t1.t_type = Void && x <> plyr.visionRadius ->
+                "      "
+            | _ -> "     |")
+      | Some t when t.t_type = Void ->
+          Printf.printf "%s"
+            (match Board.find_opt (px + x + 1, py + y) brd with
+            | None when x <> plyr.visionRadius -> "      "
+            | Some t1 when t1.t_type = Void && x <> plyr.visionRadius ->
+                "      "
+            | _ -> "     |")
       | Some t ->
           if (x, y) = (0, 0) then Printf.printf "%s" (snd plyr.sprite ^ "|")
           else Printf.printf "%s" (snd t.sprite ^ "|")
     done;
     print_endline "";
     for x = 0 - plyr.visionRadius to plyr.visionRadius do
-      Printf.printf " _____"
+      Printf.printf "%s"
+        (match
+           ( Board.find_opt (px + x, py + y) brd,
+             Board.find_opt (px + x, py + y + 1) brd )
+         with
+        | None, None when y <> plyr.visionRadius -> "      "
+        | Some t1, Some t2
+          when t1.t_type = Void && t2.t_type = Void && x <> plyr.visionRadius ->
+            "     "
+        | Some t1, Some t2
+          when t1.t_type = Void && t2.t_type = Void && y <> plyr.visionRadius ->
+            "      "
+        | None, Some t2 when t2.t_type = Void && y <> plyr.visionRadius ->
+            "      "
+        | Some t1, None when t1.t_type = Void && y <> plyr.visionRadius ->
+            "      "
+        | _, _ -> " _____")
     done;
     print_endline "";
     Printf.printf "|"

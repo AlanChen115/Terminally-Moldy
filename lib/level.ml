@@ -150,7 +150,8 @@ let display_seen_board (brd : 'a board) plyr =
             | Some t when t.t_type = Void && plyr.visionRadius <> x -> "      "
             | _ -> "     |")
       | Some t ->
-          if (x, y) = (0, 0) then Printf.printf "%s" (fst plyr.sprite ^ "|")
+          if (x, y) = (0, 0) then
+            Printf.printf "%s" (fst (Player.get_sprite plyr) ^ "|")
           else Printf.printf "%s" (fst t.sprite ^ "|")
     done;
     print_endline "";
@@ -173,7 +174,8 @@ let display_seen_board (brd : 'a board) plyr =
                 "      "
             | _ -> "     |")
       | Some t ->
-          if (x, y) = (0, 0) then Printf.printf "%s" (snd plyr.sprite ^ "|")
+          if (x, y) = (0, 0) then
+            Printf.printf "%s" (snd (Player.get_sprite plyr) ^ "|")
           else Printf.printf "%s" (snd t.sprite ^ "|")
     done;
     print_endline "";

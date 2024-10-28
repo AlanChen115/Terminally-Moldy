@@ -125,82 +125,8 @@ let display_board brd =
   let min_cord = fst (Board.min_binding brd) in
   printable_board_from_list brd max_cord min_cord
 
-let display_seen_board (brd : 'a board) plyr =
-  let _ = Sys.command "clear" in
-  let px, py = plyr.position in
-  for i = 0 - plyr.visionRadius to plyr.visionRadius do
-    Printf.printf " _____"
-  done;
-  print_endline "";
-  Printf.printf "|";
-  for y = 0 - plyr.visionRadius to plyr.visionRadius do
-    for x = 0 - plyr.visionRadius to plyr.visionRadius do
-      let current_tile = Board.find_opt (px + x, py + y) brd in
-      match current_tile with
-      | None ->
-          Printf.printf "%s"
-            (match Board.find_opt (px + x + 1, py + y) brd with
-            | None when x <> plyr.visionRadius -> "      "
-            | Some t when t.t_type = Void && plyr.visionRadius <> x -> "      "
-            | _ -> "     |")
-      | Some t when t.t_type = Void ->
-          Printf.printf "%s"
-            (match Board.find_opt (px + x + 1, py + y) brd with
-            | None when x <> plyr.visionRadius -> "      "
-            | Some t when t.t_type = Void && plyr.visionRadius <> x -> "      "
-            | _ -> "     |")
-      | Some t ->
-          if (x, y) = (0, 0) then
-            Printf.printf "%s" (fst (Player.get_sprite plyr) ^ "|")
-          else Printf.printf "%s" (fst t.sprite ^ "|")
-    done;
-    print_endline "";
-    Printf.printf "|";
-    for x = 0 - plyr.visionRadius to plyr.visionRadius do
-      let current_tile = Board.find_opt (px + x, py + y) brd in
-      match current_tile with
-      | None ->
-          Printf.printf "%s"
-            (match Board.find_opt (px + x + 1, py + y) brd with
-            | None when x <> plyr.visionRadius -> "      "
-            | Some t1 when t1.t_type = Void && x <> plyr.visionRadius ->
-                "      "
-            | _ -> "     |")
-      | Some t when t.t_type = Void ->
-          Printf.printf "%s"
-            (match Board.find_opt (px + x + 1, py + y) brd with
-            | None when x <> plyr.visionRadius -> "      "
-            | Some t1 when t1.t_type = Void && x <> plyr.visionRadius ->
-                "      "
-            | _ -> "     |")
-      | Some t ->
-          if (x, y) = (0, 0) then
-            Printf.printf "%s" (snd (Player.get_sprite plyr) ^ "|")
-          else Printf.printf "%s" (snd t.sprite ^ "|")
-    done;
-    print_endline "";
-    for x = 0 - plyr.visionRadius to plyr.visionRadius do
-      Printf.printf "%s"
-        (match
-           ( Board.find_opt (px + x, py + y) brd,
-             Board.find_opt (px + x, py + y + 1) brd )
-         with
-        | None, None when y <> plyr.visionRadius -> "      "
-        | Some t1, Some t2
-          when t1.t_type = Void && t2.t_type = Void && x <> plyr.visionRadius ->
-            "      "
-        | Some t1, Some t2
-          when t1.t_type = Void && t2.t_type = Void && y <> plyr.visionRadius ->
-            "      "
-        | None, Some t2 when t2.t_type = Void && y <> plyr.visionRadius ->
-            "      "
-        | Some t1, None when t1.t_type = Void && y <> plyr.visionRadius ->
-            "      "
-        | _, _ -> " _____")
-    done;
-    print_endline "";
-    Printf.printf "|"
-  done
+let get_seen_board (brd : 'a board) (plyr : Player.t) : 'a board =
+  failwith "TODO"
 
 let check_player_direction movement_direction player (brd : 'a board) =
   let px, py = player.position in

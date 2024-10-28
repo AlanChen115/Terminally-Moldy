@@ -24,6 +24,12 @@ type 'a board = Tile.t Board.t
 
 exception FileNotFound
 
+let print_bindings brd =
+  Board.iter
+    (fun (x, y) value ->
+      print_endline ("(" ^ string_of_int x ^ "," ^ string_of_int y ^ ")"))
+    brd
+
 let create_board file =
   let loaded_file = Csv.load file in
   let board_data =
@@ -53,14 +59,34 @@ let text_from_tile (brd : Tile.t Board.t) (cord : coordinate) line =
 let is_tile_void brd (x, y) =
   if Board.mem (x, y) brd then (Board.find (x, y) brd).t_type = Void else true
 
+(**[get_player_sprite] is the sprite (top or bottom) of a player depeding on
+   orientation, it is also a small helper function to prevent [helper_combo]
+   from getting too big*)
+let get_player_sprite player = function
+  | 1 -> (
+      match player.facing with
+      | Up -> fst player.sprite.upSprite
+      | Down -> fst player.sprite.downSprite
+      | Left -> fst player.sprite.leftSprite
+      | Right -> fst player.sprite.rightSprite)
+  | 2 -> (
+      match player.facing with
+      | Up -> snd player.sprite.upSprite
+      | Down -> snd player.sprite.downSprite
+      | Left -> snd player.sprite.leftSprite
+      | Right -> snd player.sprite.rightSprite)
+  | _ -> failwith "undefined line in player sprite"
+
 (**[helper_combo] is the helper function for printable_board_from_list used to
    help delimit spacing issues printing tiles bigger than 1*)
-let helper_combo output brd x max_x y max_y line =
+let helper_combo output brd x max_x min_x y max_y min_y player line =
+  let player_present = player.position = (x, y) in
   let top_tile_is_void = is_tile_void brd (x, y - 1) in
   let bottom_tile_is_void = is_tile_void brd (x, y + 1) in
   let left_tile_is_void = is_tile_void brd (x - 1, y) in
   let right_tile_is_void = is_tile_void brd (x + 1, y) in
   let current_tile_is_void = is_tile_void brd (x, y) in
+  let y_offset = -min_y in
   let line_index =
     match line with
     | "top" -> 0
@@ -69,7 +95,7 @@ let helper_combo output brd x max_x y max_y line =
     | "bottom" -> 3
     | _ -> failwith "Invalid line type"
   in
-  let index = (y * 3) + line_index in
+  let index = (abs (y + y_offset) * 3) + line_index in
   let is_middle_row = line_index = 1 || line_index = 2 in
   let left_border =
     if
@@ -81,8 +107,7 @@ let helper_combo output brd x max_x y max_y line =
   in
   let right_border =
     if
-      is_middle_row
-      && x = max_x - 1
+      is_middle_row && x = max_x
       && ((not current_tile_is_void)
          || (current_tile_is_void && not right_tile_is_void))
     then "|"
@@ -90,10 +115,16 @@ let helper_combo output brd x max_x y max_y line =
   in
   let tile_text =
     match
-      (current_tile_is_void, top_tile_is_void, bottom_tile_is_void, line_index)
+      ( player_present,
+        current_tile_is_void,
+        top_tile_is_void,
+        bottom_tile_is_void,
+        line_index )
     with
-    | true, true, _, 0 -> "     "
-    | true, _, true, 3 -> "     "
+    | true, _, _, _, 1 -> get_player_sprite player 1
+    | true, _, _, _, 2 -> get_player_sprite player 2
+    | _, true, true, _, 0 -> "     "
+    | _, true, _, true, 3 -> "     "
     | _ -> text_from_tile brd (x, y) line
   in
 
@@ -102,28 +133,27 @@ let helper_combo output brd x max_x y max_y line =
 (**[printable_board_from_list] ****NEEDS TO BE MODIFIED TO WORK WITH MISSING
    TILES FOR NON SQUARE BOARDS AND FOR PLAYER NOT SEEN**** given a board, is a
    string list that can be iterated through and printed out on the main screen*)
-let printable_board_from_list brd max_cord min_cord =
-  let max_x = fst max_cord - fst min_cord + 1 in
-  let max_y = snd max_cord - snd min_cord + 1 in
-  let output = Array.make ((max_y * 3) + 1) "" in
-  let y = ref 0 in
-  while !y < max_y do
-    let x = ref 0 in
-    while !x < max_x do
+let printable_board_of_list brd max_cord min_cord player =
+  let max_x = fst max_cord in
+  let min_x = fst min_cord in
+  let max_y = snd max_cord in
+  let min_y = snd min_cord in
+  let output = Array.make (((max_y - min_y + 1) * 3) + 1) "" in
+  for y = min_y to max_y do
+    for x = min_x to max_x do
       List.iter
-        (helper_combo output brd !x max_x !y max_y)
+        (helper_combo output brd x max_x min_x y max_y min_y player)
         [ "top"; "row1"; "row2" ];
-      if !y = max_y - 1 then helper_combo output brd !x max_x !y max_y "bottom";
-      x := !x + 1
-    done;
-    y := !y + 1
+      if y = max_y then
+        helper_combo output brd x max_x min_x y max_y min_y player "bottom"
+    done
   done;
   Array.to_list output
 
-let display_board brd =
+let display_board ?(player = create_player_basic (0, 0)) brd =
   let max_cord = fst (Board.max_binding brd) in
   let min_cord = fst (Board.min_binding brd) in
-  printable_board_from_list brd max_cord min_cord
+  printable_board_of_list brd max_cord min_cord player
 
 let get_seen_board (brd : 'a board) (plyr : Player.t) : 'a board =
   let px, py = plyr.position in
@@ -190,9 +220,3 @@ let move movement_direction player brd =
           (fst player.position, snd player.position + 1)
           ~direction:Down
       else create_player_basic ~direction:Down player.position
-
-let print_bindings brd =
-  Board.iter
-    (fun (x, y) value ->
-      print_endline ("(" ^ string_of_int x ^ "," ^ string_of_int y ^ ")"))
-    brd

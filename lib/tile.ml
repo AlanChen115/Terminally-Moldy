@@ -12,6 +12,6 @@ type t = {
 }
 
 let create_tile = function
-  | "V" -> { t_type = Vacant; sprite = (".....", "....."); contents = [] }
+  | "V" -> { t_type = Vacant; sprite = ("·····", "·····"); contents = [] }
   | "W" -> { t_type = Wall; sprite = ("#####", "#####"); contents = [] }
   | _ -> { t_type = Void; sprite = ("     ", "     "); contents = [] }

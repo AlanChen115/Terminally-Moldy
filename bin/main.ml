@@ -63,14 +63,29 @@ let print_middle str =
   done;
   print_endline str
 
+let level_select () =
+  let _ = Sys.command "clear" in
+  let _ =
+    print_endline
+      "1) testroom1\n\n2) testroom2 \n\n3) testroom3 \n\n4) hall of daedalus"
+  in
+  let choice = read_int () in
+  match choice with
+  | 1 -> "data/levels/testroom.csv"
+  | 2 -> "data/levels/testroom2.csv"
+  | 3 -> "data/levels/testroom3.csv"
+  | 4 -> "data/levels/hallofdaedalus.csv"
+  | _ -> "data/levels/hallofdaedalus.csv"
+
 (*Starts the game with the player on the correct square idk if we want the
   things in here in here*)
-let rec start_game player =
-  let brd = create_board "data/levels/hallofdaedalus.csv" in
+let rec start_game player brd =
   let _ =
     display_seen_board brd player;
-    print_endline "Please enter W,A,S,D to move"
+    print_endline "Please enter W,A,S,D to move";
+    print_endline "Please enter quit to quit the game"
   in
+
   let movement = String.uppercase_ascii (read_line ()) in
   let newBoard movement =
     match String.uppercase_ascii movement with
@@ -78,10 +93,11 @@ let rec start_game player =
     | "A" -> move Left player brd
     | "S" -> move Down player brd
     | "D" -> move Right player brd
+    | "QUIT" -> raise Quit
     | _ -> raise IncorrectInput
   in
-  print_endline "movement done";
-  start_game (newBoard movement)
+  try start_game (newBoard movement) brd
+  with IncorrectInput -> start_game player brd
 
 (*Whatever continue is supposed to do *)
 let continue i = print_endline "I don't know what to do with this"
@@ -90,7 +106,8 @@ let continue i = print_endline "I don't know what to do with this"
 let rec main_menu option =
   try
     (*currently calls the printboard function*)
-    if option = "START" then start_game (create_player_basic (0, 0))
+    if option = "START" then
+      start_game (create_player_basic (0, 0)) (create_board (level_select ()))
       (*calls the continue function doesn't do anything*)
     else if option = "CONTINUE" then
       continue 1 (*returns a invalid argument and quits the program entirely*)

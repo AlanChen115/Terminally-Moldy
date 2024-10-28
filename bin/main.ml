@@ -1,5 +1,6 @@
 open Cs3110_final_project.Level
 open Cs3110_final_project.Player
+open Cs3110_final_project.Utility
 open Terminal
 
 exception IncorrectInput
@@ -71,11 +72,11 @@ let rec start_game player =
   in
   let movement = String.uppercase_ascii (read_line ()) in
   let newBoard movement =
-    match movement with
-    | "W" -> move "UP" player
-    | "A" -> move "LEFT" player
-    | "S" -> move "DOWN" player
-    | "D" -> move "RIGHT" player
+    match String.uppercase_ascii movement with
+    | "W" -> move Up player
+    | "A" -> move Left player
+    | "S" -> move Down player
+    | "D" -> move Right player
     | _ -> raise IncorrectInput
   in
   print_endline "movement done";

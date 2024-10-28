@@ -44,23 +44,22 @@ let check_player_direction movement_direction player =
 
 let move movement_direction player =
   match movement_direction with
-  | "LEFT" ->
+  | Left ->
       if check_player_direction Left player then
         create_player_basic (fst player.position - 1, snd player.position)
       else create_player_basic ~direction:Left player.position
-  | "RIGHT" ->
+  | Right ->
       if check_player_direction Right player then
         create_player_basic (fst player.position + 1, snd player.position)
       else create_player_basic ~direction:Right player.position
-  | "UP" ->
+  | Up ->
       if check_player_direction Up player then
         create_player_basic (fst player.position, snd player.position + 1)
       else create_player_basic ~direction:Up player.position
-  | "DOWN" ->
+  | Down ->
       if check_player_direction Down player then
         create_player_basic (fst player.position, snd player.position - 1)
       else create_player_basic ~direction:Down player.position
-  | _ -> invalid_arg "Not a valid direction"
 
 let rec get_row plyr x y : coordinate list =
   let px, _ = plyr.position in

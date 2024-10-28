@@ -54,11 +54,11 @@ let move movement_direction player =
       else create_player_basic ~direction:Right player.position
   | Up ->
       if check_player_direction Up player then
-        create_player_basic (fst player.position, snd player.position + 1)
+        create_player_basic (fst player.position, snd player.position - 1)
       else create_player_basic ~direction:Up player.position
   | Down ->
       if check_player_direction Down player then
-        create_player_basic (fst player.position, snd player.position - 1)
+        create_player_basic (fst player.position, snd player.position + 1)
       else create_player_basic ~direction:Down player.position
 
 let rec get_row plyr x y : coordinate list =

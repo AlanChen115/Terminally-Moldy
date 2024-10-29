@@ -67,7 +67,12 @@ let level_select () =
   let _ = Sys.command "clear" in
   let _ =
     print_endline
-      "1) testroom1\n\n2) testroom2 \n\n3) testroom3 \n\n4) hall of daedalus"
+      "1) testroom1\n\n\
+       2) testroom2 \n\n\
+       3) testroom3 \n\n\
+       4) hall of daedalus\n\n\
+       5 True Hall of Daedalus\n\n\
+       6)The Bridge"
   in
   let choice = read_int () in
   match choice with
@@ -75,6 +80,8 @@ let level_select () =
   | 2 -> "data/levels/testroom2.csv"
   | 3 -> "data/levels/testroom3.csv"
   | 4 -> "data/levels/hallofdaedalus.csv"
+  | 5 -> "data/levels/truehallofdaedalus.csv"
+  | 6 -> "data/levels/thebridge.csv"
   | _ -> "data/levels/hallofdaedalus.csv"
 
 (*Starts the game with the player on the correct square idk if we want the

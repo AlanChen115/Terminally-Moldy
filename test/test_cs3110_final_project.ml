@@ -1,12 +1,52 @@
 open OUnit2
 open Cs3110_final_project.Tile
 open Cs3110_final_project.Player
+open Cs3110_final_project.Level
 
 (**[empty_tile] is a vacant tile created for testing. *)
 let empty_tile = Cs3110_final_project.Tile.create_tile "V"
 
 (**[wall_tile] is a wall tile created for testing. *)
 let wall_tile = Cs3110_final_project.Tile.create_tile "W"
+
+(**[string_of_list] is the string reper of [lst]*)
+let rec string_of_list lst = "[" ^ String.concat "; " lst ^ "]"
+
+(**[comma_removed_csv] is the [csv_location] in lines with the commas removed*)
+let comma_removed_csv csv_location =
+  let loaded_file = List.flatten (Csv.load csv_location) in
+  let split_file = List.map (fun x -> String.split_on_char ',' x) loaded_file in
+  List.flatten split_file
+
+(**[count_characters_in_string_list] helper function that counts the number of
+   [char] in a given [str_list]*)
+let count_characters_in_string_list char str_list =
+  List.fold_left
+    (fun acc line -> acc + (List.length (String.split_on_char char line) - 1))
+    0 str_list
+
+(**[end2end_count_board_test] is an end to end test comparing the actual [char]
+   in the board printout with an expected number from the [csv_location]*)
+let end2end_count_board_test name csv_location char =
+  let printout_equiv =
+    match char with
+    | 'W' -> '#'
+    | 'V' -> '\xb7'
+    | _ -> failwith "unknown char in end2end_count_board_test"
+  in
+  name >:: fun _ ->
+  let expected_count =
+    count_characters_in_string_list char (comma_removed_csv csv_location)
+  in
+  let actual_count =
+    count_characters_in_string_list printout_equiv
+      (display_board (create_board csv_location))
+  in
+  let player_modif_for_empty = if char = 'V' then 10 else 0 in
+  (* *10 for 10 symbols per tile on an empty map *)
+  assert_equal
+    ((expected_count * 10) - player_modif_for_empty)
+    actual_count ~printer:string_of_int
 
 (**[tile_tests] is the list of all test cases created for tile. *)
 let tile_tests =
@@ -16,12 +56,33 @@ let tile_tests =
            let _ =
              assert_equal Cs3110_final_project.Tile.Vacant empty_tile.t_type
            in
-           assert_equal ("     ", "     ") empty_tile.sprite );
+           assert_equal ("·····", "·····") empty_tile.sprite );
          ( "Wall Tile Correct Contents" >:: fun _ ->
            let _ =
              assert_equal Cs3110_final_project.Tile.Wall wall_tile.t_type
            in
            assert_equal ("#####", "#####") wall_tile.sprite );
+         (*need to compile below tests for readbiltiy later*)
+         end2end_count_board_test "testroom 'W' " "../data/levels/testroom.csv"
+           'W';
+         end2end_count_board_test "testroom2 'W' "
+           "../data/levels/testroom2.csv" 'W';
+         end2end_count_board_test "testroom3 'W' "
+           "../data/levels/testroom3.csv" 'W';
+         end2end_count_board_test "thebridge 'W' "
+           "../data/levels/thebridge.csv" 'W';
+         end2end_count_board_test "truehallofdaedalus 'W' "
+           "../data/levels/truehallofdaedalus.csv" 'W';
+         end2end_count_board_test "testroom 'V' " "../data/levels/testroom.csv"
+           'V';
+         end2end_count_board_test "testroom2 'V' "
+           "../data/levels/testroom2.csv" 'V';
+         end2end_count_board_test "testroom3 'V' "
+           "../data/levels/testroom3.csv" 'V';
+         end2end_count_board_test "thebridge 'V' "
+           "../data/levels/thebridge.csv" 'V';
+         end2end_count_board_test "truehallofdaedalus 'V' "
+           "../data/levels/truehallofdaedalus.csv" 'V';
        ]
 
 (**[ex_tests] is a placeholder list of tests to demonstrate how we should merge

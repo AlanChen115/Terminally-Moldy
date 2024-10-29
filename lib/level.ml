@@ -113,7 +113,7 @@ let printable_board_of_list brd max_cord min_cord player =
   done;
   Array.to_list output
 
-let display_board ?(player = create_player_basic (0, 0)) brd =
+let display_board ?(player = create_player_basic ~vR:50 (0, 0)) brd =
   let max_cord = fst (Board.max_binding brd) in
   let min_cord = fst (Board.min_binding brd) in
   printable_board_of_list brd max_cord min_cord player

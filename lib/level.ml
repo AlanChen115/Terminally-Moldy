@@ -43,13 +43,13 @@ let create_board file =
   in
   Board.of_list (List.flatten board_data)
 
-(**[text_from_tile] is the text reper of either the top boundry, first or second
-   row, or bottom boundry depented on flag passed in*)
+(**[text_from_tile] is the text repr of either the top boundary, first or second
+   row, or bottom boundary depended on flag passed in*)
 let text_from_tile (brd : Tile.t Board.t) (cord : coordinate) line =
   if Board.mem cord brd then
     match line with
     | "top" | "bottom" -> " --- "
-    (*Lazy implementation need to accoutn for objects on tile later/remove
+    (*Lazy implementation need to account for objects on tile later/remove
       barriers between walls*)
     | "row1" -> fst (Board.find cord brd).sprite
     | "row2" -> snd (Board.find cord brd).sprite
@@ -121,8 +121,8 @@ let display_board ?(player = create_player_basic (0, 0)) brd =
 let get_seen_board (brd : 'a board) (plyr : Player.t) : 'a board =
   let px, py = plyr.position in
   let seen_board = ref Board.empty in
-  for x = 0 - plyr.visionRadius to plyr.visionRadius do
-    for y = 0 - plyr.visionRadius to plyr.visionRadius do
+  for x = -plyr.visionRadius to plyr.visionRadius do
+    for y = -plyr.visionRadius to plyr.visionRadius do
       seen_board :=
         match Board.find_opt (px + x, py + y) brd with
         | None -> Board.add (px + x, py + y) (create_tile " ") !seen_board
@@ -139,23 +139,19 @@ let check_player_direction movement_direction player (brd : 'a board) =
   | Up -> (
       match Board.find_opt (px, py - 1) brd with
       | None -> false
-      | Some x when x.t_type != Vacant -> false
-      | _ -> true)
+      | Some x -> x.t_type = Vacant)
   | Down -> (
       match Board.find_opt (px, py + 1) brd with
       | None -> false
-      | Some x when x.t_type != Vacant -> false
-      | _ -> true)
+      | Some x -> x.t_type = Vacant)
   | Right -> (
       match Board.find_opt (px + 1, py) brd with
       | None -> false
-      | Some x when x.t_type != Vacant -> false
-      | _ -> true)
+      | Some x -> x.t_type = Vacant)
   | Left -> (
       match Board.find_opt (px - 1, py) brd with
       | None -> false
-      | Some x when x.t_type != Vacant -> false
-      | _ -> true)
+      | Some x -> x.t_type = Vacant)
 
 let move movement_direction player brd =
   match movement_direction with

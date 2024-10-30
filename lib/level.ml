@@ -139,19 +139,19 @@ let check_player_direction movement_direction player (brd : 'a board) =
   | Up -> (
       match Board.find_opt (px, py - 1) brd with
       | None -> false
-      | Some x -> x.t_type = Vacant)
+      | Some x -> x.t_type = Vacant || x.t_type = Finish)
   | Down -> (
       match Board.find_opt (px, py + 1) brd with
       | None -> false
-      | Some x -> x.t_type = Vacant)
+      | Some x -> x.t_type = Vacant || x.t_type = Finish)
   | Right -> (
       match Board.find_opt (px + 1, py) brd with
       | None -> false
-      | Some x -> x.t_type = Vacant)
+      | Some x -> x.t_type = Vacant || x.t_type = Finish)
   | Left -> (
       match Board.find_opt (px - 1, py) brd with
       | None -> false
-      | Some x -> x.t_type = Vacant)
+      | Some x -> x.t_type = Vacant || x.t_type = Finish)
 
 let move movement_direction player brd =
   match movement_direction with

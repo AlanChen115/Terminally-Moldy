@@ -10,6 +10,7 @@ type tile_type =
   | Vacant
   | Wall
   | Void
+  | Finish
       (**[tile_type] is an enumeraton depicting all possible types of tiles in
          the game.
 

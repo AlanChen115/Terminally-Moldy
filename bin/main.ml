@@ -39,7 +39,7 @@ let printBoard brd player print_function =
        blank_player) *)
   in
   (* while true do *)
-  (* ignore (Sys.command "clear"); *)
+  ignore (Sys.command "clear");
   List.iter print_function sample
 
 (* done *)

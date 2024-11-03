@@ -5,6 +5,7 @@ open Terminal
 
 exception IncorrectInput
 exception Quit
+exception Back
 
 (* let () = let _ = print_endline
    "__________________________________________________________________________________"
@@ -97,7 +98,8 @@ let rec start_game player brd =
   let _ =
     printBoard (get_seen_board brd player) player print_endline;
     print_endline "Please enter W, A, S, D to move";
-    print_endline "Please enter 'quit' to quit the game"
+    print_endline
+      "Please enter 'quit' to quit the game or back to return to main menu"
   in
   let movement = String.uppercase_ascii (read_line ()) in
   let newBoard movement =
@@ -107,6 +109,7 @@ let rec start_game player brd =
     | "S" -> move Down player brd
     | "D" -> move Right player brd
     | "QUIT" -> raise Quit
+    | "BACK" -> raise Back
     | _ -> raise IncorrectInput
   in
   try start_game (newBoard movement) brd
@@ -143,7 +146,9 @@ let rec main_menu () =
       let _ = print_middle "Unknown input, please try again." in
       Thread.delay 1.0;
       main_menu ()
-  with Quit -> print_endline "Successfully quit."
+  with
+  | Quit -> print_endline "Successfully quit."
+  | Back -> main_menu ()
 
 (* Starts the program. Can choose different driver code in the future once the
    real game is in place. *)

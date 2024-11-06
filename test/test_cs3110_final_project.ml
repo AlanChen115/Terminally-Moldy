@@ -2,6 +2,8 @@ open OUnit2
 open Cs3110_final_project.Tile
 open Cs3110_final_project.Player
 open Cs3110_final_project.Level
+open Cs3110_final_project
+open QCheck
 
 (**[empty_tile] is a vacant tile created for testing. *)
 let empty_tile = Cs3110_final_project.Tile.create_tile "V"
@@ -47,6 +49,45 @@ let end2end_count_board_test name csv_location char =
   assert_equal
     ((expected_count * 10) - player_modif_for_empty)
     actual_count ~printer:string_of_int
+
+(**[movement_check] is the check that given a random [map_code] it generates the
+   map then for [n] movments the player moves around, then ensures they are not
+   on a void tile*)
+let movement_check (map_code, n) =
+  let map_location =
+    match map_code with
+    | 1 -> "../data/levels/testroom.csv"
+    | 2 -> "../data/levels/testroom2.csv"
+    | 3 -> "../data/levels/testroom3.csv"
+    | 4 -> "../data/levels/hallofdaedalus.csv"
+    | 5 -> "../data/levels/truehallofdaedalus.csv"
+    | _ -> "../data/levels/thebridge.csv"
+  in
+  let player = ref (create_player_basic (0, 0)) in
+  let board = create_board map_location in
+  for i = 0 to n do
+    let direc =
+      match Random.int_in_range ~min:1 ~max:4 with
+      | 1 -> Utility.Up
+      | 2 -> Utility.Right
+      | 3 -> Utility.Down
+      | _ -> Utility.Left
+    in
+    player := move direc !player board
+  done;
+  match get_tile !player.position board with
+  | Some tile -> tile.t_type != Void
+  | None -> false
+
+let test_movement =
+  Random.self_init ();
+
+  let gen = tup2 (1 -- 6) (1 -- 1000) in
+  Test.make ~count:20000
+    ~name:
+      "Checks that one a random map, moving some amount of directions, the \
+       player is on a valid spot"
+    gen movement_check
 
 (**[tile_tests] is the list of all test cases created for tile. *)
 let tile_tests =
@@ -100,3 +141,4 @@ let test_room =
 
 let tests = [ ex_tests; tile_tests ]
 let _ = List.iter run_test_tt_main tests
+let () = QCheck_runner.run_tests_main [ test_movement ]

@@ -43,6 +43,8 @@ let create_board file =
   in
   Board.of_list (List.flatten board_data)
 
+let get_tile cord bord = Board.find_opt cord bord
+
 (**[text_from_tile] is the text repr of either the top boundary, first or second
    row, or bottom boundary depended on flag passed in*)
 let text_from_tile (brd : Tile.t Board.t) (cord : coordinate) line =

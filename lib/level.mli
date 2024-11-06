@@ -17,6 +17,9 @@ val create_board : string -> 'a board
 (**[create_board] given a string file location, will attempt to create the level
    based on data in that file. *)
 
+val get_tile : coordinate -> 'a board -> Tile.t option
+(**[get_tile] is the tile at the passed in cord system from board*)
+
 val get_seen_board : 'a board -> Player.t -> 'a board
 (**[get_board board player] Given the position of a player and a board, return a
    sub-board containing all tiles visible to the player.. *)

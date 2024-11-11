@@ -45,21 +45,27 @@ let create_board file =
 
 let get_tile cord bord = Board.find_opt cord bord
 
+let is_void brd (x, y) =
+  if Board.mem (x, y) brd then (Board.find (x, y) brd).t_type = Void else true
+
 (**[text_from_tile] is the text repr of either the top boundary, first or second
    row, or bottom boundary depended on flag passed in*)
 let text_from_tile (brd : Tile.t Board.t) (cord : coordinate) line =
-  if Board.mem cord brd then
+  if is_void brd cord then
+    match line with
+    | "bottom" -> " --- "
+    | "row1" | "row2" -> "     "
+    | "top" -> if is_void brd (fst cord, snd cord - 1) then "     " else " ^^^ "
+    | _ -> failwith "Unknown tile line type."
+  else if Board.mem cord brd then
     match line with
     | "top" | "bottom" -> " --- "
     (*Lazy implementation need to account for objects on tile later/remove
       barriers between walls*)
     | "row1" -> fst (Board.find cord brd).sprite
     | "row2" -> snd (Board.find cord brd).sprite
-    | _ -> failwith "Tile Undefined line"
+    | _ -> failwith "Unknown tile line type."
   else "     "
-
-let is_void brd (x, y) =
-  if Board.mem (x, y) brd then (Board.find (x, y) brd).t_type = Void else true
 
 (**[helper_combo] is the helper function for printable_board_from_list used to
    help delimit spacing issues printing tiles bigger than 1*)

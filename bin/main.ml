@@ -33,7 +33,7 @@ exception Back
    "__________________________________________________________________________________"
    in let _ = Sys.command "clear" in print_endline "We found our clearing\n
    method, lads." *)
-let printBoard brd player print_function =
+let print_board brd player print_function =
   let sample =
     display_board ~player brd
     (* display_board (get_seen_board (create_board "data/levels/testroom2.csv")
@@ -96,7 +96,7 @@ let rec level_select () =
   things in here in here*)
 let rec start_game player brd =
   let _ =
-    printBoard (get_seen_board brd player) player print_endline;
+    print_board (get_seen_board brd player) player print_endline;
     print_endline "Please enter W, A, S, D to move";
     print_endline
       "Please enter 'quit' to quit the game or back to return to main menu"

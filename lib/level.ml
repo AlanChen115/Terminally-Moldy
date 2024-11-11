@@ -106,6 +106,48 @@ let horizontal_line_merge brd x y =
       | Finish | Void -> " "
       | Vacant -> "·"
 
+let has_neighboring brd x y =
+  (Board.mem (x, y) brd && (Board.find (x, y) brd).t_type != Void)
+  || (Board.mem (x + 1, y) brd && (Board.find (x + 1, y) brd).t_type != Void)
+  || (Board.mem (x, y + 1) brd && (Board.find (x, y + 1) brd).t_type != Void)
+  || Board.mem (x + 1, y + 1) brd
+     && (Board.find (x + 1, y + 1) brd).t_type != Void
+
+let get_corner_piece brd x y =
+  let top_left =
+    if Board.mem (x, y) brd then Board.find (x, y) brd else create_tile "VOID"
+  in
+  let top_right =
+    if Board.mem (x + 1, y) brd then Board.find (x + 1, y) brd
+    else create_tile "VOID"
+  in
+  let bottom_left =
+    if Board.mem (x, y + 1) brd then Board.find (x, y + 1) brd
+    else create_tile "VOID"
+  in
+  let bottom_right =
+    if Board.mem (x + 1, y + 1) brd then Board.find (x + 1, y + 1) brd
+    else create_tile "VOID"
+  in
+  let needs_up = top_left.t_type != top_right.t_type in
+  let needs_right = top_right.t_type != bottom_right.t_type in
+  let needs_down = bottom_right.t_type != bottom_left.t_type in
+  let needs_left = bottom_left.t_type != top_left.t_type in
+  match (needs_up, needs_right, needs_down, needs_left) with
+  | false, false, false, false -> " "
+  | false, false, true, true -> "┐"
+  | false, true, false, true -> "-"
+  | false, true, true, false -> "┌"
+  | false, true, true, true -> "┬"
+  | true, false, false, true -> "┘"
+  | true, false, true, false -> "|"
+  | true, false, true, true -> "┤"
+  | true, true, false, false -> "└"
+  | true, true, false, true -> "┴"
+  | true, true, true, false -> "├"
+  | true, true, true, true -> "+"
+  | _ -> " "
+
 (**[helper_combo] is the helper function for printable_board_from_list used to
    help delimit spacing issues printing tiles bigger than 1*)
 let helper_combo output brd x max_x y min_y player line =
@@ -127,10 +169,13 @@ let helper_combo output brd x max_x y min_y player line =
   let is_mid = line_index = 1 || line_index = 2 in
   let left_border =
     if is_mid && ((not c_void) || not l_void) then horizontal_line_merge brd x y
+    else if line_index = 0 then get_corner_piece brd (x - 1) (y - 1)
     else " "
   in
   let right_border =
-    if is_mid && x = max_x && ((not c_void) || not r_void) then "|" else ""
+    if is_mid && x = max_x && ((not c_void) || not r_void) then
+      horizontal_line_merge brd (x + 1) y
+    else ""
   in
   let tile_text =
     match (player_present, c_void, t_void, b_void, line_index) with

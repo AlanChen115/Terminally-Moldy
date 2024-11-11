@@ -74,7 +74,7 @@ let text_from_tile (brd : Tile.t Board.t) (cord : coordinate) line =
     match line with
     | "bottom" -> " --- "
     | "row1" | "row2" -> "     "
-    | "top" -> if is_void brd (fst cord, snd cord - 1) then "     " else " ^^^ "
+    | "top" -> if is_void brd (fst cord, snd cord - 1) then "     " else "^^^^^"
     | _ -> failwith "Unknown tile line type."
   else if Board.mem cord brd then
     match line with
@@ -133,20 +133,25 @@ let get_corner_piece brd x y =
   let needs_right = top_right.t_type != bottom_right.t_type in
   let needs_down = bottom_right.t_type != bottom_left.t_type in
   let needs_left = bottom_left.t_type != top_left.t_type in
-  match (needs_up, needs_right, needs_down, needs_left) with
-  | false, false, false, false -> " "
-  | false, false, true, true -> "┐"
-  | false, true, false, true -> "-"
-  | false, true, true, false -> "┌"
-  | false, true, true, true -> "┬"
-  | true, false, false, true -> "┘"
-  | true, false, true, false -> "|"
-  | true, false, true, true -> "┤"
-  | true, true, false, false -> "└"
-  | true, true, false, true -> "┴"
-  | true, true, true, false -> "├"
-  | true, true, true, true -> "+"
-  | _ -> " "
+  if
+    top_left.t_type != Void && top_right.t_type != Void
+    && bottom_left.t_type = Void && bottom_right.t_type = Void
+  then "^"
+  else
+    match (needs_up, needs_right, needs_down, needs_left) with
+    | false, false, false, false -> " "
+    | false, false, true, true -> "┐"
+    | false, true, false, true -> "-"
+    | false, true, true, false -> "┌"
+    | false, true, true, true -> "┬"
+    | true, false, false, true -> "┘"
+    | true, false, true, false -> "|"
+    | true, false, true, true -> "┤"
+    | true, true, false, false -> "└"
+    | true, true, false, true -> "┴"
+    | true, true, true, false -> "├"
+    | true, true, true, true -> "+"
+    | _ -> " "
 
 (**[helper_combo] is the helper function for printable_board_from_list used to
    help delimit spacing issues printing tiles bigger than 1*)

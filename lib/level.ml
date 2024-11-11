@@ -48,6 +48,25 @@ let get_tile cord bord = Board.find_opt cord bord
 let is_void brd (x, y) =
   if Board.mem (x, y) brd then (Board.find (x, y) brd).t_type = Void else true
 
+(**[vertical_line_merge] is the function handling merging vertically-connected
+   tiles visually during printing. Either it outputs a "-----", indicating that
+   the tiles should have visual separation, or another five-long string,
+   indicating that the tile should be merged using the string as the separation
+   between.*)
+let vertical_line_merge brd x y =
+  if false then "-----"
+  else if (not (Board.mem (x, y) brd)) || not (Board.mem (x, y + 1) brd) then
+    "-----"
+  else
+    let left = Board.find (x, y) brd in
+    let below = Board.find (x, y + 1) brd in
+    if left.t_type != below.t_type then "-----"
+    else
+      match left.t_type with
+      | Wall -> "#####"
+      | Finish | Void -> "     "
+      | Vacant -> "·····"
+
 (**[text_from_tile] is the text repr of either the top boundary, first or second
    row, or bottom boundary depended on flag passed in*)
 let text_from_tile (brd : Tile.t Board.t) (cord : coordinate) line =
@@ -59,13 +78,33 @@ let text_from_tile (brd : Tile.t Board.t) (cord : coordinate) line =
     | _ -> failwith "Unknown tile line type."
   else if Board.mem cord brd then
     match line with
-    | "top" | "bottom" -> " --- "
+    | "top" -> vertical_line_merge brd (fst cord) (snd cord - 1)
     (*Lazy implementation need to account for objects on tile later/remove
       barriers between walls*)
     | "row1" -> fst (Board.find cord brd).sprite
     | "row2" -> snd (Board.find cord brd).sprite
+    | "bottom" -> "-----"
     | _ -> failwith "Unknown tile line type."
   else "     "
+
+(**[horizontal_line_merge] is the function handling merging
+   horizontally-connected tiles visually during printing. Either it outputs a
+   "|", indicating that the tiles should have visual separation, or another
+   one-long string, indicating that the tile should be merged using the string
+   as the separation between.*)
+let horizontal_line_merge brd x y =
+  if false then "|"
+  else if (not (Board.mem (x, y) brd)) || not (Board.mem (x - 1, y) brd) then
+    "|"
+  else
+    let left = Board.find (x, y) brd in
+    let right = Board.find (x - 1, y) brd in
+    if left.t_type != right.t_type then "|"
+    else
+      match left.t_type with
+      | Wall -> "#"
+      | Finish | Void -> " "
+      | Vacant -> "·"
 
 (**[helper_combo] is the helper function for printable_board_from_list used to
    help delimit spacing issues printing tiles bigger than 1*)
@@ -87,11 +126,11 @@ let helper_combo output brd x max_x y min_y player line =
   let index = (abs (y - min_y) * 3) + line_index in
   let is_mid = line_index = 1 || line_index = 2 in
   let left_border =
-    if is_mid && ((not c_void) || (c_void && not l_void)) then "|" else " "
+    if is_mid && ((not c_void) || not l_void) then horizontal_line_merge brd x y
+    else " "
   in
   let right_border =
-    if is_mid && x = max_x && ((not c_void) || (c_void && not r_void)) then "|"
-    else ""
+    if is_mid && x = max_x && ((not c_void) || not r_void) then "|" else ""
   in
   let tile_text =
     match (player_present, c_void, t_void, b_void, line_index) with

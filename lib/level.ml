@@ -115,29 +115,35 @@ let has_neighboring brd x y =
 
 let get_corner_piece brd x y =
   let top_left =
-    if Board.mem (x, y) brd then Board.find (x, y) brd else create_tile "VOID"
+    if Board.mem (x, y) brd then (Board.find (x, y) brd).t_type else Void
   in
   let top_right =
-    if Board.mem (x + 1, y) brd then Board.find (x + 1, y) brd
-    else create_tile "VOID"
+    if Board.mem (x + 1, y) brd then (Board.find (x + 1, y) brd).t_type
+    else Void
   in
   let bottom_left =
-    if Board.mem (x, y + 1) brd then Board.find (x, y + 1) brd
-    else create_tile "VOID"
+    if Board.mem (x, y + 1) brd then (Board.find (x, y + 1) brd).t_type
+    else Void
   in
   let bottom_right =
-    if Board.mem (x + 1, y + 1) brd then Board.find (x + 1, y + 1) brd
-    else create_tile "VOID"
+    if Board.mem (x + 1, y + 1) brd then (Board.find (x + 1, y + 1) brd).t_type
+    else Void
   in
-  let needs_up = top_left.t_type != top_right.t_type in
-  let needs_right = top_right.t_type != bottom_right.t_type in
-  let needs_down = bottom_right.t_type != bottom_left.t_type in
-  let needs_left = bottom_left.t_type != top_left.t_type in
   if
-    top_left.t_type != Void && top_right.t_type != Void
-    && bottom_left.t_type = Void && bottom_right.t_type = Void
+    top_left != Void && top_right != Void && bottom_left = Void
+    && bottom_right = Void
   then "^"
+  else if
+    top_left = top_right && bottom_left = bottom_right && top_left = bottom_left
+  then
+    match top_left with
+    | Void | Vacant | Finish -> " "
+    | Wall -> "#"
   else
+    let needs_up = top_left != top_right in
+    let needs_right = top_right != bottom_right in
+    let needs_down = bottom_right != bottom_left in
+    let needs_left = bottom_left != top_left in
     match (needs_up, needs_right, needs_down, needs_left) with
     | false, false, false, false -> " "
     | false, false, true, true -> "┐"

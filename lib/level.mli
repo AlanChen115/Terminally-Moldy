@@ -40,3 +40,5 @@ val print_bindings : 'a board -> unit
 (**[print_bindings brd] prints all coordinate bindings of a board.*)
 
 val spawn_enemy : coordinate -> int -> unit
+(**[spawn_enemy coordinate enemy_type] adds an enemy of type [enemy_type] at the
+   location [coordinate]*)

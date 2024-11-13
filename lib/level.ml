@@ -24,8 +24,10 @@ type 'a board = Tile.t Board.t
 (**['a board] is a map from coordinates to tiles. *)
 
 module EnemyMap = Map.Make (OrderedCoord)
+(*I think this is deletable *)
 
 let enemy_map = ref EnemyMap.empty
+(*this is the reference fo the map of enemies*)
 
 exception FileNotFound
 

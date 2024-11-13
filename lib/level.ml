@@ -1,6 +1,7 @@
 open Utility
 open Tile
 open Player
+open Entity
 
 (**OrderedCoord is a module that uses the coordinate type, and adds a compare
    function to make it a Map.OrderedType. Coords are first compared by x
@@ -21,6 +22,10 @@ module Board = Map.Make (OrderedCoord)
 
 type 'a board = Tile.t Board.t
 (**['a board] is a map from coordinates to tiles. *)
+
+module EnemyMap = Map.Make (OrderedCoord)
+
+let enemy_map = ref EnemyMap.empty
 
 exception FileNotFound
 
@@ -163,6 +168,7 @@ let get_corner_piece brd x y =
    help delimit spacing issues printing tiles bigger than 1*)
 let helper_combo output brd x max_x y min_y player line =
   let player_present = player.position = (x, y) in
+  let enemy_present = EnemyMap.mem (x, y) !enemy_map in
   let t_void = is_void brd (x, y - 1) in
   let b_void = is_void brd (x, y + 1) in
   let l_void = is_void brd (x - 1, y) in
@@ -189,11 +195,17 @@ let helper_combo output brd x max_x y min_y player line =
     else ""
   in
   let tile_text =
-    match (player_present, c_void, t_void, b_void, line_index) with
-    | true, _, _, _, 1 -> fst (Player.get_sprite player)
-    | true, _, _, _, 2 -> snd (Player.get_sprite player)
-    | _, true, true, _, 0 -> "     "
-    | _, true, _, true, 3 -> "     "
+    match
+      (player_present, enemy_present, c_void, t_void, b_void, line_index)
+    with
+    | true, _, _, _, _, 1 -> fst (Player.get_sprite player)
+    | true, _, _, _, _, 2 -> snd (Player.get_sprite player)
+    | _, true, _, _, _, 1 ->
+        EnemyMap.find (x, y) !enemy_map |> Entity.get_sprite |> fst
+    | _, true, _, _, _, 2 ->
+        EnemyMap.find (x, y) !enemy_map |> Entity.get_sprite |> snd
+    | _, _, true, true, _, 0 -> "     "
+    | _, _, true, _, true, 3 -> "     "
     | _ -> text_from_tile brd (x, y) line
   in
   output.(index) <- output.(index) ^ left_border ^ tile_text ^ right_border
@@ -282,3 +294,7 @@ let move movement_direction player brd =
           (fst player.position, snd player.position + 1)
           ~direction:Down
       else create_player_basic ~direction:Down player.position
+
+let spawn_enemy position enemy_type =
+  enemy_map :=
+    EnemyMap.add position (Entity.make_enemy ~position enemy_type) !enemy_map

@@ -96,6 +96,7 @@ let rec level_select () =
   things in here in here*)
 let rec start_game player brd =
   let _ =
+    spawn_enemy (1, 1) 0;
     print_board (get_seen_board brd player) player print_endline;
     print_endline "Please enter W, A, S, D to move";
     print_endline

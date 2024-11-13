@@ -1,19 +1,12 @@
 open Utility
 
-module type Convertable = sig
-  type t = {
-    sprite : image;
-    position : coordinate;
-    facing : direction;
-  }
-end
+type t
 
-module type Entity = sig
-  type t
+val make_enemy : ?position:coordinate -> ?direction:direction -> int -> t
 
-  val move : direction -> t -> t
-  (**[move direction entity] is the [entity] after it has moved in that
-     [direction]*)
-end
+val move : direction -> t -> t
+(**[move direction entity] is the [entity] after it has moved in that
+   [direction]*)
 
-module Make : functor (Ent : Convertable) -> Entity
+val get_sprite : t -> image
+val get_position : t -> coordinate

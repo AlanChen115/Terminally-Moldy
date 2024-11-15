@@ -26,3 +26,15 @@ let move dir (entity : t) =
 
 let get_sprite entity = entity.sprite
 let get_position entity = entity.position
+
+let enemy_choose_action enemy =
+  let number = Random.int 4 in
+  let direction =
+    match number with
+    | 0 -> Up
+    | 1 -> Down
+    | 2 -> Left
+    | 3 -> Right
+    | _ -> failwith "Should not be possible"
+  in
+  move direction enemy

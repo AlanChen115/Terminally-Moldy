@@ -300,3 +300,24 @@ let move movement_direction player brd =
 let spawn_enemy position enemy_type =
   enemy_map :=
     EnemyMap.add position (Entity.make_enemy ~position enemy_type) !enemy_map
+
+let do_enemy_actions brd =
+  let new_enemy_map = ref EnemyMap.empty in
+  EnemyMap.iter
+    (fun old_coor enemy ->
+      let updated_enemy = Entity.enemy_choose_action enemy in
+      let tile =
+        match Board.find_opt (Entity.get_position updated_enemy) brd with
+        | None -> false
+        | Some x -> x.t_type = Vacant || x.t_type = Finish
+      in
+      if tile then
+        new_enemy_map :=
+          EnemyMap.add
+            (Entity.get_position updated_enemy)
+            updated_enemy !new_enemy_map
+      else
+        new_enemy_map :=
+          EnemyMap.add (Entity.get_position enemy) enemy !new_enemy_map)
+    !enemy_map;
+  enemy_map := !new_enemy_map

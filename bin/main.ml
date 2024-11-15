@@ -92,11 +92,15 @@ let rec level_select () =
           Thread.delay 1.0;
           level_select ())
 
+(*This is temporary*)
+let spawned = ref 0
+
 (*Starts the game with the player on the correct square idk if we want the
   things in here in here*)
 let rec start_game player brd =
   let _ =
-    spawn_enemy (1, 1) 0;
+    if !spawned = 0 then spawn_enemy (1, 1) 0;
+    spawned := !spawned + 1;
     print_board (get_seen_board brd player) player print_endline;
     print_endline "Please enter W, A, S, D to move";
     print_endline
@@ -113,7 +117,9 @@ let rec start_game player brd =
     | "BACK" -> raise Back
     | _ -> raise IncorrectInput
   in
-  try start_game (newBoard movement) brd
+  try
+    do_enemy_actions brd;
+    start_game (newBoard movement) brd
   with IncorrectInput -> start_game player brd
 
 (*Whatever continue is supposed to do *)

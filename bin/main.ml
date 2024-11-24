@@ -100,7 +100,9 @@ let spawned = ref 0
 let rec start_game player brd =
   let _ =
     if !spawned = 0 then spawn_enemy (1, 1) 0;
+    (*this is temporary*)
     spawned := !spawned + 1;
+    (*this is temporary*)
     print_board (get_seen_board brd player) player print_endline;
     print_endline "Please enter W, A, S, D to move";
     print_endline

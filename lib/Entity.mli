@@ -5,7 +5,7 @@ type t
 val make_enemy : ?position:coordinate -> ?direction:direction -> int -> t
 (**[make_enemy enemy_type] will make the default enemy of type [enemy_type]*)
 
-val move : direction -> t -> t
+val move : t -> direction -> t
 (**[move direction entity] is the [entity] after it has moved in that
    [direction]*)
 

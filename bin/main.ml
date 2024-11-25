@@ -106,7 +106,7 @@ let rec start_game player brd =
     print_board (get_seen_board brd player) player print_endline;
     print_endline "Please enter W, A, S, D to move";
     print_endline
-      "Please enter 'quit' to quit the game or back to return to main menu"
+      "Please enter 'quit' to quit the game or 'back' to return to main menu."
   in
   let movement = String.uppercase_ascii (read_line ()) in
   let newBoard movement =

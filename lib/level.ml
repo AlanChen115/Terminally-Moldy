@@ -168,13 +168,13 @@ let get_corner_piece brd x y =
 
 (**[helper_combo] is the helper function for printable_board_from_list used to
    help delimit spacing issues printing tiles bigger than 1*)
-let helper_combo output brd x max_x y min_y player line =
+let helper_combo output brd x min_x max_x y min_y max_y player line =
   let player_present = player.position = (x, y) in
   let enemy_present = EnemyMap.mem (x, y) !enemy_map in
   let t_void = is_void brd (x, y - 1) in
   let b_void = is_void brd (x, y + 1) in
   let l_void = is_void brd (x - 1, y) in
-  let r_void = is_void brd (x + 1, y) in
+  (* let r_void = is_void brd (x + 1, y) in *)
   let c_void = is_void brd (x, y) in
   let line_index =
     match line with
@@ -187,28 +187,57 @@ let helper_combo output brd x max_x y min_y player line =
   let index = (abs (y - min_y) * 3) + line_index in
   let is_mid = line_index = 1 || line_index = 2 in
   let left_border =
-    if is_mid && ((not c_void) || not l_void) then horizontal_line_merge brd x y
-    else if line_index = 0 then get_corner_piece brd (x - 1) (y - 1)
+    if x = min_x then
+      if c_void then if t_void || line_index > 0 then " " else "└"
+      else if is_mid then
+        if (Board.find (x, y) brd).t_type == Vacant then "?" else "|"
+      else if line_index = 0 then get_corner_piece brd (x - 1) (y - 1)
+      else if not b_void then get_corner_piece brd (x - 1) y
+      else "└"
+    else if is_mid && ((not c_void) || not l_void) then
+      horizontal_line_merge brd x y
+    else if line_index = 0 then
+      if y > min_y then get_corner_piece brd (x - 1) (y - 1)
+      else if c_void then if l_void then " " else "┐"
+      else if l_void then "┌"
+      else get_corner_piece brd (x - 1) (y - 1)
+    else if y = max_y && line_index = 3 then
+      let suggested = get_corner_piece brd (x - 1) y in
+      if suggested != "^" then suggested
+      else if c_void then if l_void then " " else "┘"
+      else if l_void then "└"
+      else if
+        (Board.find (x, y) brd).t_type == (Board.find (x - 1, y) brd).t_type
+      then "-"
+      else "┴"
     else " "
   in
   let right_border =
-    if is_mid && x = max_x && ((not c_void) || not r_void) then
-      horizontal_line_merge brd (x + 1) y
-    else ""
+    if x < max_x then ""
+    else if c_void then if line_index > 0 || t_void then "" else "┘"
+    else if is_mid then "?"
+    else if line_index = 0 then get_corner_piece brd x (y - 1)
+    else if y = max_y then if b_void then "┘" else "┤"
+    else " "
   in
   let tile_text =
-    match
-      (player_present, enemy_present, c_void, t_void, b_void, line_index)
-    with
-    | true, _, _, _, _, 1 -> fst (Player.get_sprite player)
-    | true, _, _, _, _, 2 -> snd (Player.get_sprite player)
-    | _, true, _, _, _, 1 ->
-        EnemyMap.find (x, y) !enemy_map |> Entity.get_sprite |> fst
-    | _, true, _, _, _, 2 ->
-        EnemyMap.find (x, y) !enemy_map |> Entity.get_sprite |> snd
-    | _, _, true, true, _, 0 -> "     "
-    | _, _, true, _, true, 3 -> "     "
-    | _ -> text_from_tile brd (x, y) line
+    if y = min_y && line_index = 0 && ((not c_void) || not t_void) then
+      if (Board.find (x, y) brd).t_type == Vacant then "--?--" else "-----"
+    else if y = max_y && line_index = 3 && not c_void then
+      if (Board.find (x, y) brd).t_type == Vacant then "--?--" else "-----"
+    else
+      match
+        (player_present, enemy_present, c_void, t_void, b_void, line_index)
+      with
+      | true, _, _, _, _, 1 -> fst (Player.get_sprite player)
+      | true, _, _, _, _, 2 -> snd (Player.get_sprite player)
+      | _, true, _, _, _, 1 ->
+          EnemyMap.find (x, y) !enemy_map |> Entity.get_sprite |> fst
+      | _, true, _, _, _, 2 ->
+          EnemyMap.find (x, y) !enemy_map |> Entity.get_sprite |> snd
+      | _, _, true, true, _, 0 -> "     "
+      | _, _, true, _, true, 3 -> "     "
+      | _ -> text_from_tile brd (x, y) line
   in
   output.(index) <- output.(index) ^ left_border ^ tile_text ^ right_border
 
@@ -223,9 +252,10 @@ let printable_board_of_list brd max_cord min_cord player =
   for y = min_y to max_y do
     for x = min_x to max_x do
       List.iter
-        (helper_combo output brd x max_x y min_y player)
+        (helper_combo output brd x min_x max_x y min_y max_y player)
         [ "top"; "row1"; "row2" ];
-      if y = max_y then helper_combo output brd x max_x y min_y player "bottom"
+      if y = max_y then
+        helper_combo output brd x min_x max_x y min_y max_y player "bottom"
     done
   done;
   Array.to_list output

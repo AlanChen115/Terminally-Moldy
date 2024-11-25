@@ -215,7 +215,8 @@ let helper_combo output brd x min_x max_x y min_y max_y player line =
   let right_border =
     if x < max_x then ""
     else if c_void then if line_index > 0 || t_void then "" else "┘"
-    else if is_mid then "?"
+    else if is_mid then
+      if (Board.find (x, y) brd).t_type == Vacant then "?" else "|"
     else if line_index = 0 then get_corner_piece brd x (y - 1)
     else if y = max_y then if b_void then "┘" else "┤"
     else " "

@@ -2,6 +2,7 @@ open Utility
 open Tile
 open Player
 open Entity
+open Projectile
 
 (**OrderedCoord is a module that uses the coordinate type, and adds a compare
    function to make it a Map.OrderedType. Coords are first compared by x
@@ -23,11 +24,12 @@ module Board = Map.Make (OrderedCoord)
 type 'a board = Tile.t Board.t
 (**['a board] is a map from coordinates to tiles. *)
 
-module EnemyMap = Map.Make (OrderedCoord)
-(*I think this is deletable *)
-
-let enemy_map = ref EnemyMap.empty
+let enemy_map = ref Board.empty
 (*this is the reference fo the map of enemies*)
+
+type 'a projectile_map = projectile Board.t
+
+let create_projectile_map = Board.empty
 
 exception FileNotFound
 
@@ -170,7 +172,7 @@ let get_corner_piece brd x y =
    help delimit spacing issues printing tiles bigger than 1*)
 let helper_combo output brd x min_x max_x y min_y max_y player line =
   let player_present = player.position = (x, y) in
-  let enemy_present = EnemyMap.mem (x, y) !enemy_map in
+  let enemy_present = Board.mem (x, y) !enemy_map in
   let t_void = is_void brd (x, y - 1) in
   let b_void = is_void brd (x, y + 1) in
   let l_void = is_void brd (x - 1, y) in
@@ -233,9 +235,9 @@ let helper_combo output brd x min_x max_x y min_y max_y player line =
       | true, _, _, _, _, 1 -> fst (Player.get_sprite player)
       | true, _, _, _, _, 2 -> snd (Player.get_sprite player)
       | _, true, _, _, _, 1 ->
-          EnemyMap.find (x, y) !enemy_map |> Entity.get_sprite |> fst
+          Board.find (x, y) !enemy_map |> Entity.get_sprite |> fst
       | _, true, _, _, _, 2 ->
-          EnemyMap.find (x, y) !enemy_map |> Entity.get_sprite |> snd
+          Board.find (x, y) !enemy_map |> Entity.get_sprite |> snd
       | _, _, true, true, _, 0 -> "     "
       | _, _, true, _, true, 3 -> "     "
       | _ -> text_from_tile brd (x, y) line
@@ -330,11 +332,11 @@ let move movement_direction player brd =
 
 let spawn_enemy position enemy_type =
   enemy_map :=
-    EnemyMap.add position (Entity.make_enemy ~position enemy_type) !enemy_map
+    Board.add position (Entity.make_enemy ~position enemy_type) !enemy_map
 
 let do_enemy_actions brd =
-  let new_enemy_map = ref EnemyMap.empty in
-  EnemyMap.iter
+  let new_enemy_map = ref Board.empty in
+  Board.iter
     (fun old_coor enemy ->
       let updated_enemy = Entity.enemy_choose_action enemy in
       let tile =
@@ -344,11 +346,29 @@ let do_enemy_actions brd =
       in
       if tile then
         new_enemy_map :=
-          EnemyMap.add
+          Board.add
             (Entity.get_position updated_enemy)
             updated_enemy !new_enemy_map
       else
         new_enemy_map :=
-          EnemyMap.add (Entity.get_position enemy) enemy !new_enemy_map)
+          Board.add (Entity.get_position enemy) enemy !new_enemy_map)
     !enemy_map;
   enemy_map := !new_enemy_map
+
+let do_projectile_actions proj_brd brd =
+  let new_projectile_map = ref Board.empty in
+  Board.iter
+    (fun position projectile ->
+      let new_projectile = tick_projectile projectile in
+      if
+        match Board.find_opt (get_position new_projectile) brd with
+        | Some t -> t.t_type <> Wall
+        | None -> true
+      then
+        new_projectile_map :=
+          Board.add
+            (get_position new_projectile)
+            new_projectile !new_projectile_map
+      else ())
+    !proj_brd;
+  proj_brd := !new_projectile_map

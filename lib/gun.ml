@@ -1,5 +1,5 @@
 open Projectile
-open Cs3110_final_project.Utility
+open Utility
 
 module type Gun = sig
   type t

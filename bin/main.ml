@@ -1,6 +1,7 @@
 open Cs3110_final_project.Level
 open Cs3110_final_project.Player
 open Cs3110_final_project.Utility
+open Cs3110_final_project.Projectile
 open Terminal
 
 exception IncorrectInput
@@ -97,16 +98,14 @@ let spawned = ref 0
 
 (*Starts the game with the player on the correct square idk if we want the
   things in here in here*)
-let rec start_game player brd =
+let rec start_game player brd proj_map =
   let _ =
     if !spawned = 0 then spawn_enemy (1, 1) 0;
-    (*this is temporary*)
     spawned := !spawned + 1;
-    (*this is temporary*)
     print_board (get_seen_board brd player) player print_endline;
     print_endline "Please enter W, A, S, D to move";
     print_endline
-      "Please enter 'quit' to quit the game or 'back' to return to main menu."
+      "Please enter 'quit' to quit the game or back to return to main menu"
   in
   let movement = String.uppercase_ascii (read_line ()) in
   let newBoard movement =
@@ -120,9 +119,10 @@ let rec start_game player brd =
     | _ -> raise IncorrectInput
   in
   try
+    do_projectile_actions proj_map brd;
     do_enemy_actions brd;
-    start_game (newBoard movement) brd
-  with IncorrectInput -> start_game player brd
+    start_game (newBoard movement) brd proj_map
+  with IncorrectInput -> start_game player brd proj_map
 
 (*Whatever continue is supposed to do *)
 let continue i = print_endline "I don't know what to do with this"
@@ -145,7 +145,10 @@ let rec main_menu () =
   try
     (*currently calls the printboard function*)
     if option = "START" then
-      start_game (create_player_basic (0, 0)) (create_board (level_select ()))
+      start_game
+        (create_player_basic (0, 0))
+        (create_board (level_select ()))
+        (ref create_projectile_map)
       (*calls the continue function doesn't do anything*)
     else if option = "CONTINUE" then
       continue 1 (*returns a invalid argument and quits the program entirely*)

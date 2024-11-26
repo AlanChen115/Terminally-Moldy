@@ -1,4 +1,4 @@
-open Cs3110_final_project.Utility
+open Utility
 
 type projectile = {
   position : coordinate;

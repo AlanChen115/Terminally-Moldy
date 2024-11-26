@@ -145,9 +145,11 @@ let tests = [ ex_tests; tile_tests ]
 let _ = List.iter run_test_tt_main tests
 let () = QCheck_runner.run_tests_main [ test_movement ]
 
+(*Randome list of ints between 0 and 3*)
 let random_movement_intlist =
   QCheck2.Gen.(list_size (int_bound 100) (int_bound 3))
 
+(*checks to see if the movement of the entity is correct*)
 let check_correct_position list =
   let rec random_movement_dirlist list =
     match list with
@@ -173,6 +175,7 @@ let check_correct_position list =
     (0, 0) dirlist
   = Entity.get_position entity
 
+(*creates tests for entity movement*)
 let test_entity_movement =
   QCheck2.Test.make ~count:100
     ~name:"Random movement of entity checks if position is correct"

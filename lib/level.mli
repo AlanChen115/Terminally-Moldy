@@ -9,6 +9,9 @@ type 'a board
 (**['a board] represents a data type storing all tiles in the map. Each tile is
    of a different type.*)
 
+type 'a projectile_map
+(**['a projectile_map] represents all projectiles currently stored in the board*)
+
 exception FileNotFound
 (**[FileNotFound] will be raised if the corresponding CSV file to create a board
    cannot be found. *)
@@ -44,4 +47,11 @@ val spawn_enemy : coordinate -> int -> unit
    location [coordinate]*)
 
 val do_enemy_actions : 'a board -> unit
-(**[do_enemhy_actions board] goes through all enemies and does their actions*)
+(**[do_enemy_actions board] goes through all enemies and does their actions*)
+
+val do_projectile_actions : 'a projectile_map ref -> 'a board -> unit
+(**[do_projectile_actions proj_map] ticks all projectiles in the projectile map
+   once. *)
+
+val create_projectile_map : 'a projectile_map
+(**[create_projectile_map] is a ref to the projectile map. *)

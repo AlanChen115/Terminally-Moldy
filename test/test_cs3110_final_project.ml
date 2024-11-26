@@ -3,6 +3,8 @@ open Cs3110_final_project.Tile
 open Cs3110_final_project.Player
 open Cs3110_final_project.Level
 open Cs3110_final_project
+open Cs3110_final_project.Entity
+open Cs3110_final_project.Utility
 open QCheck
 
 (**[empty_tile] is a vacant tile created for testing. *)
@@ -73,7 +75,7 @@ let movement_check (map_code, n) =
       | 3 -> Utility.Down
       | _ -> Utility.Left
     in
-    player := move direc !player board
+    player := Level.move direc !player board
   done;
   match get_tile !player.position board with
   | Some tile -> tile.t_type != Void
@@ -142,3 +144,51 @@ let test_room =
 let tests = [ ex_tests; tile_tests ]
 let _ = List.iter run_test_tt_main tests
 let () = QCheck_runner.run_tests_main [ test_movement ]
+
+let random_movement_intlist =
+  QCheck2.Gen.(list_size (int_bound 100) (int_bound 3))
+
+let check_correct_position list =
+  let rec random_movement_dirlist list =
+    match list with
+    | [] -> []
+    | 0 :: t -> Up :: random_movement_dirlist t
+    | 1 :: t -> Down :: random_movement_dirlist t
+    | 2 :: t -> Left :: random_movement_dirlist t
+    | 3 :: t -> Right :: random_movement_dirlist t
+    | _ -> failwith "not possible"
+  in
+  let dirlist = random_movement_dirlist list in
+  let entity =
+    List.fold_left (fun entity dir -> move entity dir) (make_enemy 0) dirlist
+  in
+
+  List.fold_left
+    (fun (x, y) dir ->
+      match dir with
+      | Left -> (x - 1, y)
+      | Right -> (x + 1, y)
+      | Up -> (x, y + 1)
+      | Down -> (x, y - 1))
+    (0, 0) dirlist
+  = Entity.get_position entity
+
+let test_entity_movement =
+  QCheck2.Test.make ~count:100
+    ~name:"Random movement of entity checks if position is correct"
+    random_movement_intlist check_correct_position
+
+let entity_tests =
+  "Tests for entity module"
+  >::: [
+         ( "get_sprite check" >:: fun _ ->
+           assert_equal Entity.(get_sprite (make_enemy 0)) ("(≧▽≦)", "(≧▽≦)") );
+         ( "get_position check" >:: fun _ ->
+           assert_equal Entity.(make_enemy 0 |> get_position) (0, 0) );
+         ( "basic movement check" >:: fun _ ->
+           assert_equal Entity.(move (make_enemy 0) Right |> get_position) (1, 0)
+         );
+       ]
+
+let _ = run_test_tt_main entity_tests
+let () = QCheck_runner.run_tests_main [ test_entity_movement ]

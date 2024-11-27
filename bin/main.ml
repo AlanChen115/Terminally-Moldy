@@ -100,7 +100,7 @@ let spawned = ref 0
   things in here in here*)
 let rec start_game player brd proj_map =
   let _ =
-    if !spawned = 0 then spawn_enemy (1, 1) 0;
+    if !spawned = 0 then spawn_enemy (1, 1) 1;
     spawned := !spawned + 1;
     print_board (get_seen_board brd player) player print_endline;
     print_endline "Please enter W, A, S, D to move";
@@ -120,7 +120,7 @@ let rec start_game player brd proj_map =
   in
   try
     do_projectile_actions proj_map brd;
-    do_enemy_actions brd;
+    do_enemy_actions brd player;
     start_game (newBoard movement) brd proj_map
   with IncorrectInput -> start_game player brd proj_map
 

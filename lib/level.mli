@@ -46,7 +46,7 @@ val spawn_enemy : coordinate -> int -> unit
 (**[spawn_enemy coordinate enemy_type] adds an enemy of type [enemy_type] at the
    location [coordinate]*)
 
-val do_enemy_actions : 'a board -> unit
+val do_enemy_actions : 'a board -> Player.t -> unit
 (**[do_enemy_actions board] goes through all enemies and does their actions*)
 
 val do_projectile_actions : 'a projectile_map ref -> 'a board -> unit

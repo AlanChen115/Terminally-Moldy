@@ -334,11 +334,11 @@ let spawn_enemy position enemy_type =
   enemy_map :=
     Board.add position (Entity.make_enemy ~position enemy_type) !enemy_map
 
-let do_enemy_actions brd =
+let do_enemy_actions brd player =
   let new_enemy_map = ref Board.empty in
   Board.iter
     (fun old_coor enemy ->
-      let updated_enemy = Entity.enemy_choose_action enemy in
+      let updated_enemy = Entity.enemy_choose_action enemy player.position in
       let tile =
         match Board.find_opt (Entity.get_position updated_enemy) brd with
         | None -> false

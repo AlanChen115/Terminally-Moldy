@@ -15,6 +15,6 @@ val get_sprite : t -> image
 val get_position : t -> coordinate
 (**[get_position entity] is the position of the entity*)
 
-val enemy_choose_action : t -> t
+val enemy_choose_action : t -> coordinate -> t
 (**[enemy_choose_action enemy] is the [enemy] after it has done a specific
    action*)

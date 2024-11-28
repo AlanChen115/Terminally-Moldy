@@ -29,7 +29,7 @@ let enemy_map = ref Board.empty
 
 type 'a projectile_map = projectile Board.t
 
-let create_projectile_map = Board.empty
+let create_projectile_map = ref Board.empty
 
 exception FileNotFound
 
@@ -334,11 +334,37 @@ let spawn_enemy position enemy_type =
   enemy_map :=
     Board.add position (Entity.make_enemy ~position enemy_type) !enemy_map
 
+(* *choose action based on player position? *)
+let enemy_choose_action enemy (p_x, p_y) =
+  let position = Entity.get_position enemy in
+  let x_diff = (position |> fst) - p_x in
+  let y_diff = (position |> snd) - p_y in
+  let direction =
+    if abs x_diff > abs y_diff && x_diff > 0 then Left
+    else if abs x_diff > abs y_diff && x_diff < 0 then Right
+    else if abs y_diff > abs x_diff && y_diff > 0 then Down
+    else Up
+  in
+  if abs x_diff + abs y_diff < Entity.get_range enemy then (
+    let projectile_position =
+      match direction with
+      | Left -> ((position |> fst) - 1, position |> snd)
+      | Right -> ((position |> fst) + 1, position |> snd)
+      | Down -> (position |> fst, (position |> snd) - 1)
+      | Up -> (position |> fst, (position |> snd) + 1)
+    in
+    create_projectile_map :=
+      Board.add projectile_position
+        (Entity.shoot direction enemy)
+        !create_projectile_map;
+    enemy)
+  else Entity.move enemy direction
+
 let do_enemy_actions brd player =
   let new_enemy_map = ref Board.empty in
   Board.iter
     (fun old_coor enemy ->
-      let updated_enemy = Entity.enemy_choose_action enemy player.position in
+      let updated_enemy = enemy_choose_action enemy player.position in
       let tile =
         match Board.find_opt (Entity.get_position updated_enemy) brd with
         | None -> false

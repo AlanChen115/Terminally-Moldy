@@ -53,5 +53,5 @@ val do_projectile_actions : 'a projectile_map ref -> 'a board -> unit
 (**[do_projectile_actions proj_map] ticks all projectiles in the projectile map
    once. *)
 
-val create_projectile_map : 'a projectile_map
+val create_projectile_map : 'a projectile_map ref
 (**[create_projectile_map] is a ref to the projectile map. *)

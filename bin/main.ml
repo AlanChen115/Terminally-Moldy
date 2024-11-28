@@ -148,7 +148,7 @@ let rec main_menu () =
       start_game
         (create_player_basic (0, 0))
         (create_board (level_select ()))
-        (ref create_projectile_map)
+        create_projectile_map
       (*calls the continue function doesn't do anything*)
     else if option = "CONTINUE" then
       continue 1 (*returns a invalid argument and quits the program entirely*)

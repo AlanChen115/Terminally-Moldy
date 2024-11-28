@@ -1,4 +1,5 @@
 open Utility
+open Projectile
 
 type t
 
@@ -9,12 +10,18 @@ val move : t -> direction -> t
 (**[move direction entity] is the [entity] after it has moved in that
    [direction]*)
 
+val shoot : direction -> t -> projectile
+(**[shoot direction entity] is the attack the the [entity] fires in the
+   [direction]*)
+
 val get_sprite : t -> image
 (**[get_sprite entity] is the sprite of the entity*)
 
 val get_position : t -> coordinate
 (**[get_position entity] is the position of the entity*)
 
-val enemy_choose_action : t -> coordinate -> t
-(**[enemy_choose_action enemy] is the [enemy] after it has done a specific
-   action*)
+val get_range : t -> int
+(**[get_range entity] is the range of the entity*)
+
+val take_damage : int -> t -> unit
+(**[take_damage damage] is entity that has taken [damage] to its health*)

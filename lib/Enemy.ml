@@ -1,4 +1,5 @@
 open Utility
+open Projectile
 
 (*type t for all enemies*)
 module Enemy = struct
@@ -59,10 +60,10 @@ end
 module Ranged = struct
   include Enemy
 
-  let get_sprite = ("____O", "__/\_")
+  let get_sprite = ("____O", "__/\\_")
   let get_hp = 1
   let get_attack = 1
-  let get_range = 5
+  let get_range = 6
 
   let move dir (entity : t) =
     if entity.facing != dir then { entity with facing = dir }
@@ -96,13 +97,28 @@ let enemy_types ?(position = (0, 0)) ?(direction = Up) () =
       Ranged.get_range;
   ]
 
-(**[move enemy dir] looks for the move funcion of the [enemy] and executes it
+(**[move dir enemy] looks for the move funcion of the [enemy] and executes it
    based on the dir of attempted movement*)
 let move enemy dir : t =
   match enemy.sprite with
   | "(≧▽≦)", "(≧▽≦)" -> Moss.move dir enemy
   | "(>▽<)", "(>▽<)" -> Moss2.move dir enemy
-  | "____O", "__/\_" -> Ranged.move dir enemy
+  | "____O", "__/\\_" -> Ranged.move dir enemy
+  | _ -> failwith "should have all move matched"
+
+(**[shoot enemy position dir] based on the enemy that the funtion is called on
+   it creates different projectiles based on the stats of the enemy *)
+let shoot enemy position direction =
+  match enemy.sprite with
+  | "(≧▽≦)", "(≧▽≦)" ->
+      Projectile.create_projectile ~position ~velocity:(0, direction)
+        ~damage:Moss.get_attack ~lifespan:1 ()
+  | "(>▽<)", "(>▽<)" ->
+      Projectile.create_projectile ~position ~velocity:(0, direction)
+        ~damage:Moss2.get_attack ~lifespan:1 ()
+  | "____O", "__/\\_" ->
+      Projectile.create_projectile ~position ~velocity:(2, direction)
+        ~damage:Ranged.get_attack ~lifespan:3 ()
   | _ -> failwith "should have all move matched"
 
 let take_damage int enemy = enemy.health <- enemy.health - int

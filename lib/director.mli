@@ -1,8 +1,20 @@
-open Level
-open Tile
-open Player
+open Assets
+open Utilities.Utility
 
-type t = {
-  map : Tile.t board;
-  plyr : Player.t;
-}
+type t
+(**[t] is a unit comprised of all necessary game assets. *)
+
+val create_director : string -> t
+
+val display_board : t -> string list
+(**[display_board] given any board (collection of tiles) return a printable
+   String List List *)
+
+val spawn_enemy : t -> coordinate -> int -> unit
+(**[spawn_enemy coordinate enemy_type] adds an enemy of type [enemy_type] at the
+   location [coordinate]*)
+
+val move : direction -> t -> unit
+val do_projectile_actions : t -> unit
+val do_enemy_actions : t -> unit
+val player_position : t -> coordinate

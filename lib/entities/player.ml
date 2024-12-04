@@ -1,4 +1,4 @@
-open Utility
+open Utilities.Utility
 
 type t = {
   sprite : directionalImage;

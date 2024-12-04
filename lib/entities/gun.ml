@@ -1,5 +1,5 @@
 open Projectile
-open Utility
+open Utilities.Utility
 
 module type Gun = sig
   type t

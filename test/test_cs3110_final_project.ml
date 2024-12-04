@@ -1,17 +1,17 @@
 open OUnit2
-open Cs3110_final_project.Tile
-open Cs3110_final_project.Player
-open Cs3110_final_project.Level
-open Cs3110_final_project
-open Cs3110_final_project.Entity
-open Cs3110_final_project.Utility
+open Game
+open Utilities.Tile
+open Entities.Player
+open Assets.Level
+open Entities.Entity
+open Utilities.Utility
 open QCheck
 
 (**[empty_tile] is a vacant tile created for testing. *)
-let empty_tile = Cs3110_final_project.Tile.create_tile "V"
+let empty_tile = create_tile "V"
 
 (**[wall_tile] is a wall tile created for testing. *)
-let wall_tile = Cs3110_final_project.Tile.create_tile "W"
+let wall_tile = Utilities.Tile.create_tile "W"
 
 (**[string_of_list] is the string reper of [lst]*)
 let rec string_of_list lst = "[" ^ String.concat "; " lst ^ "]"
@@ -44,7 +44,7 @@ let end2end_count_board_test name csv_location char =
   in
   let actual_count =
     count_characters_in_string_list printout_equiv
-      (display_board (create_board csv_location))
+      (Assets.Level.display_board (create_board csv_location))
   in
   let player_modif_for_empty = if char = 'V' then 10 else 0 in
   (* *10 for 10 symbols per tile on an empty map *)
@@ -65,19 +65,18 @@ let movement_check (map_code, n) =
     | 5 -> "../data/levels/truehallofdaedalus.csv"
     | _ -> "../data/levels/thebridge.csv"
   in
-  let player = ref (create_player_basic (0, 0)) in
-  let board = create_board map_location in
+  let dir = Director.create_director map_location in
   for i = 0 to n do
     let direc =
       match Random.int_in_range ~min:1 ~max:4 with
-      | 1 -> Utility.Up
-      | 2 -> Utility.Right
-      | 3 -> Utility.Down
-      | _ -> Utility.Left
+      | 1 -> Utilities.Utility.Up
+      | 2 -> Utilities.Utility.Right
+      | 3 -> Utilities.Utility.Down
+      | _ -> Utilities.Utility.Left
     in
-    player := Level.move direc !player board
+    Director.move direc dir
   done;
-  match get_tile !player.position board with
+  match get_tile dir.player.position dir.board with
   | Some tile -> tile.t_type != Void
   | None -> false
 

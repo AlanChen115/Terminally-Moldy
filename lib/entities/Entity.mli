@@ -1,4 +1,4 @@
-open Utility
+open Utilities.Utility
 open Projectile
 
 type t

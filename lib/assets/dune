@@ -1,0 +1,5 @@
+(library
+ (name assets)
+ (libraries csv entities)
+ (modules level entitymap projectilemap)
+ (wrapped true) )

@@ -1,4 +1,4 @@
-open Utility
+open Utilities.Utility
 include Enemy
 
 (* Returns the entity moved in the given direction. If not facing in the correct

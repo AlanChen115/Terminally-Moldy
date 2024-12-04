@@ -1,7 +1,5 @@
-open Cs3110_final_project.Level
-open Cs3110_final_project.Player
-open Cs3110_final_project.Utility
-open Cs3110_final_project.Projectile
+open Game
+open Game.Director
 open Terminal
 
 exception IncorrectInput
@@ -34,9 +32,9 @@ exception Back
    "__________________________________________________________________________________"
    in let _ = Sys.command "clear" in print_endline "We found our clearing\n
    method, lads." *)
-let print_board brd player print_function =
+let print_board dir print_function =
   let sample =
-    display_board ~player brd
+    Director.display_board dir
     (* display_board (get_seen_board (create_board "data/levels/testroom2.csv")
        blank_player) *)
   in
@@ -98,11 +96,11 @@ let spawned = ref 0
 
 (*Starts the game with the player on the correct square idk if we want the
   things in here in here*)
-let rec start_game player brd proj_map =
+let rec start_game (dir : Director.t) =
   let _ =
-    if !spawned = 0 then spawn_enemy (1, 1) 1;
+    if !spawned = 0 then spawn_enemy dir (1, 1) 1;
     spawned := !spawned + 1;
-    print_board (get_seen_board brd player) player print_endline;
+    print_board dir print_endline;
     print_endline "Please enter W, A, S, D to move";
     print_endline
       "Please enter 'quit' to quit the game or back to return to main menu"
@@ -110,19 +108,20 @@ let rec start_game player brd proj_map =
   let movement = String.uppercase_ascii (read_line ()) in
   let newBoard movement =
     match String.uppercase_ascii movement with
-    | "W" -> move Up player brd
-    | "A" -> move Left player brd
-    | "S" -> move Down player brd
-    | "D" -> move Right player brd
+    | "W" -> move Up dir
+    | "A" -> move Left dir
+    | "S" -> move Down dir
+    | "D" -> move Right dir
     | "QUIT" -> raise Quit
     | "BACK" -> raise Back
     | _ -> raise IncorrectInput
   in
+  newBoard movement;
   try
-    do_projectile_actions proj_map brd;
-    do_enemy_actions brd player;
-    start_game (newBoard movement) brd proj_map
-  with IncorrectInput -> start_game player brd proj_map
+    do_projectile_actions dir;
+    do_enemy_actions dir;
+    start_game dir
+  with IncorrectInput -> start_game dir
 
 (*Whatever continue is supposed to do *)
 let continue i = print_endline "I don't know what to do with this"
@@ -145,10 +144,7 @@ let rec main_menu () =
   try
     (*currently calls the printboard function*)
     if option = "START" then
-      start_game
-        (create_player_basic (0, 0))
-        (create_board (level_select ()))
-        create_projectile_map
+      start_game (Director.create_director (level_select ()))
       (*calls the continue function doesn't do anything*)
     else if option = "CONTINUE" then
       continue 1 (*returns a invalid argument and quits the program entirely*)

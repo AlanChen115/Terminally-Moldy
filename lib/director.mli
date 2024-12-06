@@ -1,5 +1,6 @@
 open Assets
 open Utilities.Utility
+open Entities.Player
 
 type t
 (**[t] is a unit comprised of all necessary game assets. *)
@@ -18,3 +19,5 @@ val move : direction -> t -> unit
 val do_projectile_actions : t -> unit
 val do_enemy_actions : t -> unit
 val player_position : t -> coordinate
+val get_player : t -> Entities.Player.t
+val get_board : t -> Assets.Level.board

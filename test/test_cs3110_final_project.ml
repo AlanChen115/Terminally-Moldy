@@ -44,7 +44,7 @@ let end2end_count_board_test name csv_location char =
   in
   let actual_count =
     count_characters_in_string_list printout_equiv
-      (Assets.Level.display_board (create_board csv_location))
+      (Director.display_board (Director.create_director csv_location))
   in
   let player_modif_for_empty = if char = 'V' then 10 else 0 in
   (* *10 for 10 symbols per tile on an empty map *)
@@ -76,7 +76,9 @@ let movement_check (map_code, n) =
     in
     Director.move direc dir
   done;
-  match get_tile dir.player.position dir.board with
+  match
+    get_tile (Director.get_player dir).position (Director.get_board dir)
+  with
   | Some tile -> tile.t_type != Void
   | None -> false
 
@@ -95,14 +97,10 @@ let tile_tests =
   "Tile Test List"
   >::: [
          ( "Empty Tile Correct Contents" >:: fun _ ->
-           let _ =
-             assert_equal Cs3110_final_project.Tile.Vacant empty_tile.t_type
-           in
+           let _ = assert_equal Utilities.Tile.Vacant empty_tile.t_type in
            assert_equal ("·····", "·····") empty_tile.sprite );
          ( "Wall Tile Correct Contents" >:: fun _ ->
-           let _ =
-             assert_equal Cs3110_final_project.Tile.Wall wall_tile.t_type
-           in
+           let _ = assert_equal Utilities.Tile.Wall wall_tile.t_type in
            assert_equal ("#####", "#####") wall_tile.sprite );
          (*need to compile below tests for readbiltiy later*)
          end2end_count_board_test "testroom 'W' " "../data/levels/testroom.csv"
@@ -135,11 +133,8 @@ let ex_tests =
 (**[tests] is the cumulation of all of our written tests. Please make a list of
    your tests, then put it in the list of test suites. .*)
 
-let test_player = Cs3110_final_project.Player.create_player_basic ~vR:2 (0, 0)
-
-let test_room =
-  Cs3110_final_project.Level.create_board "../data/levels/testroom.csv"
-
+let test_player = Entities.Player.create_player_basic ~vR:2 (0, 0)
+let test_room = Assets.Level.create_board "../data/levels/testroom.csv"
 let tests = [ ex_tests; tile_tests ]
 let _ = List.iter run_test_tt_main tests
 let () = QCheck_runner.run_tests_main [ test_movement ]
@@ -172,7 +167,7 @@ let check_correct_position list =
       | Up -> (x, y + 1)
       | Down -> (x, y - 1))
     (0, 0) dirlist
-  = Entity.get_position entity
+  = Entities.Entity.get_position entity
 
 (*creates tests for entity movement*)
 let test_entity_movement =
@@ -184,12 +179,15 @@ let entity_tests =
   "Tests for entity module"
   >::: [
          ( "get_sprite check" >:: fun _ ->
-           assert_equal Entity.(get_sprite (make_enemy 0)) ("(≧▽≦)", "(≧▽≦)") );
+           assert_equal
+             Entities.Entity.(get_sprite (make_enemy 0))
+             ("(≧▽≦)", "(≧▽≦)") );
          ( "get_position check" >:: fun _ ->
-           assert_equal Entity.(make_enemy 0 |> get_position) (0, 0) );
+           assert_equal Entities.Entity.(make_enemy 0 |> get_position) (0, 0) );
          ( "basic movement check" >:: fun _ ->
-           assert_equal Entity.(move (make_enemy 0) Right |> get_position) (1, 0)
-         );
+           assert_equal
+             Entities.Entity.(move (make_enemy 0) Right |> get_position)
+             (1, 0) );
        ]
 
 let _ = run_test_tt_main entity_tests

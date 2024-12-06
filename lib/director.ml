@@ -365,3 +365,5 @@ let do_enemy_actions dir =
   Assets.Entitymap.do_enemy_actions dir.board !(dir.player)
 
 let player_position dir = !(dir.player).position
+let get_player dir = !(dir.player)
+let get_board dir = dir.board

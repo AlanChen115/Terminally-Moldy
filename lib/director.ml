@@ -3,6 +3,7 @@ open Assets.Entitymap
 open Assets.Projectilemap
 open Utilities.Tile
 open Utilities.Utility
+open Terminal
 include Utilities.Board
 
 type t = {
@@ -12,10 +13,10 @@ type t = {
   player : Entities.Player.t ref;
 }
 
-let create_director location =
+let create_director file_path =
   {
     player = ref (Entities.Player.create_player_basic (0, 0));
-    board = Assets.Level.create_board location;
+    board = Assets.Level.create_board file_path;
     projectiles = Assets.Projectilemap.create_projectile_map;
     enemies = ref Assets.Entitymap.enemy_map;
   }
@@ -222,7 +223,123 @@ let printable_board_of_list dir max_cord min_cord =
         helper_combo output dir x min_x max_x y min_y max_y "bottom"
     done
   done;
-  Array.to_list output
+  output
+
+(** Helper function to get the real length (characters, not bytes) for a given
+    [str]ing.*)
+let get_real_length str =
+  let rec loop i =
+    if i = String.length str then 0
+    else
+      let c = Char.code str.[i] in
+      let len =
+        if c land 0b10000000 = 0 then 1
+        else if c land 0b11100000 = 0b11000000 then 2
+        else if c land 0b11110000 = 0b11100000 then 3
+        else if c land 0b11111000 = 0b11110000 then 4
+        else failwith "invalid char found."
+      in
+      1 + loop (i + len)
+  in
+  loop 0
+
+(** Helper function to pad out all strings in an [input] string list to be of a
+    certain [width]. uses spaces.*)
+let pad_to_width input width =
+  Array.map
+    (fun str -> str ^ String.make (width - get_real_length str) ' ')
+    input
+
+(** Helper function to overwrite a section of a [str] starting from [pos] to be
+    [section].*)
+let overwrite str section pos =
+  if get_real_length section + pos > get_real_length str then
+    failwith
+      ("Failed to overwrite a string. Length: "
+      ^ string_of_int (get_real_length str)
+      ^ ", with arguments sl: "
+      ^ string_of_int (get_real_length section)
+      ^ " and pos: " ^ string_of_int pos ^ ".")
+  else
+    String.sub str 0 pos ^ section
+    ^ String.sub str
+        (get_real_length section + pos)
+        (get_real_length str - get_real_length section - pos)
+
+(** Builds a rectangle on the right side of the board to make space for a hud.*)
+let build_maximal_rect board_view =
+  let total_width =
+    match Size.get_columns () with
+    | Some s -> s
+    | None -> failwith "Hmm, expected terminal to have *some* width."
+  in
+  let right_space = min (total_width - get_real_length board_view.(0)) 20 in
+  let standard_line = "|" ^ String.make (right_space - 2) ' ' ^ "|" in
+  let empty_rect = Array.make (Array.length board_view) "" in
+  ();
+  empty_rect.(0) <- "┌" ^ String.make (right_space - 2) '-' ^ "┐";
+  empty_rect.(Array.length board_view - 1) <-
+    "└" ^ String.make (right_space - 2) '-' ^ "┘";
+  for row = 1 to Array.length board_view - 2 do
+    empty_rect.(row) <- standard_line
+  done;
+  empty_rect
+
+(** A function to write directly to the hud. Accepts the [board], a [line_num]
+    (0-indexed, where 0 is the first initially-blank line), and the string to
+    write with. Fails if the [str] is unable to be written to the desired
+    location. Accepts an [alignment] from 'left', 'right', or 'center'. Also
+    accepts a [padding] argument, which is ignored if centering the [str]. If
+    centering, the left-middle is chosen to tiebreak.*)
+let write_direct_align hud str line_num align padding =
+  if line_num < 0 || line_num >= Array.length hud - 1 then
+    failwith "Line number out of range for hud write."
+  else if padding < 0 && align != "center" then
+    failwith "Expected non-negative hud write padding."
+  else
+    let padding_txt =
+      if align = "center" then "" else String.make padding ' '
+    in
+    let padded_string = padding_txt ^ str ^ padding_txt in
+    let available_space = get_real_length hud.(0) - 2 in
+    if available_space < get_real_length padded_string then
+      failwith "String too wide to be written to the hud."
+    else
+      let write_pos =
+        match align with
+        | "left" -> 1
+        | "right" -> get_real_length hud.(0) - get_real_length padded_string - 1
+        | "center" -> 1 + ((available_space - get_real_length padded_string) / 2)
+        | x ->
+            failwith
+              (x ^ " is an unknown alignment type for writing to the hud.")
+      in
+      hud.(line_num + 1) <- overwrite hud.(line_num + 1) padded_string write_pos;
+      ()
+
+(** Horizontally joins two string arrays [left] and [right].*)
+let join_horizontal left right =
+  if Array.length left != Array.length right then
+    failwith "Attempted to join arrays of different length."
+  else
+    let joined = Array.make (Array.length left) "" in
+    ();
+    for row = 0 to Array.length joined - 1 do
+      joined.(row) <- left.(row) ^ right.(row)
+    done;
+    joined
+
+(** A helper function to tack on a hud onto the [raw] board view.*)
+let tack_hud raw =
+  let board_main = pad_to_width raw 60 in
+  let hud = build_maximal_rect board_main in
+  ();
+  write_direct_align hud "Test!" 0 "left" 1;
+  write_direct_align hud "!" 0 "right" 0;
+  write_direct_align hud "This is a hud." 20 "center" (-100);
+  write_direct_align hud "." 10 "center" 3;
+  write_direct_align hud "++" 15 "center" 100;
+  join_horizontal board_main hud
 
 let display_board dir =
   let max_cord =
@@ -233,7 +350,7 @@ let display_board dir =
     ( fst !(dir.player).position - !(dir.player).visionRadius,
       snd !(dir.player).position - !(dir.player).visionRadius )
   in
-  printable_board_of_list dir max_cord min_cord
+  Array.to_list (tack_hud (printable_board_of_list dir max_cord min_cord))
 
 let spawn_enemy dir coor e_type =
   Assets.Entitymap.spawn_enemy !(dir.enemies) coor e_type

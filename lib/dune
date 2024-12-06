@@ -1,3 +1,3 @@
 (library
  (name game)
- (libraries csv entities assets utilities))
+ (libraries csv entities assets utilities terminal))

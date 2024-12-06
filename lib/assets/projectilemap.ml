@@ -29,3 +29,7 @@ let do_projectile_actions proj_brd (brd : Level.board) =
       else ())
     !proj_brd;
   proj_brd := !new_projectile_map
+
+let has_projectile coor brd = Board.mem coor brd
+let get_projectile coor brd = Board.find coor brd
+let get_projectile_opt coor brd = Board.find_opt coor brd

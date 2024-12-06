@@ -1,5 +1,6 @@
 open Utilities.Utility
 open Entities.Player
+open Entities.Projectile
 open Level
 
 type t
@@ -11,3 +12,17 @@ val do_projectile_actions : t ref -> Level.board -> unit
 
 val create_projectile_map : t ref
 (**[create_projectile_map] is a ref to the projectile map. *)
+
+val has_projectile : coordinate -> t -> bool
+(**[has_projectile coor brd] returns whether or not there is a prohjectile
+   present at a given coordiante. *)
+
+val get_projectile : coordinate -> t -> Entities.Projectile.projectile
+(**[get_projectile coordinate brd] returns the projectile at a given coordinate.
+   Requires: That the coordinate is a valid binding. Use opt version if unsure. *)
+
+val get_projectile_opt :
+  coordinate -> t -> Entities.Projectile.projectile option
+(**[get_projectile_opt coordinate brd] returns a projectile option that contain
+   s none if there is no projectile at that coordinate, and some projectile
+   otherwise. *)

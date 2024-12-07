@@ -317,7 +317,7 @@ let build_maximal_rect board_view =
     | Some s -> s
     | None -> failwith "Hmm, expected terminal to have *some* width."
   in
-  let right_space = min (total_width - get_real_length board_view.(0)) 20 in
+  let right_space = min (total_width - get_real_length board_view.(0)) 23 in
   let standard_line = "|" ^ String.make (right_space - 2) ' ' ^ "|" in
   let empty_rect = Array.make (Array.length board_view) "" in
   ();

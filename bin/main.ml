@@ -46,11 +46,18 @@ let print_board dir print_function =
 
 let terminal_width = Size.get_columns ()
 let terminal_height = Size.get_rows ()
+let min_terminal_width = 83
+let min_terminal_height = 32
 
 (* A function that unboxes Some int option, and returns 0 if None is found.*)
 let unbox_option = function
   | Some x -> x
   | None -> 0
+
+(** A function that checks whether the terminal view is too small. *)
+let invalid_terminal_size () =
+  unbox_option terminal_height < min_terminal_height
+  || unbox_option terminal_width < min_terminal_width
 
 (* A function which prints the given string centered on the screen. *)
 let print_middle str =
@@ -101,22 +108,30 @@ let rec start_game (dir : Director.t) =
     if !spawned = 0 then spawn_enemy dir (1, 1) 1;
     spawned := !spawned + 1;
     print_board dir print_endline;
-    print_endline "Please enter W, A, S, D to move";
     print_endline
-      "Please enter 'quit' to quit the game or 'back' to return to main menu"
+      "\n\
+       Please use WASD to move, 'quit' to quit the game, or 'back' to return \
+       to the menu."
   in
-  let movement = String.uppercase_ascii (read_line ()) in
-  let newBoard movement =
-    match String.uppercase_ascii movement with
+  let command = String.uppercase_ascii (read_line ()) in
+  let newBoard command =
+    match String.uppercase_ascii command with
     | "W" -> move Up dir
     | "A" -> move Left dir
     | "S" -> move Down dir
     | "D" -> move Right dir
     | "QUIT" -> raise Quit
     | "BACK" -> raise Back
-    | _ -> raise IncorrectInput
+    | _ ->
+        print_board dir print_endline;
+        let _ =
+          print_endline
+            "\nHmm- didn't recognize that command. Please try again!"
+        in
+        Thread.delay 2.0;
+        start_game dir
   in
-  newBoard movement;
+  newBoard command;
   try
     do_projectile_actions dir;
     do_enemy_actions dir;
@@ -136,27 +151,46 @@ let print_menu_1 () =
   print_middle "QUIT\n\n";
   print_middle "Enter START to start"
 
+let terminal_too_small_message () =
+  print_endline "Hmm, your terminal view is a bit too small.";
+  print_endline
+    ("The current view is "
+    ^ string_of_int (unbox_option terminal_width)
+    ^ "x"
+    ^ string_of_int (unbox_option terminal_height)
+    ^ ". We'd need it to be at least "
+    ^ string_of_int min_terminal_width
+    ^ "x"
+    ^ string_of_int min_terminal_height
+    ^ " to properly display everything.");
+  print_endline
+    "Press enter to close the program. Resize the terminal, and relaunch!";
+  let _ = read_line () in
+  ()
+
 (* The main menu handler code. Prints the main menu and handles game
    starting. *)
 let rec main_menu () =
-  print_menu_1 ();
-  let option = String.uppercase_ascii (read_line ()) in
-  try
-    (*currently calls the printboard function*)
-    if option = "START" then
-      start_game (Director.create_director (level_select ()))
-      (*calls the continue function doesn't do anything*)
-    else if option = "CONTINUE" then
-      continue 1 (*returns a invalid argument and quits the program entirely*)
-    else if option = "QUIT" then raise Quit
-    else
-      (* prompts the user to try again. *)
-      let _ = print_middle "Unknown input, please try again." in
-      Thread.delay 1.0;
-      main_menu ()
-  with
-  | Quit -> print_endline "Successfully quit."
-  | Back -> main_menu ()
+  if invalid_terminal_size () then terminal_too_small_message ()
+  else (
+    print_menu_1 ();
+    let option = String.uppercase_ascii (read_line ()) in
+    try
+      (*currently calls the printboard function*)
+      if option = "START" then
+        start_game (Director.create_director (level_select ()))
+        (*calls the continue function doesn't do anything*)
+      else if option = "CONTINUE" then
+        continue 1 (*returns a invalid argument and quits the program entirely*)
+      else if option = "QUIT" then raise Quit
+      else
+        (* prompts the user to try again. *)
+        let _ = print_middle "Unknown input, please try again." in
+        Thread.delay 1.0;
+        main_menu ()
+    with
+    | Quit -> print_endline "Successfully quit."
+    | Back -> main_menu ())
 
 (* Starts the program. Can choose different driver code in the future once the
    real game is in place. *)

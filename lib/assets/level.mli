@@ -33,8 +33,25 @@ val move : direction -> Entities.Player.t -> board -> Entities.Player.t
    (UP, DOWN, LEFT RIGHT) is not passed in *)
 
 val has_tile : coordinate -> board -> bool
+(**[has_tile coor brd] returns whether or not there is a tile at [coor] in a
+   board [brd]*)
+
 val find_tile : coordinate -> board -> Utilities.Tile.t
+(**[find_tile coor bord] returns a tile at a coordinate [coor] in the board
+   [brd]. Requires: That there is a tile at this coordinate. *)
+
 val find_tile_opt : coordinate -> board -> Utilities.Tile.t option
+(**[find_tile_opt coor brd] returns a tile option at a coordinate [coor] in the
+   board [brd]. Returns None if there is no mapping in the board, and Some T
+   otherwise*)
+
 val is_void : board -> coordinate -> bool
+(**[is_void brd coor] returns whether or not a certain tile is void according to
+   [brd]. A tile is void if there is no mapping, or there is a type f type void
+   at [coor]*)
+
 val min_tile : board -> coordinate
+(**[min_tile brd] returns the minimum binding in [brd]. *)
+
 val max_tile : board -> coordinate
+(**[max_tile brd] returns the maximum binding in [brd]*)

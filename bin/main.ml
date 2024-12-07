@@ -98,7 +98,7 @@ let rec level_select () =
           Thread.delay 1.0;
           level_select ())
 
-(*This is temporary*)
+(**[spawned] is the current number of enemies in the game. *)
 let spawned = ref 0
 
 (*Starts the game with the player on the correct square idk if we want the

@@ -5,6 +5,7 @@ type t = {
   position : coordinate;
   facing : direction;
   visionRadius : int;
+  mutable health : int;
 }
 
 let blank_player =
@@ -19,6 +20,7 @@ let blank_player =
     position = (0, 0);
     facing = Up;
     visionRadius = 6;
+    health = 3;
   }
 
 let default_sprite =
@@ -32,7 +34,13 @@ let default_sprite =
 (*optional arg as a defualt sprite*)
 let create_player_basic ?(sprt = default_sprite) ?(direction = Up) ?(vR = 4)
     coor =
-  { sprite = sprt; position = coor; facing = direction; visionRadius = vR }
+  {
+    sprite = sprt;
+    position = coor;
+    facing = direction;
+    visionRadius = vR;
+    health = 3;
+  }
 
 let vision_function (player : t) =
   match player.facing with

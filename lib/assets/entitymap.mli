@@ -5,8 +5,10 @@ open Entities.Player
 open Entities.Enemy
 
 type t
+(**[t] represents a map containing all existing enemies in the game. *)
 
 val enemy_map : t
+(**[enemy_map] is an enemy map with noting added to it. *)
 
 val spawn_enemy : t -> coordinate -> int -> unit
 (**[spawn_enemy coordinate enemy_type] adds an enemy of type [enemy_type] at the
@@ -16,4 +18,9 @@ val do_enemy_actions : Level.board -> Entities.Player.t -> unit
 (**[do_enemy_actions board] goes through all enemies and does their actions*)
 
 val has_enemy : coordinate -> t -> bool
+(**[has_enemy coor t] returns whether or not an enemy exists at a coordinate
+   [coor] in an enemy map [t]*)
+
 val find_enemy : coordinate -> t -> Entities.Entity.t
+(**[find_enemy coor t] returns the enemy at a coordinate [coor] in an enemy map
+   [t]. Requires: There must be an enemy at this coordinate. *)

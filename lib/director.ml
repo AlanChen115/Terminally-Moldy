@@ -21,6 +21,69 @@ let create_director file_path =
     enemies = ref Assets.Entitymap.enemy_map;
   }
 
+(** Helper function to find how wide a given character is in bytes given the
+    first byte's code.*)
+let find_character_byte_width c =
+  if c land 0b10000000 = 0 then 1
+  else if c land 0b11100000 = 0b11000000 then 2
+  else if c land 0b11110000 = 0b11100000 then 3
+  else if c land 0b11111000 = 0b11110000 then 4
+  else failwith "invalid char input into byte width finder."
+
+(** Helper function to get the real length (characters, not bytes) for a given
+    [str]ing.*)
+let get_real_length str =
+  let rec loop i =
+    if i = String.length str then 0
+    else
+      let c = Char.code str.[i] in
+      let len = find_character_byte_width c in
+      1 + loop (i + len)
+  in
+  loop 0
+
+(** Helper function to grab a substring from a given [str]ing in the range
+    starting from [l] and taking [n_chars] characters. Drop-in replacement for
+    String.sub, which fails for uneven-width characters. *)
+let grab_real_substring str l n_chars =
+  if l < 0 || n_chars < 0 then
+    failwith
+      ("Attempted to grab a substring of '" ^ str ^ "' from " ^ string_of_int l
+     ^ " with " ^ string_of_int n_chars ^ " characters. Invalid range.")
+  else if n_chars = 0 then ""
+  else
+    let r = l + n_chars in
+    let rec grab_internal i char_index =
+      if char_index >= r then ""
+      else if i >= String.length str then
+        failwith
+          ("Attempted to grab a substring of '" ^ str ^ "' from "
+         ^ string_of_int l ^ " to " ^ string_of_int r
+         ^ ". String wasn't long enough.")
+      else
+        let width = find_character_byte_width (Char.code str.[i]) in
+        let from_cur = if char_index < l then "" else String.sub str i width in
+        from_cur ^ grab_internal (i + width) (char_index + 1)
+    in
+    grab_internal 0 0
+
+(** Helper function to overwrite a section of a [str] starting from [pos] to be
+    [section].*)
+let overwrite str section pos =
+  if get_real_length section + pos > get_real_length str then
+    failwith
+      ("Failed to overwrite a string. Length: "
+      ^ string_of_int (get_real_length str)
+      ^ ", with arguments sl: "
+      ^ string_of_int (get_real_length section)
+      ^ " and pos: " ^ string_of_int pos ^ ".")
+  else
+    grab_real_substring str 0 pos
+    ^ section
+    ^ grab_real_substring str
+        (get_real_length section + pos)
+        (get_real_length str - get_real_length section - pos)
+
 (**[vertical_line_merge] is the function handling merging vertically-connected
    tiles visually during printing. Either it outputs a "-----", indicating that
    the tiles should have visual separation, or another five-long string,
@@ -134,6 +197,9 @@ let get_corner_piece (brd : Assets.Level.board) x y =
 let helper_combo output dir x min_x max_x y min_y max_y line =
   let player_present = !(dir.player).position = (x, y) in
   let enemy_present = has_enemy (x, y) !(dir.enemies) in
+  let proj =
+    Assets.Projectilemap.get_projectile_opt (x, y) !(dir.projectiles)
+  in
   let t_void = is_void dir.board (x, y - 1) in
   let b_void = is_void dir.board (x, y + 1) in
   let l_void = is_void dir.board (x - 1, y) in
@@ -204,7 +270,19 @@ let helper_combo output dir x min_x max_x y min_y max_y line =
       | _, _, true, _, true, 3 -> "     "
       | _ -> text_from_tile dir.board (x, y) line
   in
-  output.(index) <- output.(index) ^ left_border ^ tile_text ^ right_border
+  let with_proj =
+    if line_index != 1 then tile_text
+    else
+      match proj with
+      | None -> tile_text
+      | Some lis ->
+          if List.length lis = 0 then tile_text
+          else if List.length lis > 1 then overwrite tile_text "×" 2
+          else
+            overwrite tile_text (Entities.Projectile.get_sprite (List.hd lis)) 2
+  in
+
+  output.(index) <- output.(index) ^ left_border ^ with_proj ^ right_border
 
 (**[printable_board_from_list] given a board, is a string list that can be
    iterated through and printed out on the main screen*)
@@ -225,46 +303,12 @@ let printable_board_of_list dir max_cord min_cord =
   done;
   output
 
-(** Helper function to get the real length (characters, not bytes) for a given
-    [str]ing.*)
-let get_real_length str =
-  let rec loop i =
-    if i = String.length str then 0
-    else
-      let c = Char.code str.[i] in
-      let len =
-        if c land 0b10000000 = 0 then 1
-        else if c land 0b11100000 = 0b11000000 then 2
-        else if c land 0b11110000 = 0b11100000 then 3
-        else if c land 0b11111000 = 0b11110000 then 4
-        else failwith "invalid char found."
-      in
-      1 + loop (i + len)
-  in
-  loop 0
-
 (** Helper function to pad out all strings in an [input] string list to be of a
     certain [width]. uses spaces.*)
 let pad_to_width input width =
   Array.map
     (fun str -> str ^ String.make (width - get_real_length str) ' ')
     input
-
-(** Helper function to overwrite a section of a [str] starting from [pos] to be
-    [section].*)
-let overwrite str section pos =
-  if get_real_length section + pos > get_real_length str then
-    failwith
-      ("Failed to overwrite a string. Length: "
-      ^ string_of_int (get_real_length str)
-      ^ ", with arguments sl: "
-      ^ string_of_int (get_real_length section)
-      ^ " and pos: " ^ string_of_int pos ^ ".")
-  else
-    String.sub str 0 pos ^ section
-    ^ String.sub str
-        (get_real_length section + pos)
-        (get_real_length str - get_real_length section - pos)
 
 (** Builds a rectangle on the right side of the board to make space for a hud.*)
 let build_maximal_rect board_view =
@@ -273,7 +317,7 @@ let build_maximal_rect board_view =
     | Some s -> s
     | None -> failwith "Hmm, expected terminal to have *some* width."
   in
-  let right_space = min (total_width - get_real_length board_view.(0)) 20 in
+  let right_space = min (total_width - get_real_length board_view.(0)) 23 in
   let standard_line = "|" ^ String.make (right_space - 2) ' ' ^ "|" in
   let empty_rect = Array.make (Array.length board_view) "" in
   ();
@@ -316,6 +360,20 @@ let write_direct_align hud str line_num align padding =
       in
       hud.(line_num + 1) <- overwrite hud.(line_num + 1) padded_string write_pos;
       ()
+
+(** A function to write directly to the hud. Accepts the [board], a [line_num]
+    (0-indexed, where 0 is the first initially-blank line), and the string to
+    write with. Fails if the [str] is unable to be written to the desired
+    0-indexed [write_pos].*)
+let write_direct_position hud str line_num write_pos =
+  if line_num < 0 || line_num >= Array.length hud - 1 then
+    failwith "Line number out of range for hud write."
+  else if
+    write_pos < 0
+    || get_real_length hud.(0) - 2 < write_pos + get_real_length str
+  then failwith "Invalid hud write pos."
+  else hud.(line_num + 1) <- overwrite hud.(line_num + 1) str (write_pos + 1);
+  ()
 
 (** Horizontally joins two string arrays [left] and [right].*)
 let join_horizontal left right =
@@ -367,3 +425,4 @@ let do_enemy_actions dir =
 let player_position dir = !(dir.player).position
 let get_player dir = !(dir.player)
 let get_board dir = dir.board
+let collisions dir = failwith "TODO"

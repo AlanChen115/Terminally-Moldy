@@ -399,7 +399,7 @@ let tack_hud raw =
   write_direct_align hud "++" 15 "center" 100;
   join_horizontal board_main hud
 
-let display_board dir =
+let display_board_choice dir =
   let max_cord =
     ( fst !(dir.player).position + !(dir.player).visionRadius,
       snd !(dir.player).position + !(dir.player).visionRadius )
@@ -408,7 +408,10 @@ let display_board dir =
     ( fst !(dir.player).position - !(dir.player).visionRadius,
       snd !(dir.player).position - !(dir.player).visionRadius )
   in
-  Array.to_list (printable_board_of_list dir max_cord min_cord)
+  printable_board_of_list dir max_cord min_cord
+
+let display_board dir = Array.to_list (tack_hud (display_board_choice dir))
+let display_board_without_hud dir = Array.to_list (display_board_choice dir)
 
 let spawn_enemy dir coor e_type =
   Assets.Entitymap.spawn_enemy !(dir.enemies) coor e_type

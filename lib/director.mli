@@ -46,3 +46,7 @@ val collisions : t -> unit
 
 val get_entitymap : t -> Assets.Entitymap.t
 (**[get_entitymap dir] is the [entitymap] of the board*)
+
+val display_board_without_hud : t -> string list
+(**[display_board_without_hud] given any board (collection of tiles) return a
+   printable String List without the hud attached*)

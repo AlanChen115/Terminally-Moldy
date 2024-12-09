@@ -250,7 +250,6 @@ let test_projectile =
 
 (*idk about these tests probably need to be changed to be more efficient*)
 let dir = Director.create_director "../data/levels/testroom3.csv"
-let _ = List.iter print_endline (Director.display_board dir)
 
 let correct_printable =
   [
@@ -294,8 +293,8 @@ let test_director =
                   spawn_enemy dir (0, 0) 0;
                   get_entitymap dir)) );
          ( "test display board" >:: fun _ ->
-           assert_equal correct_printable (Director.display_board dir)
-             ~printer:(fun x ->
+           assert_equal correct_printable
+             (Director.display_board_without_hud dir) ~printer:(fun x ->
                List.fold_right (fun x acc -> x ^ "\n" ^ acc) x "") );
        ]
 

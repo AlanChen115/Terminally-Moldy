@@ -26,3 +26,5 @@ val get_projectile_opt :
 (**[get_projectile_opt coordinate brd] returns a projectile option that contains
    none if there is no projectile at that coordinate, and some projectile
    otherwise. *)
+
+val as_list : t -> Entities.Projectile.projectile list

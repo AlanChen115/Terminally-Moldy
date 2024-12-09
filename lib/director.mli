@@ -37,3 +37,7 @@ val get_player : t -> Entities.Player.t
 
 val get_board : t -> Assets.Level.board
 (**[get_board dir] is the [board] of the game*)
+
+val collisions : t -> unit
+(**[collisions dir] simulates collisions between enemies/the player and
+   projectiles, removing durability and health accordingly. *)

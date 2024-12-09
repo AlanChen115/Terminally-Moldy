@@ -425,3 +425,4 @@ let do_enemy_actions dir =
 let player_position dir = !(dir.player).position
 let get_player dir = !(dir.player)
 let get_board dir = dir.board
+let collisions dir = failwith "TODO"

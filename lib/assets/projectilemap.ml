@@ -40,3 +40,4 @@ let do_projectile_actions (proj_brd : t ref) (brd : Level.board) =
 let has_projectile coor brd = Board.mem coor brd
 let get_projectile coor brd = Board.find coor brd
 let get_projectile_opt coor brd = Board.find_opt coor brd
+let as_list brd = Board.fold (fun a b acc -> b @ acc) brd []

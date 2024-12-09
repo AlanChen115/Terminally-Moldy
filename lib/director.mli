@@ -41,3 +41,8 @@ val get_board : t -> Assets.Level.board
 val collisions : t -> unit
 (**[collisions dir] simulates collisions between enemies/the player and
    projectiles, removing durability and health accordingly. *)
+
+(*functions used for testing*)
+
+val get_entitymap : t -> Assets.Entitymap.t
+(**[get_entitymap dir] is the [entitymap] of the board*)

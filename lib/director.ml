@@ -408,7 +408,7 @@ let display_board dir =
     ( fst !(dir.player).position - !(dir.player).visionRadius,
       snd !(dir.player).position - !(dir.player).visionRadius )
   in
-  Array.to_list (tack_hud (printable_board_of_list dir max_cord min_cord))
+  Array.to_list (printable_board_of_list dir max_cord min_cord)
 
 let spawn_enemy dir coor e_type =
   Assets.Entitymap.spawn_enemy !(dir.enemies) coor e_type
@@ -426,3 +426,4 @@ let player_position dir = !(dir.player).position
 let get_player dir = !(dir.player)
 let get_board dir = dir.board
 let collisions dir = failwith "TODO"
+let get_entitymap dir = !(dir.enemies)

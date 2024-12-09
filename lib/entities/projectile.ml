@@ -18,8 +18,8 @@ let tick_projectile p =
   let x, y = p.position in
   let new_pos =
     match dir with
-    | Up -> (x, y - speed)
-    | Down -> (x, y + speed)
+    | Up -> (x, y + speed)
+    | Down -> (x, y - speed)
     | Left -> (x - speed, y)
     | Right -> (x + speed, y)
   in

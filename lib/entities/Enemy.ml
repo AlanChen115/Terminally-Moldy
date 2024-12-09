@@ -93,7 +93,7 @@ let enemy_types ?(position = (0, 0)) ?(direction = Up) () =
       Moss.get_range;
     make ~position ~direction Moss2.get_sprite Moss2.get_hp Moss2.get_attack
       Moss2.get_range;
-    make ~position ~direction Moss2.get_sprite Moss2.get_hp Moss2.get_attack
+    make ~position ~direction Ranged.get_sprite Ranged.get_hp Ranged.get_attack
       Ranged.get_range;
   ]
 

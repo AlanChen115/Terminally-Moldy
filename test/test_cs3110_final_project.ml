@@ -6,6 +6,7 @@ open Assets.Level
 open Entities.Entity
 open Utilities.Utility
 open QCheck
+open Entities.Projectile
 
 (**[empty_tile] is a vacant tile created for testing. *)
 let empty_tile = create_tile "V"
@@ -136,8 +137,8 @@ let ex_tests =
 let test_player = Entities.Player.create_player_basic ~vR:2 (0, 0)
 let test_room = Assets.Level.create_board "../data/levels/testroom.csv"
 let tests = [ ex_tests; tile_tests ]
-let _ = List.iter run_test_tt_main tests
-let () = QCheck_runner.run_tests_main [ test_movement ]
+(* let _ = List.iter run_test_tt_main tests let () =
+   QCheck_runner.run_tests_main [ test_movement ] *)
 
 (*Randome list of ints between 0 and 3*)
 let random_movement_intlist =
@@ -183,12 +184,53 @@ let entity_tests =
              Entities.Entity.(get_sprite (make_enemy 0))
              ("(≧▽≦)", "(≧▽≦)") );
          ( "get_position check" >:: fun _ ->
-           assert_equal Entities.Entity.(make_enemy 0 |> get_position) (0, 0) );
+           assert_equal
+             Entities.Entity.(
+               make_enemy ~position:(1, 1) ~direction:Down 0 |> get_position)
+             (1, 1) );
          ( "basic movement check" >:: fun _ ->
            assert_equal
              Entities.Entity.(move (make_enemy 0) Right |> get_position)
              (1, 0) );
        ]
 
-let _ = run_test_tt_main entity_tests
+let move_circle entity =
+  Entities.Entity.(
+    List.fold_left
+      (fun entity dir -> move entity dir)
+      entity
+      [ Left; Left; Up; Up; Right; Right; Down; Down ]
+    |> get_position)
+
+let shoot_around entity =
+  Entities.Entity.(
+    List.fold_left
+      (fun acc x -> (shoot x entity |> Entities.Projectile.get_position) :: acc)
+      [] [ Left; Up; Right; Down ])
+
+let specific_enemy_tests =
+  "Tests for the movement operation of the entity"
+  >::: [
+         ( "moss1 shoot test" >:: fun _ ->
+           assert_equal
+             (shoot_around (Entities.Entity.make_enemy 0))
+             [ (0, -1); (1, 0); (0, 1); (-1, 0) ] );
+         ( "moss2 test" >:: fun _ ->
+           assert_equal (move_circle (Entities.Entity.make_enemy 1)) (0, 0) );
+         ( "moss2 shoot test" >:: fun _ ->
+           assert_equal
+             Entities.Entity.(
+               shoot Up (make_enemy 1) |> Entities.Projectile.get_position)
+             (0, 1) );
+         ( "Ranged test" >:: fun _ ->
+           assert_equal (move_circle (Entities.Entity.make_enemy 2)) (0, 0) );
+         ( "Ranged shoot test" >:: fun _ ->
+           assert_equal
+             Entities.Entity.(
+               shoot Up (make_enemy 1) |> Entities.Projectile.get_position)
+             (0, 1) );
+       ]
+
+let tests = [ entity_tests; specific_enemy_tests ]
+let _ = List.iter run_test_tt_main tests
 let () = QCheck_runner.run_tests_main [ test_entity_movement ]

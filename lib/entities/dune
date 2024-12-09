@@ -1,3 +1,5 @@
 (library
  (name entities)
- (libraries csv utilities))
+ (libraries csv utilities)
+ (instrumentation
+  (backend bisect_ppx)))

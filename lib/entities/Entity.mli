@@ -20,8 +20,5 @@ val get_sprite : t -> image
 val get_position : t -> coordinate
 (**[get_position entity] is the position of the entity*)
 
-val get_range : t -> int
-(**[get_range entity] is the range of the entity*)
-
 val take_damage : int -> t -> unit
 (**[take_damage damage] is entity that has taken [damage] to its health*)

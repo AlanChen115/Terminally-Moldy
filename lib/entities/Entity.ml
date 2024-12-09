@@ -10,7 +10,6 @@ let make_enemy ?(position = (0, 0)) ?(direction = Up) enemy_type =
 
 let get_sprite entity = entity.sprite
 let get_position entity = entity.position
-let get_range entity = entity.range
 
 (*returns a projectile that the enemy shoots*)
 let shoot direction enemy =

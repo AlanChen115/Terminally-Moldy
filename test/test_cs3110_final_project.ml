@@ -298,8 +298,98 @@ let test_director =
                List.fold_right (fun x acc -> x ^ "\n" ^ acc) x "") );
        ]
 
+let rotate dir list =
+  List.fold_left
+    (fun acc x ->
+      (Director.(
+         move x dir;
+         dir |> get_player)
+      |> Entities.Player.get_sprite)
+      :: acc)
+    [] list
+
+let player_movement dir list = List.iter (fun x -> Director.move x dir) list
+
+let player_tests =
+  "tests the player functions"
+  >::: [
+         ( "test player sprite" >:: fun _ ->
+           assert_equal
+             [
+               (" \\-/ ", " |v| ");
+               (" \\__\\", " /--/");
+               (" |^| ", " /-\\ ");
+               ("/__/ ", "\\--\\ ");
+             ]
+             (rotate dir [ Left; Up; Right; Down ]) );
+         ( "test player movement" >:: fun _ ->
+           assert_equal (0, 0)
+             (player_movement dir
+                [
+                  Right;
+                  Right;
+                  Right;
+                  Down;
+                  Down;
+                  Down;
+                  Left;
+                  Left;
+                  Left;
+                  Up;
+                  Up;
+                  Up;
+                ];
+              Director.player_position dir) );
+       ]
+
+let _ = Director.spawn_enemy dir (0, 0) 0
+
+let player_movement_with_enemy dir list =
+  List.iter
+    (fun x ->
+      Director.move x dir;
+      Assets.Entitymap.do_enemy_actions (Director.get_board dir)
+        (Director.get_player dir))
+    list
+
+let enemy_action_test =
+  "tests the enemy actions"
+  >::: [
+         ( "does a run small run through of player movement and sees how the \
+            entity reacts"
+         >:: fun _ ->
+           assert_equal true
+             (player_movement_with_enemy dir
+                [
+                  Right;
+                  Right;
+                  Right;
+                  Down;
+                  Down;
+                  Down;
+                  Left;
+                  Left;
+                  Left;
+                  Up;
+                  Up;
+                  Up;
+                  Up;
+                ];
+              Entities.Entity.get_position
+                (Assets.Entitymap.find_enemy (0, 0)
+                   (Director.get_entitymap dir))
+              = (0, 0)) );
+       ]
+
 let tests =
-  [ entity_tests; specific_enemy_tests; test_projectile; test_director ]
+  [
+    entity_tests;
+    specific_enemy_tests;
+    test_projectile;
+    test_director;
+    player_tests;
+    enemy_action_test;
+  ]
 
 let _ = List.iter run_test_tt_main tests
 let () = QCheck_runner.run_tests_main [ test_entity_movement ]

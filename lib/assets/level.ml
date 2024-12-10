@@ -25,6 +25,7 @@ let create_board file =
 
 let get_tile cord bord = Board.find_opt cord bord
 
+(*get seen board is not used*)
 let get_seen_board (brd : board) plyr : board =
   let px, py = plyr.position in
   let seen_board = ref Board.empty in

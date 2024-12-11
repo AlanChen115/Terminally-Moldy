@@ -74,12 +74,8 @@ let rec level_select () =
   let _ = Sys.command "clear" in
   print_endline
     "Select which map you'd like to play:\n\n\
-     1) testroom1\n\n\
-     2) testroom2 \n\n\
-     3) testroom3 \n\n\
-     4) Hall of Daedalus\n\n\
-     5) True Hall of Daedalus\n\n\
-     6) The Bridge";
+     1) Hall of Hell\n\
+    \     2) The Bridge";
   let line = read_line () in
   match int_of_string_opt line with
   | None ->
@@ -88,12 +84,8 @@ let rec level_select () =
       level_select ()
   | Some choice -> (
       match choice with
-      | 1 -> ("data/levels/testroom.csv", "testroom1")
-      | 2 -> ("data/levels/testroom2.csv", "testroom2")
-      | 3 -> ("data/levels/testroom3.csv", "testroom3")
-      | 4 -> ("data/levels/hallofdaedalus.csv", "Hall of Daedalus")
-      | 5 -> ("data/levels/truehallofdaedalus.csv", "True Hall of Daedalus")
-      | 6 -> ("data/levels/thebridge.csv", "The Bridge")
+      | 2 -> ("data/levels/thebridge.csv", "The Bridge")
+      | 1 -> ("data/levels/hallofhell.csv", "Hall of Hell")
       | _ ->
           print_endline "Hmm, invalid choice.";
           Thread.delay 1.0;

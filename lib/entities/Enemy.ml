@@ -11,16 +11,26 @@ module Enemy = struct
     damage : int;
     range : int;
   }
+
+  let get_sprite ent = ent.sprite
+  let get_positon ent = ent.position
+  let get_damage ent = ent.damage
+  let get_range ent = ent.range
 end
 
 (*Sample enemy 1*)
 module Moss = struct
   include Enemy
 
-  let get_sprite = ("(≧▽≦)", "(≧▽≦)")
-  let get_hp = 1
-  let get_attack = 1
-  let get_range = 0
+  let create ?(position = (0, 0)) ?(direction = Up) () =
+    {
+      sprite = ("(≧▽≦)", "(≧▽≦)");
+      position;
+      facing = direction;
+      health = 1;
+      damage = 1;
+      range = 0;
+    }
 
   (*the move function for the enemy*)
   let move dir (entity : t) =
@@ -38,10 +48,15 @@ end
 module Moss2 = struct
   include Enemy
 
-  let get_sprite = ("(>▽<)", "(>▽<)")
-  let get_hp = 1
-  let get_attack = 1
-  let get_range = 0
+  let create ?(position = (0, 0)) ?(direction = Up) () =
+    {
+      sprite = ("(>▽<)", "(>▽<)");
+      position;
+      facing = direction;
+      health = 1;
+      damage = 2;
+      range = 0;
+    }
 
   let move dir (entity : t) =
     if entity.facing != dir then { entity with facing = dir }
@@ -60,10 +75,15 @@ end
 module Ranged = struct
   include Enemy
 
-  let get_sprite = ("____O", "__/\\_")
-  let get_hp = 1
-  let get_attack = 1
-  let get_range = 6
+  let create ?(position = (0, 0)) ?(direction = Up) () =
+    {
+      sprite = ("____O", "__/\\_");
+      position;
+      facing = direction;
+      health = 1;
+      damage = 1;
+      range = 6;
+    }
 
   let move dir (entity : t) =
     if entity.facing != dir then { entity with facing = dir }
@@ -89,12 +109,9 @@ let make ?(position = (0, 0)) ?(direction = Up) sprite hp attack range =
    and direction default if they are not given*)
 let enemy_types ?(position = (0, 0)) ?(direction = Up) () =
   [
-    make ~position ~direction Moss.get_sprite Moss.get_hp Moss.get_attack
-      Moss.get_range;
-    make ~position ~direction Moss2.get_sprite Moss2.get_hp Moss2.get_attack
-      Moss2.get_range;
-    make ~position ~direction Ranged.get_sprite Ranged.get_hp Ranged.get_attack
-      Ranged.get_range;
+    Moss.create ~position ~direction ();
+    Moss2.create ~position ~direction ();
+    Ranged.create ~position ~direction ();
   ]
 
 (**[move dir enemy] looks for the move funcion of the [enemy] and executes it
@@ -112,13 +129,13 @@ let shoot enemy position direction =
   match enemy.sprite with
   | "(≧▽≦)", "(≧▽≦)" ->
       Projectile.create_projectile ~position ~velocity:(0, direction)
-        ~damage:Moss.get_attack ~lifespan:1 ()
+        ~damage:(Moss.get_damage enemy) ~lifespan:1 ()
   | "(>▽<)", "(>▽<)" ->
       Projectile.create_projectile ~position ~velocity:(0, direction)
-        ~damage:Moss2.get_attack ~lifespan:1 ()
+        ~damage:(Moss2.get_damage enemy) ~lifespan:1 ()
   | "____O", "__/\\_" ->
       Projectile.create_projectile ~position ~velocity:(2, direction)
-        ~damage:Ranged.get_attack ~lifespan:3 ()
+        ~damage:(Ranged.get_damage enemy) ~lifespan:3 ()
   | _ -> failwith "should have all move matched"
 
 let take_damage int enemy = enemy.health <- enemy.health - int

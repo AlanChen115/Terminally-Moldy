@@ -150,7 +150,7 @@ let continue i = print_endline "I don't know what to do with this"
 
 (* The printing code for the currently-used menu. *)
 let print_menu_1 () =
-  let _ = Sys.command "clear" in
+  ignore (Sys.command "clear");
   print_endline "\n\n";
   print_middle "Main Menu \n\n";
   print_middle "START\n";
@@ -163,11 +163,11 @@ let terminal_too_small_message () =
   print_endline
     ("The current view is "
     ^ string_of_int (unbox_option terminal_width)
-    ^ "x"
+    ^ " x "
     ^ string_of_int (unbox_option terminal_height)
-    ^ ". We'd need it to be at least "
+    ^ ". It'd need to be at least "
     ^ string_of_int min_terminal_width
-    ^ "x"
+    ^ " x "
     ^ string_of_int min_terminal_height
     ^ " to properly display everything.");
   print_endline

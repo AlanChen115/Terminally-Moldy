@@ -201,7 +201,7 @@ let get_corner_piece (brd : Assets.Level.board) x y =
 let helper_combo output dir x min_x max_x y min_y max_y line =
   let player_present = !(dir.player).position = (x, y) in
   let enemy_present = has_enemy (x, y) !(dir.enemies) in
-  let proj =
+  let projs =
     Assets.Projectilemap.get_projectile_opt (x, y) !(dir.projectiles)
   in
   let t_void = is_void dir.board (x, y - 1) in
@@ -275,9 +275,9 @@ let helper_combo output dir x min_x max_x y min_y max_y line =
       | _ -> text_from_tile dir.board (x, y) line
   in
   let with_proj =
-    if line_index != 1 then tile_text
+    if line_index != 1 || player_present then tile_text
     else
-      match proj with
+      match projs with
       | None -> tile_text
       | Some lis ->
           if List.length lis = 0 then tile_text
@@ -307,7 +307,7 @@ let printable_board_of_list dir max_cord min_cord =
   done;
   output
 
-(** Helper function to pad out all strings in an [input] string list to be of a
+(** Helper function to pad out all strings in an [input] string array to be of a
     certain [width]. uses spaces.*)
 let pad_to_width input width =
   Array.map
@@ -321,7 +321,8 @@ let build_maximal_rect board_view =
     | Some s -> s
     | None -> failwith "Hmm, expected terminal to have *some* width."
   in
-  let right_space = min (total_width - get_real_length board_view.(0)) 23 in
+  let available_space = total_width - get_real_length board_view.(0) in
+  let right_space = if available_space >= 40 then 40 else available_space in
   let standard_line = "|" ^ String.make (right_space - 2) ' ' ^ "|" in
   let empty_rect = Array.make (Array.length board_view) "" in
   ();
@@ -340,15 +341,16 @@ let build_maximal_rect board_view =
     accepts a [padding] argument, which is ignored if centering the [str]. If
     centering, the left-middle is chosen to tiebreak.*)
 let write_direct_align hud str line_num align padding =
-  if line_num < 0 || line_num >= Array.length hud - 1 then
+  if line_num < 0 || line_num > Array.length hud - 2 then
     failwith "Line number out of range for hud write."
   else if padding < 0 && align != "center" then
     failwith "Expected non-negative hud write padding."
   else
-    let padding_txt =
-      if align = "center" then "" else String.make padding ' '
+    let padded_string =
+      (if align = "left" then String.make padding ' ' else "")
+      ^ str
+      ^ if align = "right" then String.make padding ' ' else ""
     in
-    let padded_string = padding_txt ^ str ^ padding_txt in
     let available_space = get_real_length hud.(0) - 2 in
     if available_space < get_real_length padded_string then
       failwith "String too wide to be written to the hud."
@@ -385,7 +387,6 @@ let join_horizontal left right =
     failwith "Attempted to join arrays of different length."
   else
     let joined = Array.make (Array.length left) "" in
-    ();
     for row = 0 to Array.length joined - 1 do
       joined.(row) <- left.(row) ^ right.(row)
     done;

@@ -519,7 +519,9 @@ let spawn_enemies () =
       for amount_spawned = 1 to spawn_amount do
         check_tile ()
       done;
-      List.iter (fun x -> spawn_enemy dir x (Random.int 3)) !found_tiles)
+      List.iter
+        (fun x -> spawn_enemy dir x (Random.int_in_range ~min:1 ~max:2))
+        !found_tiles)
 
 let move direction dir =
   dir.player := Assets.Level.move direction !(dir.player) dir.board

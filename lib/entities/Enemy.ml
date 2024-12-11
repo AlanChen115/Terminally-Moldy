@@ -10,6 +10,8 @@ module Enemy = struct
     mutable health : int;
     damage : int;
     range : int;
+    mutable action_timer : int;
+    max_timer : int;
   }
 
   let get_sprite ent = ent.sprite
@@ -31,18 +33,23 @@ module Moss = struct
       health = 1;
       damage = 1;
       range = 0;
+      action_timer = 2;
+      max_timer = 2;
     }
 
   (*the move function for the enemy*)
   let move dir (entity : t) =
-    let new_position =
-      match dir with
-      | Left -> (fst entity.position - 1, snd entity.position)
-      | Right -> (fst entity.position + 1, snd entity.position)
-      | Up -> (fst entity.position, snd entity.position + 1)
-      | Down -> (fst entity.position, snd entity.position - 1)
-    in
-    { entity with position = new_position }
+    entity.action_timer <- entity.action_timer - 1;
+    if entity.action_timer <= 0 then
+      let new_position =
+        match dir with
+        | Left -> (fst entity.position - 1, snd entity.position)
+        | Right -> (fst entity.position + 1, snd entity.position)
+        | Up -> (fst entity.position, snd entity.position + 1)
+        | Down -> (fst entity.position, snd entity.position - 1)
+      in
+      { entity with position = new_position; action_timer = entity.max_timer }
+    else entity
 end
 
 (*sample enemy 2*)
@@ -57,19 +64,24 @@ module Moss2 = struct
       health = 1;
       damage = 2;
       range = 0;
+      action_timer = 2;
+      max_timer = 2;
     }
 
   let move dir (entity : t) =
-    if entity.facing != dir then { entity with facing = dir }
-    else
-      let new_position =
-        match entity.facing with
-        | Left -> (fst entity.position - 1, snd entity.position)
-        | Right -> (fst entity.position + 1, snd entity.position)
-        | Up -> (fst entity.position, snd entity.position + 1)
-        | Down -> (fst entity.position, snd entity.position - 1)
-      in
-      { entity with position = new_position }
+    entity.action_timer <- entity.action_timer - 1;
+    if entity.action_timer <= 0 then
+      if entity.facing != dir then { entity with facing = dir }
+      else
+        let new_position =
+          match entity.facing with
+          | Left -> (fst entity.position - 1, snd entity.position)
+          | Right -> (fst entity.position + 1, snd entity.position)
+          | Up -> (fst entity.position, snd entity.position + 1)
+          | Down -> (fst entity.position, snd entity.position - 1)
+        in
+        { entity with position = new_position; action_timer = entity.max_timer }
+    else entity
 end
 
 (*sample ranged enemy*)
@@ -84,27 +96,42 @@ module Ranged = struct
       health = 1;
       damage = 1;
       range = 6;
+      action_timer = 3;
+      max_timer = 3;
     }
 
   let move dir (entity : t) =
-    if entity.facing != dir then { entity with facing = dir }
-    else
-      let new_position =
-        match entity.facing with
-        | Left -> (fst entity.position - 1, snd entity.position)
-        | Right -> (fst entity.position + 1, snd entity.position)
-        | Up -> (fst entity.position, snd entity.position + 1)
-        | Down -> (fst entity.position, snd entity.position - 1)
-      in
-      { entity with position = new_position }
+    entity.action_timer <- entity.action_timer - 1;
+    if entity.action_timer <= 0 then
+      if entity.facing != dir then { entity with facing = dir }
+      else
+        let new_position =
+          match entity.facing with
+          | Left -> (fst entity.position - 1, snd entity.position)
+          | Right -> (fst entity.position + 1, snd entity.position)
+          | Up -> (fst entity.position, snd entity.position + 1)
+          | Down -> (fst entity.position, snd entity.position - 1)
+        in
+        { entity with position = new_position; action_timer = entity.max_timer }
+    else entity
 end
 
 include Enemy
 
 (**[make position direction sprite] given an image of a enemy makes an enemy at
    specified direction and position if not specified will use default values*)
-let make ?(position = (0, 0)) ?(direction = Up) sprite hp attack range =
-  { sprite; position; facing = direction; health = hp; damage = attack; range }
+let make ?(position = (0, 0)) ?(direction = Up) sprite hp attack range timer
+    max_timer =
+  {
+    sprite;
+    position;
+    facing = direction;
+    health = hp;
+    damage = attack;
+    range;
+    action_timer = timer;
+    max_timer;
+  }
 
 (**[enemy_types position direction] is a list of enemies at the given position
    and direction default if they are not given*)

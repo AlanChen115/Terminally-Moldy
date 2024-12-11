@@ -448,7 +448,7 @@ let tack_hud raw dir =
   hud.(15) <-
     (let pos = if last_gun_type_fired = 1 then 12 else full_hud_width - 3 in
      overwrite hud.(15) "*" pos);
-  write_direct_position hud "__,____" 16 1;
+  write_direct_position hud "__,____" 16 3;
   write_direct_position hud " / ,#.---\"" 17 1;
   write_direct_position hud "!/" 18 1;
   write_direct_position hud " _?____" 16 15;

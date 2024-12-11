@@ -245,9 +245,7 @@ let helper_combo output dir x min_x max_x y min_y max_y line =
       else if l_void then "┌"
       else get_corner_piece dir.board (x - 1) (y - 1)
     else if y = max_y && line_index = 3 then
-      let suggested = get_corner_piece dir.board (x - 1) y in
-      if suggested != "^" then suggested
-      else if c_void then if l_void then " " else "┘"
+      if c_void then if l_void then " " else "┘"
       else if l_void then "└"
       else if
         (find_tile (x, y) dir.board).t_type
@@ -262,8 +260,15 @@ let helper_combo output dir x min_x max_x y min_y max_y line =
     else if is_mid then
       if (find_tile (x, y) dir.board).t_type == Vacant then "?"
       else single_vertical_line
-    else if line_index = 0 then get_corner_piece dir.board x (y - 1)
-    else if y = max_y then if b_void then "┘" else "┤"
+    else if line_index = 0 then
+      if t_void then "┐"
+      else if c_void then "┘"
+      else if
+        (find_tile (x, y) dir.board).t_type
+        == (find_tile (x, y - 1) dir.board).t_type
+      then single_vertical_line
+      else "┤"
+    else if y = max_y then if b_void then "┘" else "┘"
     else " "
   in
   let tile_text =

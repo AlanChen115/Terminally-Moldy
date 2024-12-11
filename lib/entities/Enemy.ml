@@ -22,7 +22,7 @@ module Enemy = struct
 end
 
 (*Sample enemy 1*)
-module Moss = struct
+module Deterministic = struct
   include Enemy
 
   let create ?(position = (0, 0)) ?(direction = Up) () =
@@ -33,23 +33,20 @@ module Moss = struct
       health = 1;
       damage = 1;
       range = 0;
-      action_timer = 2;
-      max_timer = 2;
+      action_timer = 0;
+      max_timer = 0;
     }
 
   (*the move function for the enemy*)
   let move dir (entity : t) =
-    entity.action_timer <- entity.action_timer - 1;
-    if entity.action_timer <= 0 then
-      let new_position =
-        match dir with
-        | Left -> (fst entity.position - 1, snd entity.position)
-        | Right -> (fst entity.position + 1, snd entity.position)
-        | Up -> (fst entity.position, snd entity.position + 1)
-        | Down -> (fst entity.position, snd entity.position - 1)
-      in
-      { entity with position = new_position; action_timer = entity.max_timer }
-    else entity
+    let new_position =
+      match dir with
+      | Left -> (fst entity.position - 1, snd entity.position)
+      | Right -> (fst entity.position + 1, snd entity.position)
+      | Up -> (fst entity.position, snd entity.position + 1)
+      | Down -> (fst entity.position, snd entity.position - 1)
+    in
+    { entity with position = new_position }
 end
 
 (*sample enemy 2*)
@@ -137,7 +134,7 @@ let make ?(position = (0, 0)) ?(direction = Up) sprite hp attack range timer
    and direction default if they are not given*)
 let enemy_types ?(position = (0, 0)) ?(direction = Up) () =
   [
-    Moss.create ~position ~direction ();
+    Deterministic.create ~position ~direction ();
     Moss2.create ~position ~direction ();
     Ranged.create ~position ~direction ();
   ]
@@ -146,7 +143,7 @@ let enemy_types ?(position = (0, 0)) ?(direction = Up) () =
    based on the dir of attempted movement*)
 let move enemy dir : t =
   match enemy.sprite with
-  | "(≧▽≦)", "(≧▽≦)" -> Moss.move dir enemy
+  | "(≧▽≦)", "(≧▽≦)" -> Deterministic.move dir enemy
   | "(>▽<)", "(>▽<)" -> Moss2.move dir enemy
   | "____O", "__/\\_" -> Ranged.move dir enemy
   | _ -> failwith "should have all move matched"
@@ -157,7 +154,8 @@ let shoot enemy position direction =
   match enemy.sprite with
   | "(≧▽≦)", "(≧▽≦)" ->
       Projectile.create_projectile ~position ~velocity:(0, direction)
-        ~damage:(Moss.get_damage enemy) ~lifespan:1 ()
+        ~damage:(Deterministic.get_damage enemy)
+        ~lifespan:1 ()
   | "(>▽<)", "(>▽<)" ->
       Projectile.create_projectile ~position ~velocity:(0, direction)
         ~damage:(Moss2.get_damage enemy) ~lifespan:1 ()

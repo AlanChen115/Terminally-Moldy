@@ -458,6 +458,9 @@ let spawn_enemies () =
         | Wall | Void -> false
         | Finish | Vacant -> true
       in
+      let not_already_occupied cord =
+        not (Assets.Entitymap.has_enemy cord !(dir.enemies))
+      in
       let largest_cord_tile = Assets.Level.largest_tile dir.board in
       let generate_random_tile () =
         ( Random.int (largest_cord_tile |> fst |> fst),
@@ -467,7 +470,10 @@ let spawn_enemies () =
         let current_tile = generate_random_tile () in
         if
           try spawnable_tile current_tile
-          with Not_found -> false && spawnable_cord current_tile ()
+          with Not_found ->
+            false
+            && spawnable_cord current_tile ()
+            && not_already_occupied current_tile
         then found_tiles := current_tile :: !found_tiles
         else check_tile ()
       in

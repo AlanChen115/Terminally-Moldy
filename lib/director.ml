@@ -202,7 +202,7 @@ let get_corner_piece (brd : Assets.Level.board) x y =
     | true, true, false, false -> "└"
     | true, true, false, true -> "┴"
     | true, true, true, false -> "├"
-    | true, true, true, true -> "+"
+    | true, true, true, true -> "┼"
     | _ -> " "
 
 (**[helper_combo] is the helper function for printable_board_from_list used to
@@ -431,15 +431,28 @@ let tack_hud raw dir =
     overwrite hud.(Array.length hud - 1) "┴" (full_hud_width / 2);
   hud.(16) <-
     overwrite
-      (overwrite
-         (overwrite
-            (overwrite hud.(16)
-               (repeat_string single_horizontal_line (full_hud_width - 2))
-               1)
-            "┬" (full_hud_width / 2))
-         "├" 0)
-      "┤" (full_hud_width - 1);
+      (overwrite hud.(16)
+         (repeat_string single_horizontal_line (full_hud_width - 2))
+         1)
+      "┼" (full_hud_width / 2);
+  hud.(16) <- "├" ^ grab_real_substring hud.(16) 1 (full_hud_width - 2) ^ "┤";
+  hud.(14) <-
+    "├"
+    ^ overwrite
+        (repeat_string single_horizontal_line (full_hud_width - 2))
+        "┬"
+        ((full_hud_width / 2) - 1)
+    ^ "┤";
+  hud.(15) <- overwrite hud.(15) single_vertical_line (full_hud_width / 2);
+  hud.(15) <- overwrite hud.(15) "Pistol" 2;
+  hud.(15) <- overwrite hud.(15) "Cannon" 16;
+  hud.(15) <-
+    (let pos =
+       if !(dir.player).last_fired_weapon = 1 then 12 else full_hud_width - 3
+     in
+     overwrite hud.(15) "*" pos);
   join_horizontal board_main hud
+(* ┼ ┬ *)
 
 let max_seen_cord dir =
   ( fst !(dir.player).position + !(dir.player).visionRadius,

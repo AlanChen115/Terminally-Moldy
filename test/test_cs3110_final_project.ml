@@ -297,39 +297,6 @@ let test_projectile =
 (*idk about these tests probably need to be changed to be more efficient*)
 let dir = Director.create_director "../data/levels/testroom3.csv"
 let _ = Director.spawn_enemy dir (0, 1) 0
-
-let correct_printable =
-  [
-    "                                                      ";
-    "                                                      ";
-    "                                                      ";
-    "                                                      ";
-    "                                                      ";
-    "                                                      ";
-    "                                                      ";
-    "                                                      ";
-    "                                                      ";
-    "                                                      ";
-    "                                                      ";
-    "                                                      ";
-    "                        ┌------------------------------";
-    "                        | |^| ························?";
-    "                        | /-\\ ························?";
-    "                        |·····┌^^^^^┐·····┌^^^^^^^^^^^┘";
-    "                        |(≧▽≦)|     |·····|           ";
-    "                        |(≧▽≦)|     |·····|           ";
-    "                        |·····└-----┘·····├-----------┐";
-    "                        |·················|###########|";
-    "                        |·················|###########|";
-    "                        |·····┌^^^^^^^^^^^+-----------┴";
-    "                        |·····|           |···········?";
-    "                        |·····|           |···········?";
-    "                        └^^^^^┘           └^^^^^^^^^^^┘";
-    "                                                      ";
-    "                                                      ";
-    "                                                      ";
-  ]
-
 let spawn = spawn_enemies ()
 let dir2 = Director.create_director "../data/levels/truehallofdaedalus.csv"
 
@@ -340,8 +307,12 @@ let test_director =
            assert_equal true
              (Assets.Entitymap.has_enemy (0, 1) Director.(get_entitymap dir)) );
          ( "test display board" >:: fun _ ->
-           assert_equal correct_printable
-             (Director.display_board_without_hud dir) ~printer:(fun x ->
+           assert_equal
+             (comma_removed_csv "../data/correctprintable.csv")
+             ((List.map (fun str ->
+                   String.map (fun c -> if c = ' ' then 'S' else c) str))
+                (Director.display_board_without_hud dir))
+             ~printer:(fun x ->
                List.fold_right (fun x acc -> x ^ "\n" ^ acc) x "") );
          ( "test enemy spawn limit" >:: fun _ ->
            assert_equal 10

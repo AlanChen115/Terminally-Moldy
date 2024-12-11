@@ -137,8 +137,8 @@ let rec start_game (dir : Director.t) spawn =
         Thread.delay 2.0;
         start_game dir spawn
   in
-  Printf.printf "Enemies: %i\n Projectiles: %i\nKilled: %i " (enemy_count dir)
-    (projectile_count dir) (killed_count dir);
+  Printf.printf "Enemies: %i\nProjectiles: %i\nKilled: %i\nHealth: %i\n"
+    (enemy_count dir) (projectile_count dir) (killed_count dir) (health dir);
   newBoard command;
   try
     update_gun_states dir;
@@ -149,7 +149,11 @@ let rec start_game (dir : Director.t) spawn =
     collisions dir;
     update_gun_states dir;
     start_game dir spawn
-  with IncorrectInput -> start_game dir spawn
+  with
+  | IncorrectInput -> start_game dir spawn
+  | Dead k ->
+      ignore (Sys.command "clear");
+      Printf.printf "\t\tGAME OVER\n\n\t You killed %i enemies" k
 
 (*Whatever continue is supposed to do *)
 let continue i = print_endline "I don't know what to do with this"

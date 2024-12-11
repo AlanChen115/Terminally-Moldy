@@ -49,11 +49,22 @@ let do_enemy_actions (brd : Level.board) player enemies =
         | Some x -> x.t_type = Vacant || x.t_type = Finish
       in
       if tile then
+        let () =
+          if player.position = Entities.Entity.get_position updated_enemy then
+            player.health <-
+              player.health - Entities.Entity.get_damage updated_enemy
+          else ()
+        in
         new_enemy_map :=
           Board.add
             (Entities.Entity.get_position updated_enemy)
             updated_enemy !new_enemy_map
       else
+        let () =
+          if player.position = Entities.Entity.get_position enemy then
+            player.health <- player.health - Entities.Entity.get_damage enemy
+          else ()
+        in
         new_enemy_map :=
           Board.add (Entities.Entity.get_position enemy) enemy !new_enemy_map)
     enemies;

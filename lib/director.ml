@@ -8,6 +8,8 @@ open Entities.Projectile
 open Entities.Gun
 include Utilities.Board
 
+exception Dead of int
+
 type t = {
   board : Assets.Level.board;
   enemies : Assets.Entitymap.t ref;
@@ -580,7 +582,8 @@ let do_projectile_actions dir =
 
 let do_enemy_actions dir =
   dir.enemies :=
-    Assets.Entitymap.do_enemy_actions dir.board !(dir.player) !(dir.enemies)
+    Assets.Entitymap.do_enemy_actions dir.board !(dir.player) !(dir.enemies);
+  if !(dir.player).health <= 0 then raise (Dead !(dir.killed)) else ()
 
 let update_gun_states dir =
   dir.player :=
@@ -614,10 +617,14 @@ let collisions dir =
           if Entities.Entity.get_health enemy <= 0 then (
             dir.killed := !(dir.killed) + 1;
             dir.enemies := remove_enemy projectile_position !(dir.enemies))
-          else ())
+          else if !(dir.player).position = projectile_position then
+            !(dir.player).health <-
+              !(dir.player).health - Entities.Projectile.get_damage x;
+          if !(dir.player).health <= 0 then raise (Dead !(dir.killed)))
     present_projectiles
 
 let get_entitymap dir = !(dir.enemies)
 let enemy_count dir = enemy_number !(dir.enemies)
 let projectile_count dir = number_of_projectiles !(dir.projectiles)
 let killed_count dir = !(dir.killed)
+let health dir = !(dir.player).health

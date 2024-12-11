@@ -5,6 +5,7 @@ open Terminal
 exception IncorrectInput
 exception Quit
 exception Back
+exception Done
 
 (* let () = let _ = print_endline
    "__________________________________________________________________________________"
@@ -153,7 +154,8 @@ let rec start_game (dir : Director.t) spawn =
   | IncorrectInput -> start_game dir spawn
   | Dead k ->
       ignore (Sys.command "clear");
-      Printf.printf "\t\tGAME OVER\n\n\t You killed %i enemies" k
+      Printf.printf "\t\tGAME OVER\n\n\t You killed %i enemies" k;
+      raise Done
 
 (*Whatever continue is supposed to do *)
 let continue i = print_endline "I don't know what to do with this"
@@ -206,7 +208,8 @@ let rec main_menu () =
         main_menu ()
     with
     | Quit -> print_endline "Successfully quit."
-    | Back -> main_menu ())
+    | Back -> main_menu ()
+    | Done -> ())
 
 (* Starts the program. Can choose different driver code in the future once the
    real game is in place. *)

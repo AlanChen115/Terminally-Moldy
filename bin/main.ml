@@ -109,8 +109,9 @@ let rec start_game (dir : Director.t) spawn =
   print_board dir print_endline;
   print_endline
     "\n\
-     Please use WASD to move, 'quit' to quit the game, or 'back' to return to \
-     the menu.";
+     Please use WASD to move, 1 to fire primary gun or 2 for secondary in \
+     direction facing, reload 1 and reload 2 to reload primary and secondary \
+     respectivly, 'quit' to quit the game, or 'back' to return to the menu.";
   let command = String.uppercase_ascii (read_line ()) in
   let newBoard command =
     match String.uppercase_ascii command with
@@ -135,7 +136,6 @@ let rec start_game (dir : Director.t) spawn =
   in
   newBoard command;
   try
-    do_projectile_actions dir;
     do_enemy_actions dir;
     update_gun_states dir;
     do_projectile_actions dir;

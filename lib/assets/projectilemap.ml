@@ -8,6 +8,10 @@ type t = Entities.Projectile.projectile list Utilities.Board.t
 
 let create_projectile_map = ref Board.empty
 
+let add_projectile (active_set : t) (bullet : Entities.Projectile.projectile) :
+    t =
+  Board.add (Entities.Projectile.get_position bullet) [ bullet ] active_set
+
 let do_projectile_actions (proj_brd : t ref) (brd : Level.board) =
   let new_projectile_map = ref Board.empty in
   !proj_brd

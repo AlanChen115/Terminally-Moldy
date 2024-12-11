@@ -4,6 +4,8 @@ open Assets.Projectilemap
 open Utilities.Tile
 open Utilities.Utility
 open Terminal
+open Entities.Projectile
+open Entities.Gun
 include Utilities.Board
 
 type t = {
@@ -477,12 +479,44 @@ let spawn_enemies () =
 let move direction dir =
   dir.player := Assets.Level.move direction !(dir.player) dir.board
 
+let fire_gun dir gun_type =
+  let new_player, projectiles = Assets.Level.fire_gun !(dir.player) gun_type in
+  dir.player := new_player;
+  List.iter
+    (fun x ->
+      dir.projectiles :=
+        Assets.Projectilemap.add_projectile !(dir.projectiles) x)
+    projectiles
+
+let reload_gun dir = function
+  | "Pistol" ->
+      dir.player :=
+        {
+          !(dir.player) with
+          hand_gun = Entities.Gun.Pistol.reload_gun !(dir.player).hand_gun;
+        }
+  | "Cannon" ->
+      dir.player :=
+        {
+          !(dir.player) with
+          secondary = Entities.Gun.Cannon.reload_gun !(dir.player).secondary;
+        }
+  | _ -> failwith "unknown gun attempted to reload"
+
 let do_projectile_actions dir =
   Assets.Projectilemap.do_projectile_actions dir.projectiles dir.board
 
 let do_enemy_actions dir =
   dir.enemies :=
     Assets.Entitymap.do_enemy_actions dir.board !(dir.player) !(dir.enemies)
+
+let update_gun_states dir =
+  dir.player :=
+    {
+      !(dir.player) with
+      hand_gun = Pistol.tick_gun !(dir.player).hand_gun;
+      secondary = Cannon.tick_gun !(dir.player).secondary;
+    }
 
 let player_position dir = !(dir.player).position
 let get_player dir = !(dir.player)

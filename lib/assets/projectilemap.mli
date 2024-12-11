@@ -13,6 +13,8 @@ val do_projectile_actions : t ref -> Level.board -> unit
 val create_projectile_map : t ref
 (**[create_projectile_map] is a ref to the projectile map. *)
 
+val add_projectile : t -> projectile -> t
+
 val has_projectile : coordinate -> t -> bool
 (**[has_projectile coor brd] returns whether there is a projectile present at a
    given coordinate. *)

@@ -2,6 +2,7 @@ open Utilities.Utility
 open Utilities.Tile
 open Entities.Entity
 open Entities.Projectile
+open Entities.Gun
 open Entities.Player
 include Utilities.Board
 
@@ -51,28 +52,41 @@ let move movement_direction player brd =
   match movement_direction with
   | Left ->
       if check_player_direction Left player brd then
-        create_player_basic
+        move_player player
           (fst player.position - 1, snd player.position)
           ~direction:Left
-      else create_player_basic ~direction:Left player.position
+      else move_player player ~direction:Left player.position
   | Right ->
       if check_player_direction Right player brd then
-        create_player_basic
+        move_player player
           (fst player.position + 1, snd player.position)
           ~direction:Right
-      else create_player_basic ~direction:Right player.position
+      else move_player player ~direction:Right player.position
   | Up ->
       if check_player_direction Up player brd then
-        create_player_basic
+        move_player player
           (fst player.position, snd player.position - 1)
           ~direction:Up
-      else create_player_basic ~direction:Up player.position
+      else move_player player ~direction:Up player.position
   | Down ->
       if check_player_direction Down player brd then
-        create_player_basic
+        move_player player
           (fst player.position, snd player.position + 1)
           ~direction:Down
-      else create_player_basic ~direction:Down player.position
+      else move_player player ~direction:Down player.position
+
+let fire_gun player = function
+  | "Pistol" ->
+      let new_gun, projectile_list =
+        Pistol.fire_gun player.hand_gun player.position player.facing
+      in
+      ({ player with hand_gun = new_gun }, projectile_list)
+  | "Cannon" ->
+      let new_gun, projectile_list =
+        Cannon.fire_gun player.secondary player.position player.facing
+      in
+      ({ player with secondary = new_gun }, projectile_list)
+  | _ -> failwith "illegal gun type requested to fire"
 
 let find_tile_opt pos brd = Board.find_opt pos brd
 let find_tile pos brd = Board.find pos brd

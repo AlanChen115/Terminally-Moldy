@@ -27,11 +27,21 @@ val move : direction -> t -> unit
    facing that direction, move in that direction. If the player attempts to walk
    into an enemy or a non-passable tile, will remain in place. *)
 
+val fire_gun : t -> string -> unit
+(**[fire_gun t] takes the current direction and facing of the player and fires
+   the gun in the forward direction *)
+
+val reload_gun : t -> string -> unit
+(**[reload_gun t] updates the state of the passed in gun name to be reloading *)
+
 val do_projectile_actions : t -> unit
 (**[do_projectile_actions t] will tick all projectiles in a game once.*)
 
 val do_enemy_actions : t -> unit
 (**[do_enemy_actions] will tick all enemies in the game once. *)
+
+val update_gun_states : t -> unit
+(**[update_gun_states] will update the states of the player's guns *)
 
 val player_position : t -> coordinate
 (**[player_position dir] returns the current coordinate position of the player. *)

@@ -8,8 +8,8 @@ type projectile = {
   sprite_sheet : (direction * string) list;
 }
 
-let create_projectile ?(position = (0, 0)) ?(velocity = (1, Up)) ?(damage = 1)
-    ?(lifespan = 4)
+let create_projectile ?(position = (0, 0)) ?(velocity = (1, Right))
+    ?(damage = 1) ?(lifespan = 4)
     ?(sprite_sheet = [ (Up, "^"); (Down, "v"); (Left, "<"); (Right, ">") ]) () =
   { position; velocity; damage; lifespan; sprite_sheet }
 
@@ -18,8 +18,8 @@ let tick_projectile p =
   let x, y = p.position in
   let new_pos =
     match dir with
-    | Up -> (x, y + speed)
-    | Down -> (x, y - speed)
+    | Up -> (x, y - speed)
+    | Down -> (x, y + speed)
     | Left -> (x - speed, y)
     | Right -> (x + speed, y)
   in

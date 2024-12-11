@@ -19,6 +19,12 @@ let wall_tile = Utilities.Tile.create_tile "W"
 (**[string_of_list] is the string reper of [lst]*)
 let rec string_of_list lst = "[" ^ String.concat "; " lst ^ "]"
 
+let string_of_int_pair_list lst =
+  let formatted_pairs =
+    List.map (fun (x, y) -> Printf.sprintf "(%d, %d)" x y) lst
+  in
+  string_of_list formatted_pairs
+
 (**[comma_removed_csv] is the [csv_location] in lines with the commas removed*)
 let comma_removed_csv csv_location =
   let loaded_file = List.flatten (Csv.load csv_location) in
@@ -238,14 +244,16 @@ let test_projectile =
   >::: [
          ( "tick projectile" >:: fun _ ->
            assert_equal
-             [ (0, -3); (3, 0); (0, 3); (-3, 0) ]
+             [ (0, 1); (3, 0); (0, -1); (-3, 0) ]
              Entities.Projectile.(
                List.map get_position
                  (List.map tick_projectile
-                    Entities.Entity.(make_enemy 2 |> shoot_around))) );
+                    Entities.Entity.(make_enemy 2 |> shoot_around)))
+             ~printer:string_of_int_pair_list );
          ( "get sprite" >:: fun _ ->
-           assert_equal "^"
-             Entities.Projectile.(create_projectile () |> get_sprite) );
+           assert_equal ">"
+             Entities.Projectile.(create_projectile () |> get_sprite)
+             ~printer:(fun x -> x) );
        ]
 
 (*idk about these tests probably need to be changed to be more efficient*)

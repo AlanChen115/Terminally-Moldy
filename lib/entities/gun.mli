@@ -40,6 +40,9 @@ module type helper_gun_sig = sig
   val create : t
   (**[create] is a gun of the inehrited class, compleltly filled and primed*)
 
+  val reload_gun : t -> t
+  val tick_gun : t -> t
+
   val fire_gun : t -> coordinate -> direction -> t * projectile list
   (**[fire_gun] is the gun, fired (ie ammo counted/removed) and list of spawned
      projectiles from the gun*)

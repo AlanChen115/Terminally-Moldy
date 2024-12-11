@@ -118,6 +118,10 @@ let rec start_game (dir : Director.t) spawn =
     | "A" -> move Left dir
     | "S" -> move Down dir
     | "D" -> move Right dir
+    | "1" -> fire_gun dir "Pistol"
+    | "2" -> fire_gun dir "Cannon"
+    | "RELOAD 1" -> reload_gun dir "Pistol"
+    | "RELOAD 2" -> reload_gun dir "Cannon"
     | "QUIT" -> raise Quit
     | "BACK" -> raise Back
     | _ ->
@@ -131,7 +135,9 @@ let rec start_game (dir : Director.t) spawn =
   in
   newBoard command;
   try
+    do_projectile_actions dir;
     do_enemy_actions dir;
+    update_gun_states dir;
     do_projectile_actions dir;
     collisions dir;
     start_game dir spawn

@@ -1,6 +1,7 @@
 open Utilities.Utility
 open Entities.Player
 open Utilities.Tile
+open Entities.Projectile
 
 (**Level represents represents the map that the player and enemies exist in
    during a round of the game.*)
@@ -27,6 +28,11 @@ val move : direction -> Entities.Player.t -> board -> Entities.Player.t
    direction. If the tile the player tries to move to is not vacant, player will
    stay in the same position. Raises [Invalid Argument] if a valid direction
    (UP, DOWN, LEFT RIGHT) is not passed in *)
+
+val fire_gun :
+  Entities.Player.t -> string -> Entities.Player.t * projectile list
+(**[fire_gun player] is the [player] after a gun has fired (so new gun states)
+   and with a list of projectiles the gun generated*)
 
 val has_tile : coordinate -> board -> bool
 (**[has_tile coor brd] returns whether or not there is a tile at [coor] in a

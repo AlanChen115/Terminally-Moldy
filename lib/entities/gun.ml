@@ -4,13 +4,11 @@ open Utilities.Utility
 module type Gun = sig
   type t
 
-  (**[gun_states] are possible states for the gun to be in, will transfer
-     between during normal game play*)
   type gun_states =
-    | Empty (*no ammo, can go to Reloading*)
-    | Reloading (*actively reloading, can go to Idle*)
-    | Idle (*Has ammo, not firing; can go to either fired or reloading*)
-    | Fired (*Just fired, can go to idle or empty*)
+    | Empty
+    | Reloading
+    | Idle
+    | Fired
 
   type gun = {
     state : gun_states;
@@ -18,18 +16,14 @@ module type Gun = sig
     ammo_count : int;
     reload_time : int * int;
   }
-  (**generic [Gun] record value storing state max clip size current ammount
-     count and time it takes to reload*)
 
+  val get_reload_time : gun -> int * int
+  val get_ammo_count : gun -> int
+  val get_clip_size : gun -> int
   val get_state : gun -> gun_states
-  (**[get_state] returns the state of a given gun*)
-
+  val get_state : gun -> gun_states
   val reload_gun : gun -> gun
-  (**[reload_gun] transisitons the state of a gun to its reload state*)
-
   val tick_gun : gun -> gun
-  (**[tick_gun] updates the gun either by hcanging states or decrementing reload
-     time or completing reload*)
 end
 
 module Base_Gun : Gun = struct
@@ -48,6 +42,9 @@ module Base_Gun : Gun = struct
 
   type t = gun
 
+  let get_reload_time gun = gun.reload_time
+  let get_ammo_count gun = gun.ammo_count
+  let get_clip_size gun = gun.clip_size
   let get_state gun = gun.state
   let reload_gun gun = { gun with state = Reloading }
 
@@ -72,6 +69,9 @@ module type helper_gun_sig = sig
   include Gun
 
   val create : t
+  val get_reload_time : t -> int * int
+  val get_ammo_count : t -> int
+  val get_clip_size : t -> int
   val reload_gun : t -> t
   val tick_gun : t -> t
   val fire_gun : t -> coordinate -> direction -> t * projectile list

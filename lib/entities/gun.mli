@@ -21,6 +21,16 @@ module type Gun = sig
   (**generic [Gun] record value storing state max clip size current ammount
      count and time it takes to reload*)
 
+  val get_reload_time : gun -> int * int
+  (**[get_reload_time] returns the reload time pair, with the first value the
+     max relaod tiem tha the second value the reload time of a given gun*)
+
+  val get_ammo_count : gun -> int
+  (**[get_ammo_count] returns the ammo count of a given gun*)
+
+  val get_clip_size : gun -> int
+  (**[get_clip_size] returns the max clip size of a given gun*)
+
   val get_state : gun -> gun_states
   (**[get_state] returns the state of a given gun*)
 
@@ -40,6 +50,9 @@ module type helper_gun_sig = sig
   val create : t
   (**[create] is a gun of the inehrited class, compleltly filled and primed*)
 
+  val get_reload_time : t -> int * int
+  val get_ammo_count : t -> int
+  val get_clip_size : t -> int
   val reload_gun : t -> t
   val tick_gun : t -> t
 

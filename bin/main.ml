@@ -7,32 +7,6 @@ exception Quit
 exception Back
 exception Done
 
-(* let () = let _ = print_endline
-   "__________________________________________________________________________________"
-   in let _ = print_endline "| |" in let _ = print_endline "| |" in
-
-   let _ = print_endline "| |" in let _ = print_endline "| |" in
-
-   let _ = print_endline "| |" in let _ = print_endline "| |" in
-
-   let _ = print_endline "| |" in let _ = print_endline "| |" in
-
-   let _ = print_endline "| |" in let _ = print_endline "| |" in
-
-   let _ = print_endline "| |" in let _ = print_endline "| |" in
-
-   let _ = print_endline "| |" in let _ = print_endline "| |" in
-
-   let _ = print_endline "| |" in let _ = print_endline "| |" in
-
-   let _ = print_endline "| |" in let _ = print_endline "| |" in
-
-   let _ = print_endline "| |" in let _ = print_endline "| |" in
-
-   print_endline
-   "__________________________________________________________________________________"
-   in let _ = Sys.command "clear" in print_endline "We found our clearing\n
-   method, lads." *)
 let print_board dir print_function =
   let sample =
     Director.display_board dir
@@ -73,7 +47,10 @@ let print_middle str =
 let rec level_select () =
   let _ = Sys.command "clear" in
   print_endline
-    "Select which map you'd like to play:\n\n1) Hall of Hell\n2) The Bridge";
+    "Select which map you'd like to play:\n\n\
+     1) Hall of Hell\n\
+     2) The Bridge\n\
+     3) Farm House";
   let line = read_line () in
   match int_of_string_opt line with
   | None ->
@@ -82,8 +59,9 @@ let rec level_select () =
       level_select ()
   | Some choice -> (
       match choice with
-      | 2 -> ("data/levels/thebridge.csv", "The Bridge")
       | 1 -> ("data/levels/hallofhell.csv", "Hall of Hell")
+      | 2 -> ("data/levels/thebridge.csv", "The Bridge")
+      | 3 -> ("data/levels/farmhouse.csv", "Farm House")
       | _ ->
           print_endline "Hmm, invalid choice.";
           Thread.delay 1.0;

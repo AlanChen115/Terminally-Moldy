@@ -64,3 +64,7 @@ val get_entitymap : t -> Assets.Entitymap.t
 val display_board_without_hud : t -> string list
 (**[display_board_without_hud] given any board (collection of tiles) return a
    printable String List without the hud attached*)
+
+val entity_count : t -> int * int
+(**[entity_count dir] returns the number of enemies and projectiles stored in a
+   tuple respectively*)

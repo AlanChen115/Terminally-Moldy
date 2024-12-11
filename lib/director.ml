@@ -603,11 +603,14 @@ let collisions dir =
           let enemy =
             find_enemy (Entities.Projectile.get_position x) !(dir.enemies)
           in
-
           Entities.Entity.take_damage (Entities.Projectile.get_damage x) enemy;
+
           if Entities.Entity.get_health enemy <= 0 then
             dir.enemies := remove_enemy projectile_position !(dir.enemies)
           else ())
     present_projectiles
 
 let get_entitymap dir = !(dir.enemies)
+
+let entity_count dir =
+  (enemy_number !(dir.enemies), number_of_projectiles !(dir.projectiles))

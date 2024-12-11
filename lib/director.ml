@@ -14,6 +14,7 @@ type t = {
   projectiles : Assets.Projectilemap.t ref;
   player : Entities.Player.t ref;
   enemy_count : int ref;
+  killed : int ref;
 }
 
 let create_director file_path =
@@ -23,6 +24,7 @@ let create_director file_path =
     projectiles = Assets.Projectilemap.create_projectile_map;
     enemies = ref Assets.Entitymap.enemy_map;
     enemy_count = ref 0;
+    killed = ref 0;
   }
 
 (** Helper function to repeat a [str]ing [rep]eat times. *)
@@ -609,12 +611,13 @@ let collisions dir =
           in
           Entities.Entity.take_damage (Entities.Projectile.get_damage x) enemy;
 
-          if Entities.Entity.get_health enemy <= 0 then
-            dir.enemies := remove_enemy projectile_position !(dir.enemies)
+          if Entities.Entity.get_health enemy <= 0 then (
+            dir.killed := !(dir.killed) + 1;
+            dir.enemies := remove_enemy projectile_position !(dir.enemies))
           else ())
     present_projectiles
 
 let get_entitymap dir = !(dir.enemies)
-
-let entity_count dir =
-  (enemy_number !(dir.enemies), number_of_projectiles !(dir.projectiles))
+let enemy_count dir = enemy_number !(dir.enemies)
+let projectile_count dir = number_of_projectiles !(dir.projectiles)
+let killed_count dir = !(dir.killed)

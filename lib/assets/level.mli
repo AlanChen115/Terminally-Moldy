@@ -20,10 +20,6 @@ val create_board : string -> board
 val get_tile : coordinate -> board -> Utilities.Tile.t option
 (**[get_tile] is the tile at the passed in cord system from board*)
 
-val get_seen_board : board -> Entities.Player.t -> board
-(**[get_board board player] Given the position of a player and a board, return a
-   sub-board containing all tiles visible to the player.. *)
-
 val move : direction -> Entities.Player.t -> board -> Entities.Player.t
 (**[move direction player board] is the [player] such that the player has moved
    in the [direction] passed into the function. If the player is not facing in
@@ -49,9 +45,3 @@ val is_void : board -> coordinate -> bool
 (**[is_void brd coor] returns whether or not a certain tile is void according to
    [brd]. A tile is void if there is no mapping, or there is a type f type void
    at [coor]*)
-
-val min_tile : board -> coordinate
-(**[min_tile brd] returns the minimum binding in [brd]. *)
-
-val max_tile : board -> coordinate
-(**[max_tile brd] returns the maximum binding in [brd]*)

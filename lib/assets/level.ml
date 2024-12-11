@@ -25,20 +25,6 @@ let create_board file =
 
 let get_tile cord bord = Board.find_opt cord bord
 
-(*get seen board is not used*)
-let get_seen_board (brd : board) plyr : board =
-  let px, py = plyr.position in
-  let seen_board = ref Board.empty in
-  for x = -plyr.visionRadius to plyr.visionRadius do
-    for y = -plyr.visionRadius to plyr.visionRadius do
-      seen_board :=
-        match Board.find_opt (px + x, py + y) brd with
-        | None -> Board.add (px + x, py + y) (create_tile " ") !seen_board
-        | Some t -> Board.add (px + x, py + y) t !seen_board
-    done
-  done;
-  !seen_board
-
 let check_player_direction movement_direction player (brd : board) =
   let px, py = player.position in
   movement_direction = player.facing
@@ -95,5 +81,3 @@ let is_void brd (x, y) =
   if Board.mem (x, y) brd then (Board.find (x, y) brd).t_type = Void else true
 
 let has_tile coor brd = Board.mem coor brd
-let min_tile brd = Board.min_binding brd |> fst
-let max_tile brd = Board.max_binding brd |> fst

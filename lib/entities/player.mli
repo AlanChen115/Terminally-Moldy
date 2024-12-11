@@ -22,16 +22,6 @@ val create_player_basic :
    all other fields set to default. A new constructor called create_player may
    be created to account for new fields. *)
 
-val vision_function : t -> int -> int -> bool
-(**[vision_function] is the function that determines what tiles are viewable
-   from a given orientation from [t] and produces said function*)
-
-val seen_board : t -> coordinate list list
-(**[seen_board t] is the list of all coordinates within the player's vision
-   list.
-
-   Does return coordinates that are not in the map to be filtered externally. *)
-
 val get_sprite : t -> image
 (**[get_sprite] t returns the corresponding sprite based on the way the entity
    is facing. *)

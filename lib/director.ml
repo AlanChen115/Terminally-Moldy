@@ -14,15 +14,17 @@ type t = {
   projectiles : Assets.Projectilemap.t ref;
   player : Entities.Player.t ref;
   enemy_count : int ref;
+  level_name : string;
 }
 
-let create_director file_path =
+let create_director file_path level_name =
   {
     player = ref (Entities.Player.create_player_basic (0, 0));
     board = Assets.Level.create_board file_path;
     projectiles = Assets.Projectilemap.create_projectile_map;
     enemies = ref Assets.Entitymap.enemy_map;
     enemy_count = ref 0;
+    level_name;
   }
 
 (** Helper function to repeat a [str]ing [rep]eat times. *)
@@ -423,7 +425,6 @@ let tack_hud raw dir =
   let last_gun_type_fired = player.last_fired_weapon in
   let full_hud_width = get_real_length hud.(0) in
   ();
-  write_direct_align hud (string_of_int last_gun_type_fired) 3 "left" 0;
   for row = 15 to Array.length hud - 2 do
     write_direct_align hud single_vertical_line (row - 1) "center" 0
   done;
@@ -455,6 +456,13 @@ let tack_hud raw dir =
   write_direct_position hud "/ ||  ||8 *" 17 15;
   write_direct_position hud "\\_||__||8* " 18 15;
   write_direct_position hud " \\(-'" 19 15;
+  if 15 + get_real_length dir.level_name < full_hud_width then
+    write_direct_align hud ("Now playing: " ^ dir.level_name) 0 "center" 0
+  else if 11 + get_real_length dir.level_name < full_hud_width then
+    write_direct_align hud ("Playing: " ^ dir.level_name) 0 "center" 0
+  else write_direct_align hud dir.level_name 0 "center" 0;
+  hud.(2) <-
+    "├" ^ repeat_string single_horizontal_line (full_hud_width - 2) ^ "┤";
   join_horizontal board_main hud
 (* ┼ ┬ *)
 

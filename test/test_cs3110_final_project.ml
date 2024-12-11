@@ -53,7 +53,8 @@ let end2end_count_board_test name csv_location char =
   in
   let actual_count =
     count_characters_in_string_list printout_equiv
-      (Director.display_board (Director.create_director csv_location))
+      (Director.display_board
+         (Director.create_director csv_location "Sample map name."))
   in
   let player_modif_for_empty = if char = 'V' then 10 else 0 in
   (* *10 for 10 symbols per tile on an empty map *)
@@ -74,7 +75,7 @@ let movement_check (map_code, n) =
     | 5 -> "../data/levels/truehallofdaedalus.csv"
     | _ -> "../data/levels/thebridge.csv"
   in
-  let dir = Director.create_director map_location in
+  let dir = Director.create_director map_location "Sample map name" in
   for i = 0 to n do
     let direc =
       match Random.int_in_range ~min:1 ~max:4 with
@@ -295,10 +296,13 @@ let test_projectile =
        ]
 
 (*idk about these tests probably need to be changed to be more efficient*)
-let dir = Director.create_director "../data/levels/testroom3.csv"
+let dir = Director.create_director "../data/levels/testroom3.csv" "testroom3"
 let _ = Director.spawn_enemy dir (0, 1) 0
 let spawn = spawn_enemies ()
-let dir2 = Director.create_director "../data/levels/truehallofdaedalus.csv"
+
+let dir2 =
+  Director.create_director "../data/levels/truehallofdaedalus.csv"
+    "True Hall of Daedalus"
 
 let test_director =
   "tests functions in the director and related compilation units"
@@ -357,7 +361,7 @@ let player_tests =
               Director.player_position dir) );
        ]
 
-let dir3 = Director.create_director "../data/levels/testroom3.csv"
+let dir3 = Director.create_director "../data/levels/testroom3.csv" "testroom3"
 let _ = Director.spawn_enemy dir3 (0, 0) 0
 let printing x = List.fold_right (fun x acc -> x ^ "\n" ^ acc) x ""
 

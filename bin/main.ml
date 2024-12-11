@@ -87,12 +87,12 @@ let rec level_select () =
       level_select ()
   | Some choice -> (
       match choice with
-      | 1 -> "data/levels/testroom.csv"
-      | 2 -> "data/levels/testroom2.csv"
-      | 3 -> "data/levels/testroom3.csv"
-      | 4 -> "data/levels/hallofdaedalus.csv"
-      | 5 -> "data/levels/truehallofdaedalus.csv"
-      | 6 -> "data/levels/thebridge.csv"
+      | 1 -> ("data/levels/testroom.csv", "testroom1")
+      | 2 -> ("data/levels/testroom2.csv", "testroom2")
+      | 3 -> ("data/levels/testroom3.csv", "testroom3")
+      | 4 -> ("data/levels/hallofdaedalus.csv", "Hall of Daedalus")
+      | 5 -> ("data/levels/truehallofdaedalus.csv", "True Hall of Daedalus")
+      | 6 -> ("data/levels/thebridge.csv", "The Bridge")
       | _ ->
           print_endline "Hmm, invalid choice.";
           Thread.delay 1.0;
@@ -187,8 +187,9 @@ let rec main_menu () =
     try
       (*currently calls the printboard function*)
       if option = "START" then
+        let file_path, map_name = level_select () in
         start_game
-          (Director.create_director (level_select ()))
+          (Director.create_director file_path map_name)
           (spawn_enemies ()) (*calls the continue function doesn't do anything*)
       else if option = "CONTINUE" then
         continue 1 (*returns a invalid argument and quits the program entirely*)

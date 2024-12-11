@@ -45,3 +45,6 @@ val is_void : board -> coordinate -> bool
 (**[is_void brd coor] returns whether or not a certain tile is void according to
    [brd]. A tile is void if there is no mapping, or there is a type f type void
    at [coor]*)
+
+val largest_tile : board -> coordinate * Utilities.Tile.t
+(**[largest_tile brd] is the tile with the largest coordinate*)

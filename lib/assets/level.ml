@@ -81,3 +81,5 @@ let is_void brd (x, y) =
   if Board.mem (x, y) brd then (Board.find (x, y) brd).t_type = Void else true
 
 let has_tile coor brd = Board.mem coor brd
+let filter_tiles p brd = Board.filter p brd
+let largest_tile brd = Board.max_binding brd

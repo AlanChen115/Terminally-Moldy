@@ -27,3 +27,6 @@ val find_enemy : coordinate -> t -> Entities.Entity.t
 
 val remove_enemy : coordinate -> t -> t
 (**[remove_enemy coor t] removes the entity at coordinate [coor] in [t].*)
+
+val enemy_number : t -> int
+(**[enemy_number brd] is the number of enemies on [brd]*)

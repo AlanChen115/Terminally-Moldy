@@ -62,3 +62,4 @@ let do_enemy_actions (brd : Level.board) player enemies =
 let has_enemy pos (brd : t) = Board.mem pos brd
 let find_enemy pos (brd : t) = Board.find pos brd
 let remove_enemy = Board.remove
+let enemy_number brd = Board.fold (fun (_, _) x acc -> acc + 1) brd 0

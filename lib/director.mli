@@ -18,6 +18,10 @@ val spawn_enemy : t -> coordinate -> int -> unit
 (**[spawn_enemy coordinate enemy_type] adds an enemy of type [enemy_type] at the
    location [coordinate]*)
 
+val spawn_enemies : unit -> t -> unit
+(**[spawn_enemies () dir] spawns a random number of enemies up to the cap in
+   valid squares there is a base cooldown of 5 turns*)
+
 val move : direction -> t -> unit
 (**[move dir t] moves the player in a direction [dir]. If the player is not
    facing that direction, move in that direction. If the player attempts to walk

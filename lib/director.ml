@@ -401,23 +401,78 @@ let tack_hud raw =
   write_direct_align hud "++" 15 "center" 100;
   join_horizontal board_main hud
 
-let display_board_choice dir =
-  let max_cord =
-    ( fst !(dir.player).position + !(dir.player).visionRadius,
-      snd !(dir.player).position + !(dir.player).visionRadius )
-  in
-  let min_cord =
-    ( fst !(dir.player).position - !(dir.player).visionRadius,
-      snd !(dir.player).position - !(dir.player).visionRadius )
-  in
-  printable_board_of_list dir max_cord min_cord
+let max_seen_cord dir =
+  ( fst !(dir.player).position + !(dir.player).visionRadius,
+    snd !(dir.player).position + !(dir.player).visionRadius )
 
-let display_board dir = Array.to_list (tack_hud (display_board_choice dir))
-let display_board_without_hud dir = Array.to_list (display_board_choice dir)
+let min_seen_cord dir =
+  ( fst !(dir.player).position - !(dir.player).visionRadius,
+    snd !(dir.player).position - !(dir.player).visionRadius )
+
+let display_board dir =
+  Array.to_list
+    (tack_hud
+       (printable_board_of_list dir (max_seen_cord dir) (min_seen_cord dir)))
+
+let display_board_without_hud dir =
+  Array.to_list
+    (printable_board_of_list dir (max_seen_cord dir) (min_seen_cord dir))
+
 let get_entitymap dir = !(dir.enemies)
 
 let spawn_enemy dir coor e_type =
   dir.enemies := Assets.Entitymap.spawn_enemy !(dir.enemies) coor e_type
+
+let spawn_enemies () =
+  let count = ref 4 in
+  fun dir ->
+    count := 1 + !count;
+    if !count mod 5 = 0 then (
+      let max_enemy_count = 10 in
+      let found_tiles = ref [] in
+      let current_enemy_count () =
+        Assets.Entitymap.enemy_number !(dir.enemies)
+      in
+
+      let spawn_amount =
+        try
+          Random.int_in_range ~min:1
+            ~max:(max_enemy_count - current_enemy_count ())
+        with invalid_arg -> -1
+      in
+      let spawnable_cord (x, y) _ =
+        if
+          x - (max_seen_cord dir |> fst) < 0
+          && x - (min_seen_cord dir |> fst) > 0
+        then false
+        else if
+          y - (max_seen_cord dir |> snd) < 0
+          && y - (min_seen_cord dir |> snd) > 0
+        then false
+        else true
+      in
+      let spawnable_tile cord =
+        match Utilities.Tile.(Assets.Level.find_tile cord dir.board).t_type with
+        | Wall | Void -> false
+        | Finish | Vacant -> true
+      in
+      let largest_cord_tile = Assets.Level.largest_tile dir.board in
+      let generate_random_tile () =
+        ( Random.int (largest_cord_tile |> fst |> fst),
+          Random.int (largest_cord_tile |> fst |> snd) )
+      in
+      let rec check_tile () =
+        let current_tile = generate_random_tile () in
+        if
+          try spawnable_tile current_tile
+          with Not_found -> false && spawnable_cord current_tile ()
+        then found_tiles := current_tile :: !found_tiles
+        else check_tile ()
+      in
+      for amount_spawned = 1 to spawn_amount do
+        check_tile ()
+      done;
+      List.iter (fun x -> spawn_enemy dir x (Random.int 3)) !found_tiles)
 
 let move direction dir =
   dir.player := Assets.Level.move direction !(dir.player) dir.board

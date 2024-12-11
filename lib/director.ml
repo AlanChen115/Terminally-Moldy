@@ -30,7 +30,7 @@ let rec repeat_string str rep =
   if rep <= 0 then "" else str ^ repeat_string str (rep - 1)
 
 let single_vertical_line = "│"
-let single_horizontal_line = "―"
+let single_horizontal_line = "─"
 let five_horizontal_line = repeat_string single_horizontal_line 5
 
 (** Helper function to find how wide a given character is in bytes given the
@@ -120,7 +120,7 @@ let vertical_line_merge (brd : Assets.Level.board) x y =
 let text_from_tile (brd : Assets.Level.board) (cord : coordinate) line =
   if is_void brd cord then
     match line with
-    | "bottom" -> " --- "
+    | "bottom" -> " ─── "
     | "row1" | "row2" -> "     "
     | "top" -> if is_void brd (fst cord, snd cord - 1) then "     " else "^^^^^"
     | _ -> failwith "Unknown tile line type."
@@ -268,10 +268,10 @@ let helper_combo output dir x min_x max_x y min_y max_y line =
   in
   let tile_text =
     if y = min_y && line_index = 0 && ((not c_void) || not t_void) then
-      if (find_tile (x, y) dir.board).t_type == Vacant then "--?--"
+      if (find_tile (x, y) dir.board).t_type == Vacant then "──?──"
       else five_horizontal_line
     else if y = max_y && line_index = 3 && not c_void then
-      if (find_tile (x, y) dir.board).t_type == Vacant then "--?--"
+      if (find_tile (x, y) dir.board).t_type == Vacant then "──?──"
       else five_horizontal_line
     else
       match
@@ -422,7 +422,9 @@ let tack_hud raw dir =
     overwrite
       (overwrite
          (overwrite
-            (overwrite hud.(16) (repeat_string "―" (full_hud_width - 2)) 1)
+            (overwrite hud.(16)
+               (repeat_string single_horizontal_line (full_hud_width - 2))
+               1)
             "┬" (full_hud_width / 2))
          "├" 0)
       "┤" (full_hud_width - 1);

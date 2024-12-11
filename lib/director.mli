@@ -2,10 +2,12 @@ open Assets
 open Utilities.Utility
 open Entities.Player
 
+exception Dead of int
+
 type t
 (**[t] is a unit comprised of all necessary game assets. *)
 
-val create_director : string -> t
+val create_director : string -> string -> t
 (**[create_director lvl] creates a new blank director object for a game on map
    [lvl]. Requires: [lvl] is a valid file location Requires: That [lvl]
    corresponds to a valid map_data file. *)
@@ -66,5 +68,16 @@ val display_board_without_hud : t -> string list
    printable String List without the hud attached*)
 
 val enemy_count : t -> int
+(**[enemy_count dir] returns the number of currently existing enemies in the
+   game. *)
+
 val projectile_count : t -> int
+(**[projectile_count dir] returns the number of currently existing projectiles
+   in the game. *)
+
 val killed_count : t -> int
+(**[killer_count dir] returns the number of enemies that have been killed in the
+   game. *)
+
+val health : t -> int
+(**[health dir] returns the current health of the player. *)

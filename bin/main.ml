@@ -87,12 +87,12 @@ let rec level_select () =
       level_select ()
   | Some choice -> (
       match choice with
-      | 1 -> "data/levels/testroom.csv"
-      | 2 -> "data/levels/testroom2.csv"
-      | 3 -> "data/levels/testroom3.csv"
-      | 4 -> "data/levels/hallofdaedalus.csv"
-      | 5 -> "data/levels/truehallofdaedalus.csv"
-      | 6 -> "data/levels/thebridge.csv"
+      | 1 -> ("data/levels/testroom.csv", "testroom1")
+      | 2 -> ("data/levels/testroom2.csv", "testroom2")
+      | 3 -> ("data/levels/testroom3.csv", "testroom3")
+      | 4 -> ("data/levels/hallofdaedalus.csv", "Hall of Daedalus")
+      | 5 -> ("data/levels/truehallofdaedalus.csv", "True Hall of Daedalus")
+      | 6 -> ("data/levels/thebridge.csv", "The Bridge")
       | _ ->
           print_endline "Hmm, invalid choice.";
           Thread.delay 1.0;
@@ -137,8 +137,8 @@ let rec start_game (dir : Director.t) spawn =
         Thread.delay 2.0;
         start_game dir spawn
   in
-  Printf.printf "Enemies: %i\n Projectiles: %i\nKilled: %i " (enemy_count dir)
-    (projectile_count dir) (killed_count dir);
+  Printf.printf "Enemies: %i\nProjectiles: %i\nKilled: %i\nHealth: %i\n"
+    (enemy_count dir) (projectile_count dir) (killed_count dir) (health dir);
   newBoard command;
   try
     update_gun_states dir;
@@ -149,7 +149,11 @@ let rec start_game (dir : Director.t) spawn =
     collisions dir;
     update_gun_states dir;
     start_game dir spawn
-  with IncorrectInput -> start_game dir spawn
+  with
+  | IncorrectInput -> start_game dir spawn
+  | Dead k ->
+      ignore (Sys.command "clear");
+      Printf.printf "\t\tGAME OVER\n\n\t You killed %i enemies" k
 
 (*Whatever continue is supposed to do *)
 let continue i = print_endline "I don't know what to do with this"
@@ -160,7 +164,6 @@ let print_menu_1 () =
   print_endline "\n\n";
   print_middle "Main Menu \n\n";
   print_middle "START\n";
-  print_middle "CONTINUE\n";
   print_middle "QUIT\n\n";
   print_middle "Enter START to start"
 
@@ -191,11 +194,10 @@ let rec main_menu () =
     try
       (*currently calls the printboard function*)
       if option = "START" then
+        let file_path, map_name = level_select () in
         start_game
-          (Director.create_director (level_select ()))
+          (Director.create_director file_path map_name)
           (spawn_enemies ()) (*calls the continue function doesn't do anything*)
-      else if option = "CONTINUE" then
-        continue 1 (*returns a invalid argument and quits the program entirely*)
       else if option = "QUIT" then raise Quit
       else
         (* prompts the user to try again. *)

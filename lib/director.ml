@@ -8,6 +8,8 @@ open Entities.Projectile
 open Entities.Gun
 include Utilities.Board
 
+exception Dead of int
+
 type t = {
   board : Assets.Level.board;
   enemies : Assets.Entitymap.t ref;
@@ -15,9 +17,10 @@ type t = {
   player : Entities.Player.t ref;
   enemy_count : int ref;
   killed : int ref;
+  level_name : string;
 }
 
-let create_director file_path =
+let create_director file_path level_name =
   {
     player = ref (Entities.Player.create_player_basic (0, 0));
     board = Assets.Level.create_board file_path;
@@ -25,6 +28,7 @@ let create_director file_path =
     enemies = ref Assets.Entitymap.enemy_map;
     enemy_count = ref 0;
     killed = ref 0;
+    level_name;
   }
 
 (** Helper function to repeat a [str]ing [rep]eat times. *)
@@ -425,7 +429,6 @@ let tack_hud raw dir =
   let last_gun_type_fired = player.last_fired_weapon in
   let full_hud_width = get_real_length hud.(0) in
   ();
-  write_direct_align hud (string_of_int last_gun_type_fired) 3 "left" 0;
   for row = 15 to Array.length hud - 2 do
     write_direct_align hud single_vertical_line (row - 1) "center" 0
   done;
@@ -450,13 +453,20 @@ let tack_hud raw dir =
   hud.(15) <-
     (let pos = if last_gun_type_fired = 1 then 12 else full_hud_width - 3 in
      overwrite hud.(15) "*" pos);
-  write_direct_position hud "__,____" 16 1;
+  write_direct_position hud "__,____" 16 3;
   write_direct_position hud " / ,#.---\"" 17 1;
   write_direct_position hud "!/" 18 1;
   write_direct_position hud " _?____" 16 15;
   write_direct_position hud "/ ||  ||8 *" 17 15;
   write_direct_position hud "\\_||__||8* " 18 15;
   write_direct_position hud " \\(-'" 19 15;
+  if 15 + get_real_length dir.level_name < full_hud_width then
+    write_direct_align hud ("Now playing: " ^ dir.level_name) 0 "center" 0
+  else if 11 + get_real_length dir.level_name < full_hud_width then
+    write_direct_align hud ("Playing: " ^ dir.level_name) 0 "center" 0
+  else write_direct_align hud dir.level_name 0 "center" 0;
+  hud.(2) <-
+    "├" ^ repeat_string single_horizontal_line (full_hud_width - 2) ^ "┤";
   join_horizontal board_main hud
 (* ┼ ┬ *)
 
@@ -538,7 +548,9 @@ let spawn_enemies () =
       for amount_spawned = 1 to spawn_amount do
         check_tile ()
       done;
-      List.iter (fun x -> spawn_enemy dir x (Random.int 3)) !found_tiles)
+      List.iter
+        (fun x -> spawn_enemy dir x (Random.int_in_range ~min:1 ~max:2))
+        !found_tiles)
 
 let move direction dir =
   dir.player := Assets.Level.move direction !(dir.player) dir.board
@@ -580,7 +592,8 @@ let do_projectile_actions dir =
 
 let do_enemy_actions dir =
   dir.enemies :=
-    Assets.Entitymap.do_enemy_actions dir.board !(dir.player) !(dir.enemies)
+    Assets.Entitymap.do_enemy_actions dir.board !(dir.player) !(dir.enemies);
+  if !(dir.player).health <= 0 then raise (Dead !(dir.killed)) else ()
 
 let update_gun_states dir =
   dir.player :=
@@ -614,10 +627,14 @@ let collisions dir =
           if Entities.Entity.get_health enemy <= 0 then (
             dir.killed := !(dir.killed) + 1;
             dir.enemies := remove_enemy projectile_position !(dir.enemies))
-          else ())
+          else if !(dir.player).position = projectile_position then
+            !(dir.player).health <-
+              !(dir.player).health - Entities.Projectile.get_damage x;
+          if !(dir.player).health <= 0 then raise (Dead !(dir.killed)))
     present_projectiles
 
 let get_entitymap dir = !(dir.enemies)
 let enemy_count dir = enemy_number !(dir.enemies)
 let projectile_count dir = number_of_projectiles !(dir.projectiles)
 let killed_count dir = !(dir.killed)
+let health dir = !(dir.player).health

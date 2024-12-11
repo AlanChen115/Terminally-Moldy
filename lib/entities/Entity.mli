@@ -28,3 +28,6 @@ val take_damage : int -> t -> unit
 
 val get_health : t -> int
 (**[get_health enemy] returns the health of the enemy. *)
+
+val get_damage : t -> int
+(**[get_damage enemy] returns the damage of the enemy. *)

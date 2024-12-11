@@ -98,20 +98,22 @@ let rec level_select () =
           Thread.delay 1.0;
           level_select ())
 
-(* let spawn_count = ref 0 *)
+(**[spawned] is the current number of enemies in the game. *)
+let spawned = ref 0
 
 (*Starts the game with the player on the correct square idk if we want the
   things in here in here*)
-let rec start_game (dir : Director.t) spawn =
-  spawn dir;
-  (* if !spawn_count = 0 then spawn_enemy dir (0, 0) 0; spawn_count := 1 +
-     !spawn_count; *)
-  print_board dir print_endline;
-  print_endline
-    "\n\
-     Please use WASD to move, 1 to fire primary gun or 2 for secondary in \
-     direction facing, reload 1 and reload 2 to reload primary and secondary \
-     respectivly, 'quit' to quit the game, or 'back' to return to the menu.";
+let rec start_game (dir : Director.t) =
+  let _ =
+    if !spawned = 0 then spawn_enemy dir (1, 1) 1;
+    spawned := !spawned + 1;
+    print_board dir print_endline;
+    print_endline
+      "\n\
+       Please use WASD to move, 1 to fire primary gun or 2 for secondary in \
+       direction facing, reload 1 and reload 2 to reload primary and secondary \
+       respectivly, 'quit' to quit the game, or 'back' to return to the menu."
+  in
   let command = String.uppercase_ascii (read_line ()) in
   let newBoard command =
     match String.uppercase_ascii command with
@@ -132,16 +134,17 @@ let rec start_game (dir : Director.t) spawn =
             "\nHmm- didn't recognize that command. Please try again!"
         in
         Thread.delay 2.0;
-        start_game dir spawn
+        start_game dir
   in
   newBoard command;
   try
     do_enemy_actions dir;
     update_gun_states dir;
     do_projectile_actions dir;
-    collisions dir;
-    start_game dir spawn
-  with IncorrectInput -> start_game dir spawn
+    do_enemy_actions dir;
+    update_gun_states dir;
+    start_game dir
+  with IncorrectInput -> start_game dir
 
 (*Whatever continue is supposed to do *)
 let continue i = print_endline "I don't know what to do with this"
@@ -183,9 +186,8 @@ let rec main_menu () =
     try
       (*currently calls the printboard function*)
       if option = "START" then
-        start_game
-          (Director.create_director (level_select ()))
-          (spawn_enemies ()) (*calls the continue function doesn't do anything*)
+        start_game (Director.create_director (level_select ()))
+        (*calls the continue function doesn't do anything*)
       else if option = "CONTINUE" then
         continue 1 (*returns a invalid argument and quits the program entirely*)
       else if option = "QUIT" then raise Quit

@@ -41,3 +41,21 @@ let has_projectile coor brd = Board.mem coor brd
 let get_projectile coor brd = Board.find coor brd
 let get_projectile_opt coor brd = Board.find_opt coor brd
 let as_list brd = Board.fold (fun a b acc -> b @ acc) brd []
+
+let rec remove_first lst coor dir =
+  match lst with
+  | [] -> []
+  | h :: t ->
+      if
+        Entities.Projectile.get_direction h = dir
+        && Entities.Projectile.get_position h = coor
+      then t
+      else h :: remove_first t coor dir
+
+let remove_projectile coor dir (brd : t) =
+  Board.update coor
+    (fun x ->
+      match x with
+      | None -> failwith "Projectile not found!"
+      | Some lst -> Some (remove_first lst coor dir))
+    brd

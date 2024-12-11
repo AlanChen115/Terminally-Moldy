@@ -10,11 +10,11 @@ type t
 val enemy_map : t
 (**[enemy_map] is an enemy map with noting added to it. *)
 
-val spawn_enemy : t -> coordinate -> int -> unit
-(**[spawn_enemy coordinate enemy_type] adds an enemy of type [enemy_type] at the
-   location [coordinate]*)
+val spawn_enemy : t -> coordinate -> int -> t
+(**[spawn_enemy enemies coordinate enemy_type] adds an enemy of type
+   [enemy_type] at the location [coordinate]*)
 
-val do_enemy_actions : Level.board -> Entities.Player.t -> unit
+val do_enemy_actions : Level.board -> Entities.Player.t -> t -> t
 (**[do_enemy_actions board] goes through all enemies and does their actions*)
 
 val has_enemy : coordinate -> t -> bool
@@ -24,3 +24,6 @@ val has_enemy : coordinate -> t -> bool
 val find_enemy : coordinate -> t -> Entities.Entity.t
 (**[find_enemy coor t] returns the enemy at a coordinate [coor] in an enemy map
    [t]. Requires: There must be an enemy at this coordinate. *)
+
+val remove_enemy : coordinate -> t -> t
+(**[remove_enemy coor t] removes the entity at coordinate [coor] in [t].*)

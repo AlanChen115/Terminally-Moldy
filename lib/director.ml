@@ -11,6 +11,7 @@ type t = {
   enemies : Assets.Entitymap.t ref;
   projectiles : Assets.Projectilemap.t ref;
   player : Entities.Player.t ref;
+  enemy_count : int ref;
 }
 
 let create_director file_path =
@@ -19,6 +20,7 @@ let create_director file_path =
     board = Assets.Level.create_board file_path;
     projectiles = Assets.Projectilemap.create_projectile_map;
     enemies = ref Assets.Entitymap.enemy_map;
+    enemy_count = ref 0;
   }
 
 (** Helper function to find how wide a given character is in bytes given the
@@ -412,9 +414,10 @@ let display_board_choice dir =
 
 let display_board dir = Array.to_list (tack_hud (display_board_choice dir))
 let display_board_without_hud dir = Array.to_list (display_board_choice dir)
+let get_entitymap dir = !(dir.enemies)
 
 let spawn_enemy dir coor e_type =
-  Assets.Entitymap.spawn_enemy !(dir.enemies) coor e_type
+  dir.enemies := Assets.Entitymap.spawn_enemy !(dir.enemies) coor e_type
 
 let move direction dir =
   dir.player := Assets.Level.move direction !(dir.player) dir.board
@@ -423,15 +426,33 @@ let do_projectile_actions dir =
   Assets.Projectilemap.do_projectile_actions dir.projectiles dir.board
 
 let do_enemy_actions dir =
-  Assets.Entitymap.do_enemy_actions dir.board !(dir.player)
+  dir.enemies :=
+    Assets.Entitymap.do_enemy_actions dir.board !(dir.player) !(dir.enemies)
 
 let player_position dir = !(dir.player).position
 let get_player dir = !(dir.player)
 let get_board dir = dir.board
-let collisions dir = failwith "TODO"
-(* let present_projectiles = as_list !(dir.projectiles) in List.iter (fun x ->
-   match has_enemy (Entities.Projectile.get_position x) !(dir.enemies) with |
-   false -> () | true -> let enemy = find_enemy
-   (Entities.Projectile.get_position x) !(dir.enemies) in failwith "TODO")
 
-   let get_entitymap dir = !(dir.enemies) *)
+let collisions dir =
+  let present_projectiles = as_list !(dir.projectiles) in
+  List.iter
+    (fun x ->
+      let projectile_position = Entities.Projectile.get_position x in
+      match has_enemy projectile_position !(dir.enemies) with
+      | false -> ()
+      | true ->
+          dir.projectiles :=
+            remove_projectile projectile_position
+              (Entities.Projectile.get_direction x)
+              !(dir.projectiles);
+          let enemy =
+            find_enemy (Entities.Projectile.get_position x) !(dir.enemies)
+          in
+
+          Entities.Entity.take_damage (Entities.Projectile.get_damage x) enemy;
+          if Entities.Entity.get_health enemy <= 0 then
+            dir.enemies := remove_enemy projectile_position !(dir.enemies)
+          else ())
+    present_projectiles
+
+let get_entitymap dir = !(dir.enemies)

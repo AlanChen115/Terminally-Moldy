@@ -29,3 +29,7 @@ val get_projectile_opt :
 
 val as_list : t -> Entities.Projectile.projectile list
 (**[as_list proj_brd] gives a list of all projectiles in the projectile map. *)
+
+val remove_projectile : coordinate -> direction -> t -> t
+(**[remove_projectile coordinate direction proj_brd] removes a projectile at the
+   position [coordinate] moving in the [direction] direction in proj_brd*)

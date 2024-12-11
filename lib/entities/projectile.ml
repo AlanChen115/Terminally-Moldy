@@ -26,8 +26,11 @@ let tick_projectile p =
   { p with position = new_pos; lifespan = p.lifespan - 1 }
 
 let get_position p = p.position
+let get_damage p = p.damage
 
 let get_sprite p =
   let updated = List.filter (fun x -> fst x = snd p.velocity) p.sprite_sheet in
   if List.is_empty updated then failwith "missing sprite direction for bullet"
   else snd (List.hd updated)
+
+let get_direction p = snd p.velocity

@@ -349,7 +349,7 @@ let player_movement_with_enemy dir list =
     (fun x ->
       Director.move x dir;
       Assets.Entitymap.do_enemy_actions (Director.get_board dir)
-        (Director.get_player dir))
+        (Director.get_player dir) !(dir.enemies))
     list
 
 let enemy_action_test =

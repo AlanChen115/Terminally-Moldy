@@ -25,3 +25,6 @@ val get_range : t -> int
 
 val take_damage : int -> t -> unit
 (**[take_damage damage] is entity that has taken [damage] to its health*)
+
+val get_health : t -> int
+(**[get_health enemy] returns the health of the enemy. *)

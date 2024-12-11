@@ -16,6 +16,7 @@ module Enemy = struct
   let get_positon ent = ent.position
   let get_damage ent = ent.damage
   let get_range ent = ent.range
+  let get_health ent = ent.health
 end
 
 (*Sample enemy 1*)
@@ -138,4 +139,4 @@ let shoot enemy position direction =
         ~damage:(Ranged.get_damage enemy) ~lifespan:3 ()
   | _ -> failwith "should have all move matched"
 
-let take_damage int enemy = enemy.health <- enemy.health - int
+let take_damage dmg enemy = enemy.health <- enemy.health - dmg

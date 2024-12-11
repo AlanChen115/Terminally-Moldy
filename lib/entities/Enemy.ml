@@ -10,17 +10,32 @@ module Enemy = struct
     mutable health : int;
     damage : int;
     range : int;
+    mutable action_timer : int;
+    max_timer : int;
   }
+
+  let get_sprite ent = ent.sprite
+  let get_positon ent = ent.position
+  let get_damage ent = ent.damage
+  let get_range ent = ent.range
+  let get_health ent = ent.health
 end
 
 (*Sample enemy 1*)
-module Moss = struct
+module Deterministic = struct
   include Enemy
 
-  let get_sprite = ("(≧▽≦)", "(≧▽≦)")
-  let get_hp = 1
-  let get_attack = 1
-  let get_range = 0
+  let create ?(position = (0, 0)) ?(direction = Up) () =
+    {
+      sprite = ("(≧▽≦)", "(≧▽≦)");
+      position;
+      facing = direction;
+      health = 1;
+      damage = 1;
+      range = 0;
+      action_timer = 0;
+      max_timer = 0;
+    }
 
   (*the move function for the enemy*)
   let move dir (entity : t) =
@@ -38,70 +53,97 @@ end
 module Moss2 = struct
   include Enemy
 
-  let get_sprite = ("(>▽<)", "(>▽<)")
-  let get_hp = 1
-  let get_attack = 1
-  let get_range = 0
+  let create ?(position = (0, 0)) ?(direction = Up) () =
+    {
+      sprite = ("(>▽<)", "(>▽<)");
+      position;
+      facing = direction;
+      health = 1;
+      damage = 2;
+      range = 0;
+      action_timer = 2;
+      max_timer = 2;
+    }
 
   let move dir (entity : t) =
-    if entity.facing != dir then { entity with facing = dir }
-    else
-      let new_position =
-        match entity.facing with
-        | Left -> (fst entity.position - 1, snd entity.position)
-        | Right -> (fst entity.position + 1, snd entity.position)
-        | Up -> (fst entity.position, snd entity.position + 1)
-        | Down -> (fst entity.position, snd entity.position - 1)
-      in
-      { entity with position = new_position }
+    entity.action_timer <- entity.action_timer - 1;
+    if entity.action_timer <= 0 then
+      if entity.facing != dir then { entity with facing = dir }
+      else
+        let new_position =
+          match entity.facing with
+          | Left -> (fst entity.position - 1, snd entity.position)
+          | Right -> (fst entity.position + 1, snd entity.position)
+          | Up -> (fst entity.position, snd entity.position + 1)
+          | Down -> (fst entity.position, snd entity.position - 1)
+        in
+        { entity with position = new_position; action_timer = entity.max_timer }
+    else entity
 end
 
 (*sample ranged enemy*)
 module Ranged = struct
   include Enemy
 
-  let get_sprite = ("____O", "__/\\_")
-  let get_hp = 1
-  let get_attack = 1
-  let get_range = 6
+  let create ?(position = (0, 0)) ?(direction = Up) () =
+    {
+      sprite = ("____O", "__/\\_");
+      position;
+      facing = direction;
+      health = 1;
+      damage = 1;
+      range = 6;
+      action_timer = 3;
+      max_timer = 3;
+    }
 
   let move dir (entity : t) =
-    if entity.facing != dir then { entity with facing = dir }
-    else
-      let new_position =
-        match entity.facing with
-        | Left -> (fst entity.position - 1, snd entity.position)
-        | Right -> (fst entity.position + 1, snd entity.position)
-        | Up -> (fst entity.position, snd entity.position + 1)
-        | Down -> (fst entity.position, snd entity.position - 1)
-      in
-      { entity with position = new_position }
+    entity.action_timer <- entity.action_timer - 1;
+    if entity.action_timer <= 0 then
+      if entity.facing != dir then { entity with facing = dir }
+      else
+        let new_position =
+          match entity.facing with
+          | Left -> (fst entity.position - 1, snd entity.position)
+          | Right -> (fst entity.position + 1, snd entity.position)
+          | Up -> (fst entity.position, snd entity.position + 1)
+          | Down -> (fst entity.position, snd entity.position - 1)
+        in
+        { entity with position = new_position; action_timer = entity.max_timer }
+    else entity
 end
 
 include Enemy
 
 (**[make position direction sprite] given an image of a enemy makes an enemy at
    specified direction and position if not specified will use default values*)
-let make ?(position = (0, 0)) ?(direction = Up) sprite hp attack range =
-  { sprite; position; facing = direction; health = hp; damage = attack; range }
+let make ?(position = (0, 0)) ?(direction = Up) sprite hp attack range timer
+    max_timer =
+  {
+    sprite;
+    position;
+    facing = direction;
+    health = hp;
+    damage = attack;
+    range;
+    action_timer = timer;
+    max_timer;
+  }
 
 (**[enemy_types position direction] is a list of enemies at the given position
    and direction default if they are not given*)
 let enemy_types ?(position = (0, 0)) ?(direction = Up) () =
   [
-    make ~position ~direction Moss.get_sprite Moss.get_hp Moss.get_attack
-      Moss.get_range;
-    make ~position ~direction Moss2.get_sprite Moss2.get_hp Moss2.get_attack
-      Moss2.get_range;
-    make ~position ~direction Moss2.get_sprite Moss2.get_hp Moss2.get_attack
-      Ranged.get_range;
+    Deterministic.create ~position ~direction ();
+    Moss2.create ~position ~direction ();
+    Ranged.create ~position ~direction ();
   ]
 
 (**[move dir enemy] looks for the move funcion of the [enemy] and executes it
    based on the dir of attempted movement*)
 let move enemy dir : t =
   match enemy.sprite with
-  | "(≧▽≦)", "(≧▽≦)" -> Moss.move dir enemy
+  | "(≧▽≦)", "(≧▽≦)" -> Deterministic.move dir enemy
   | "(>▽<)", "(>▽<)" -> Moss2.move dir enemy
   | "____O", "__/\\_" -> Ranged.move dir enemy
   | _ -> failwith "should have all move matched"
@@ -112,13 +154,14 @@ let shoot enemy position direction =
   match enemy.sprite with
   | "(≧▽≦)", "(≧▽≦)" ->
       Projectile.create_projectile ~position ~velocity:(0, direction)
-        ~damage:Moss.get_attack ~lifespan:1 ()
+        ~damage:(Deterministic.get_damage enemy)
+        ~lifespan:1 ()
   | "(>▽<)", "(>▽<)" ->
       Projectile.create_projectile ~position ~velocity:(0, direction)
-        ~damage:Moss2.get_attack ~lifespan:1 ()
+        ~damage:(Moss2.get_damage enemy) ~lifespan:1 ()
   | "____O", "__/\\_" ->
       Projectile.create_projectile ~position ~velocity:(2, direction)
-        ~damage:Ranged.get_attack ~lifespan:3 ()
+        ~damage:(Ranged.get_damage enemy) ~lifespan:3 ()
   | _ -> failwith "should have all move matched"
 
-let take_damage int enemy = enemy.health <- enemy.health - int
+let take_damage dmg enemy = enemy.health <- enemy.health - dmg

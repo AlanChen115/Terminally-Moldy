@@ -1,3 +1,5 @@
 (library
  (name game)
- (libraries csv entities assets utilities terminal))
+ (libraries csv entities assets utilities terminal)
+  (instrumentation
+  (backend bisect_ppx)))

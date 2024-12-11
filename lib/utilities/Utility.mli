@@ -21,4 +21,6 @@ type direction =
   | Up
   | Down
   | Left
-  | Right  (**[direction] is the way an entity is facing. *)
+  | Right
+
+(**[direction] is the way an entity is facing. *)

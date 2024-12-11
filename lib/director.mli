@@ -6,6 +6,9 @@ type t
 (**[t] is a unit comprised of all necessary game assets. *)
 
 val create_director : string -> t
+(**[create_director lvl] creates a new blank director object for a game on map
+   [lvl]. Requires: [lvl] is a valid file location Requires: That [lvl]
+   corresponds to a valid map_data file. *)
 
 val display_board : t -> string list
 (**[display_board] given any board (collection of tiles) return a printable
@@ -15,13 +18,49 @@ val spawn_enemy : t -> coordinate -> int -> unit
 (**[spawn_enemy coordinate enemy_type] adds an enemy of type [enemy_type] at the
    location [coordinate]*)
 
+val spawn_enemies : unit -> t -> unit
+(**[spawn_enemies () dir] spawns a random number of enemies up to the cap in
+   valid squares there is a base cooldown of 5 turns*)
+
 val move : direction -> t -> unit
+(**[move dir t] moves the player in a direction [dir]. If the player is not
+   facing that direction, move in that direction. If the player attempts to walk
+   into an enemy or a non-passable tile, will remain in place. *)
+
+val fire_gun : t -> string -> unit
+(**[fire_gun t] takes the current direction and facing of the player and fires
+   the gun in the forward direction *)
+
+val reload_gun : t -> string -> unit
+(**[reload_gun t] updates the state of the passed in gun name to be reloading *)
+
 val do_projectile_actions : t -> unit
+(**[do_projectile_actions t] will tick all projectiles in a game once.*)
+
 val do_enemy_actions : t -> unit
+(**[do_enemy_actions] will tick all enemies in the game once. *)
+
+val update_gun_states : t -> unit
+(**[update_gun_states] will update the states of the player's guns *)
+
 val player_position : t -> coordinate
+(**[player_position dir] returns the current coordinate position of the player. *)
 
 val get_player : t -> Entities.Player.t
 (**[get_player dir] is the [player] of the game*)
 
 val get_board : t -> Assets.Level.board
 (**[get_board dir] is the [board] of the game*)
+
+val collisions : t -> unit
+(**[collisions dir] simulates collisions between enemies/the player and
+   projectiles, removing durability and health accordingly. *)
+
+(*functions used for testing*)
+
+val get_entitymap : t -> Assets.Entitymap.t
+(**[get_entitymap dir] is the [entitymap] of the board*)
+
+val display_board_without_hud : t -> string list
+(**[display_board_without_hud] given any board (collection of tiles) return a
+   printable String List without the hud attached*)

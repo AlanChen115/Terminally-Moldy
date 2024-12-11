@@ -8,13 +8,10 @@ type t = Entities.Projectile.projectile list Utilities.Board.t
 
 let create_projectile_map = ref Board.empty
 
-(* let do_projectile_actions proj_brd (brd : Level.board) = let
-   new_projectile_map = ref Board.empty in Board.iter (fun position projectile
-   -> let new_projectile = Entities.Projectile.tick_projectile projectile in if
-   match Level.find_tile_opt (Entities.Projectile.get_position new_projectile)
-   brd with | Some t -> t.t_type <> Wall | None -> true then new_projectile_map
-   := Board.add (Entities.Projectile.get_position new_projectile) new_projectile
-   !new_projectile_map else ()) !proj_brd; proj_brd := !new_projectile_map *)
+let add_projectile (active_set : t) (bullet : Entities.Projectile.projectile) :
+    t =
+  Board.add (Entities.Projectile.get_position bullet) [ bullet ] active_set
+
 let do_projectile_actions (proj_brd : t ref) (brd : Level.board) =
   let new_projectile_map = ref Board.empty in
   !proj_brd
@@ -47,3 +44,22 @@ let do_projectile_actions (proj_brd : t ref) (brd : Level.board) =
 let has_projectile coor brd = Board.mem coor brd
 let get_projectile coor brd = Board.find coor brd
 let get_projectile_opt coor brd = Board.find_opt coor brd
+let as_list brd = Board.fold (fun a b acc -> b @ acc) brd []
+
+let rec remove_first lst coor dir =
+  match lst with
+  | [] -> []
+  | h :: t ->
+      if
+        Entities.Projectile.get_direction h = dir
+        && Entities.Projectile.get_position h = coor
+      then t
+      else h :: remove_first t coor dir
+
+let remove_projectile coor dir (brd : t) =
+  Board.update coor
+    (fun x ->
+      match x with
+      | None -> failwith "Projectile not found!"
+      | Some lst -> Some (remove_first lst coor dir))
+    brd

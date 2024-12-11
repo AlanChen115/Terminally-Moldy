@@ -23,3 +23,8 @@ val get_position : projectile -> coordinate
 
 val get_sprite : projectile -> string
 (**[get_sprite] is the bullet sprite*)
+
+val get_damage : projectile -> int
+(**[get_damage p] returns the damage of the projectile [p].*)
+
+val get_direction : projectile -> direction

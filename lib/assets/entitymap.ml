@@ -5,16 +5,13 @@ open Entities.Entity
 open Level
 include Utilities.Board
 
-type t = Entities.Entity.t Board.t ref
+type t = Entities.Entity.t Board.t
 
-let enemy_map = ref Board.empty
+let enemy_map = Board.empty
 (*this is the reference fo the map of enemies*)
 
 let spawn_enemy e_map position enemy_type =
-  e_map :=
-    Board.add position
-      (Entities.Entity.make_enemy ~position enemy_type)
-      !enemy_map
+  Board.add position (Entities.Entity.make_enemy ~position enemy_type) e_map
 
 (* *choose action based on player position? *)
 let enemy_choose_action enemy (p_x, p_y) =
@@ -39,7 +36,7 @@ let enemy_choose_action enemy (p_x, p_y) =
      !create_projectile_map; enemy) else *)
   Entities.Entity.move enemy direction
 
-let do_enemy_actions (brd : Level.board) player =
+let do_enemy_actions (brd : Level.board) player enemies =
   let new_enemy_map = ref Board.empty in
   Board.iter
     (fun old_coor enemy ->
@@ -59,8 +56,10 @@ let do_enemy_actions (brd : Level.board) player =
       else
         new_enemy_map :=
           Board.add (Entities.Entity.get_position enemy) enemy !new_enemy_map)
-    !enemy_map;
-  enemy_map := !new_enemy_map
+    enemies;
+  !new_enemy_map
 
-let has_enemy pos (brd : t) = Board.mem pos !brd
-let find_enemy pos (brd : t) = Board.find pos !brd
+let has_enemy pos (brd : t) = Board.mem pos brd
+let find_enemy pos (brd : t) = Board.find pos brd
+let remove_enemy = Board.remove
+let enemy_number brd = Board.fold (fun (_, _) x acc -> acc + 1) brd 0

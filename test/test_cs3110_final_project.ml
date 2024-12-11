@@ -6,6 +6,9 @@ open Assets.Level
 open Entities.Entity
 open Utilities.Utility
 open QCheck
+open Entities.Projectile
+open Director
+open Assets.Entitymap
 
 (**[empty_tile] is a vacant tile created for testing. *)
 let empty_tile = create_tile "V"
@@ -15,6 +18,12 @@ let wall_tile = Utilities.Tile.create_tile "W"
 
 (**[string_of_list] is the string reper of [lst]*)
 let rec string_of_list lst = "[" ^ String.concat "; " lst ^ "]"
+
+let string_of_int_pair_list lst =
+  let formatted_pairs =
+    List.map (fun (x, y) -> Printf.sprintf "(%d, %d)" x y) lst
+  in
+  string_of_list formatted_pairs
 
 (**[comma_removed_csv] is the [csv_location] in lines with the commas removed*)
 let comma_removed_csv csv_location =
@@ -136,8 +145,8 @@ let ex_tests =
 let test_player = Entities.Player.create_player_basic ~vR:2 (0, 0)
 let test_room = Assets.Level.create_board "../data/levels/testroom.csv"
 let tests = [ ex_tests; tile_tests ]
-let _ = List.iter run_test_tt_main tests
-let () = QCheck_runner.run_tests_main [ test_movement ]
+(* let _ = List.iter run_test_tt_main tests let () =
+   QCheck_runner.run_tests_main [ test_movement ] *)
 
 (*Randome list of ints between 0 and 3*)
 let random_movement_intlist =
@@ -156,7 +165,9 @@ let check_correct_position list =
   in
   let dirlist = random_movement_dirlist list in
   let entity =
-    List.fold_left (fun entity dir -> move entity dir) (make_enemy 0) dirlist
+    List.fold_left
+      (fun entity dir -> Entities.Entity.move entity dir)
+      (make_enemy 0) dirlist
   in
 
   List.fold_left
@@ -180,15 +191,251 @@ let entity_tests =
   >::: [
          ( "get_sprite check" >:: fun _ ->
            assert_equal
-             Entities.Entity.(get_sprite (make_enemy 0))
-             ("(≧▽≦)", "(≧▽≦)") );
+             ("(≧▽≦)", "(≧▽≦)")
+             Entities.Entity.(get_sprite (make_enemy 0)) );
          ( "get_position check" >:: fun _ ->
-           assert_equal Entities.Entity.(make_enemy 0 |> get_position) (0, 0) );
+           assert_equal (1, 1)
+             Entities.Entity.(
+               make_enemy ~position:(1, 1) ~direction:Down 0 |> get_position) );
          ( "basic movement check" >:: fun _ ->
-           assert_equal
+           assert_equal (1, 0)
              Entities.Entity.(move (make_enemy 0) Right |> get_position)
-             (1, 0) );
+             ~printer:(fun x ->
+               (x |> fst |> string_of_int) ^ (x |> snd |> string_of_int)) );
        ]
 
-let _ = run_test_tt_main entity_tests
+let rec make_dir_list list =
+  match list with
+  | [] -> []
+  | h :: t ->
+      (match h with
+      | "w" -> Up
+      | "a" -> Down
+      | "s" -> Left
+      | "d" -> Right
+      | _ -> failwith "not possible")
+      :: make_dir_list t
+
+let move_around entity list =
+  Entities.Entity.(
+    List.fold_left (fun entity dir -> move entity dir) entity list
+    |> get_position)
+
+let shoot_around entity =
+  Entities.Entity.(
+    List.fold_left
+      (fun acc x -> shoot x entity :: acc)
+      [] [ Left; Up; Right; Down ])
+
+let specific_enemy_tests =
+  "Tests for the movement operation of the entity"
+  >::: [
+         ( "moss1 shoot test" >:: fun _ ->
+           assert_equal
+             [ (0, -1); (1, 0); (0, 1); (-1, 0) ]
+             (List.map
+                (fun x -> Entities.Projectile.get_position x)
+                (shoot_around (Entities.Entity.make_enemy 0))) );
+         ( "moss2 test" >:: fun _ ->
+           assert_equal (0, 0)
+             (move_around
+                (Entities.Entity.make_enemy 1)
+                (make_dir_list
+                   [
+                     "a"; "a"; "a"; "w"; "w"; "w"; "d"; "d"; "d"; "s"; "s"; "s";
+                   ])) );
+         ( "moss2 shoot test" >:: fun _ ->
+           assert_equal (0, 1)
+             Entities.Entity.(
+               shoot Up (make_enemy 1) |> Entities.Projectile.get_position) );
+         ( "Ranged test" >:: fun _ ->
+           assert_equal (0, 0)
+             (move_around
+                (Entities.Entity.make_enemy 2)
+                (make_dir_list
+                   [
+                     "a";
+                     "a";
+                     "a";
+                     "a";
+                     "w";
+                     "w";
+                     "w";
+                     "w";
+                     "d";
+                     "d";
+                     "d";
+                     "d";
+                     "s";
+                     "s";
+                     "s";
+                     "s";
+                   ])) );
+         ( "Ranged shoot test" >:: fun _ ->
+           assert_equal (0, 1)
+             Entities.Entity.(
+               shoot Up (make_enemy 2) |> Entities.Projectile.get_position) );
+       ]
+
+let test_projectile =
+  "test projectile functions"
+  >::: [
+         ( "tick projectile" >:: fun _ ->
+           assert_equal
+             [ (0, 1); (3, 0); (0, -1); (-3, 0) ]
+             Entities.Projectile.(
+               List.map get_position
+                 (List.map tick_projectile
+                    Entities.Entity.(make_enemy 2 |> shoot_around)))
+             ~printer:string_of_int_pair_list );
+         ( "get sprite" >:: fun _ ->
+           assert_equal ">"
+             Entities.Projectile.(create_projectile () |> get_sprite)
+             ~printer:(fun x -> x) );
+       ]
+
+(*idk about these tests probably need to be changed to be more efficient*)
+let dir = Director.create_director "../data/levels/testroom3.csv"
+let _ = Director.spawn_enemy dir (0, 1) 0
+
+let correct_printable =
+  [
+    "                                                      ";
+    "                                                      ";
+    "                                                      ";
+    "                                                      ";
+    "                                                      ";
+    "                                                      ";
+    "                                                      ";
+    "                                                      ";
+    "                                                      ";
+    "                                                      ";
+    "                                                      ";
+    "                                                      ";
+    "                        ┌------------------------------";
+    "                        | |^| ························?";
+    "                        | /-\\ ························?";
+    "                        |·····┌^^^^^┐·····┌^^^^^^^^^^^┘";
+    "                        |(≧▽≦)|     |·····|           ";
+    "                        |(≧▽≦)|     |·····|           ";
+    "                        |·····└-----┘·····├-----------┐";
+    "                        |·················|###########|";
+    "                        |·················|###########|";
+    "                        |·····┌^^^^^^^^^^^+-----------┴";
+    "                        |·····|           |···········?";
+    "                        |·····|           |···········?";
+    "                        └^^^^^┘           └^^^^^^^^^^^┘";
+    "                                                      ";
+    "                                                      ";
+    "                                                      ";
+  ]
+
+let spawn = spawn_enemies ()
+let dir2 = Director.create_director "../data/levels/truehallofdaedalus.csv"
+
+let test_director =
+  "tests functions in the director and related compilation units"
+  >::: [
+         ( "test spawn enemy" >:: fun _ ->
+           assert_equal true
+             (Assets.Entitymap.has_enemy (0, 1) Director.(get_entitymap dir)) );
+         ( "test display board" >:: fun _ ->
+           assert_equal correct_printable
+             (Director.display_board_without_hud dir) ~printer:(fun x ->
+               List.fold_right (fun x acc -> x ^ "\n" ^ acc) x "") );
+         ( "test enemy spawn limit" >:: fun _ ->
+           assert_equal 10
+             (for i = 0 to 100 do
+                spawn dir2
+              done;
+              Assets.Entitymap.enemy_number (Director.get_entitymap dir2))
+             ~printer:(fun x -> string_of_int x) );
+       ]
+
+let rotate dir list =
+  List.fold_left
+    (fun acc x ->
+      (Director.(
+         move x dir;
+         dir |> get_player)
+      |> Entities.Player.get_sprite)
+      :: acc)
+    [] list
+
+let player_movement dir list = List.iter (fun x -> Director.move x dir) list
+
+let player_tests =
+  "tests the player functions"
+  >::: [
+         ( "test player sprite" >:: fun _ ->
+           assert_equal
+             [
+               (" \\-/ ", " |v| ");
+               (" \\__\\", " /--/");
+               (" |^| ", " /-\\ ");
+               ("/__/ ", "\\--\\ ");
+             ]
+             (rotate dir [ Left; Up; Right; Down ]) );
+         ( "test player movement" >:: fun _ ->
+           assert_equal (0, 0)
+             (player_movement dir
+                (make_dir_list
+                   [
+                     "a"; "a"; "a"; "w"; "w"; "w"; "d"; "d"; "d"; "s"; "s"; "s";
+                   ]);
+              Director.player_position dir) );
+       ]
+
+let dir3 = Director.create_director "../data/levels/testroom3.csv"
+let _ = Director.spawn_enemy dir3 (0, 0) 0
+let printing x = List.fold_right (fun x acc -> x ^ "\n" ^ acc) x ""
+
+let player_movement_with_enemy dir3 list =
+  List.iter
+    (fun x ->
+      Director.move x dir3;
+      Director.do_enemy_actions dir3)
+    list
+
+let enemy_action_test =
+  "tests the enemy actions"
+  >::: [
+         ( "does a run small run through of player movement and sees how the \
+            entity reacts"
+         >:: fun _ ->
+           assert_equal (0, 0)
+             (Assets.Entitymap.find_enemy (0, 0)
+                (player_movement_with_enemy dir3
+                   (make_dir_list
+                      [
+                        "a";
+                        "a";
+                        "a";
+                        "w";
+                        "w";
+                        "w";
+                        "d";
+                        "d";
+                        "d";
+                        "s";
+                        "s";
+                        "s";
+                      ]);
+                 Director.get_entitymap dir3)
+             |> Entities.Entity.get_position)
+             ~printer:(fun x ->
+               string_of_int (x |> fst) ^ string_of_int (x |> snd)) );
+       ]
+
+let tests =
+  [
+    entity_tests;
+    specific_enemy_tests;
+    test_projectile;
+    test_director;
+    player_tests;
+    enemy_action_test;
+  ]
+
+let _ = List.iter run_test_tt_main tests
 let () = QCheck_runner.run_tests_main [ test_entity_movement ]

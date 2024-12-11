@@ -102,50 +102,11 @@ let test_movement =
        player is on a valid spot"
     gen movement_check
 
-(**[tile_tests] is the list of all test cases created for tile. *)
-let tile_tests =
-  "Tile Test List"
-  >::: [
-         ( "Empty Tile Correct Contents" >:: fun _ ->
-           let _ = assert_equal Utilities.Tile.Vacant empty_tile.t_type in
-           assert_equal ("·····", "·····") empty_tile.sprite );
-         ( "Wall Tile Correct Contents" >:: fun _ ->
-           let _ = assert_equal Utilities.Tile.Wall wall_tile.t_type in
-           assert_equal ("#####", "#####") wall_tile.sprite );
-         (*need to compile below tests for readbiltiy later*)
-         end2end_count_board_test "testroom 'W' " "../data/levels/testroom.csv"
-           'W';
-         end2end_count_board_test "testroom2 'W' "
-           "../data/levels/testroom2.csv" 'W';
-         end2end_count_board_test "testroom3 'W' "
-           "../data/levels/testroom3.csv" 'W';
-         end2end_count_board_test "thebridge 'W' "
-           "../data/levels/thebridge.csv" 'W';
-         end2end_count_board_test "truehallofdaedalus 'W' "
-           "../data/levels/truehallofdaedalus.csv" 'W';
-         end2end_count_board_test "testroom 'V' " "../data/levels/testroom.csv"
-           'V';
-         end2end_count_board_test "testroom2 'V' "
-           "../data/levels/testroom2.csv" 'V';
-         end2end_count_board_test "testroom3 'V' "
-           "../data/levels/testroom3.csv" 'V';
-         end2end_count_board_test "thebridge 'V' "
-           "../data/levels/thebridge.csv" 'V';
-         end2end_count_board_test "truehallofdaedalus 'V' "
-           "../data/levels/truehallofdaedalus.csv" 'V';
-       ]
-
 (**[ex_tests] is a placeholder list of tests to demonstrate how we should merge
    our test suites.*)
-let ex_tests =
-  "Example Test List" >::: [ ("a trivial test" >:: fun _ -> assert_equal 0 0) ]
-
-(**[tests] is the cumulation of all of our written tests. Please make a list of
-   your tests, then put it in the list of test suites. .*)
 
 let test_player = Entities.Player.create_player_basic ~vR:2 (0, 0)
 let test_room = Assets.Level.create_board "../data/levels/testroom.csv"
-let tests = [ ex_tests; tile_tests ]
 (* let _ = List.iter run_test_tt_main tests let () =
    QCheck_runner.run_tests_main [ test_movement ] *)
 

@@ -429,4 +429,9 @@ let player_position dir = !(dir.player).position
 let get_player dir = !(dir.player)
 let get_board dir = dir.board
 let collisions dir = failwith "TODO"
-let get_entitymap dir = !(dir.enemies)
+(* let present_projectiles = as_list !(dir.projectiles) in List.iter (fun x ->
+   match has_enemy (Entities.Projectile.get_position x) !(dir.enemies) with |
+   false -> () | true -> let enemy = find_enemy
+   (Entities.Projectile.get_position x) !(dir.enemies) in failwith "TODO")
+
+   let get_entitymap dir = !(dir.enemies) *)

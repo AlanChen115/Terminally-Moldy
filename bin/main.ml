@@ -137,12 +137,16 @@ let rec start_game (dir : Director.t) spawn =
         Thread.delay 2.0;
         start_game dir spawn
   in
+  Printf.printf "Enemies: %i\n Projectiles: %i\nKilled: %i " (enemy_count dir)
+    (projectile_count dir) (killed_count dir);
   newBoard command;
   try
-    do_enemy_actions dir;
     update_gun_states dir;
-    do_projectile_actions dir;
+
     do_enemy_actions dir;
+    collisions dir;
+    do_projectile_actions dir;
+    collisions dir;
     update_gun_states dir;
     start_game dir spawn
   with IncorrectInput -> start_game dir spawn
@@ -156,7 +160,6 @@ let print_menu_1 () =
   print_endline "\n\n";
   print_middle "Main Menu \n\n";
   print_middle "START\n";
-  print_middle "CONTINUE\n";
   print_middle "QUIT\n\n";
   print_middle "Enter START to start"
 
@@ -191,8 +194,6 @@ let rec main_menu () =
         start_game
           (Director.create_director file_path map_name)
           (spawn_enemies ()) (*calls the continue function doesn't do anything*)
-      else if option = "CONTINUE" then
-        continue 1 (*returns a invalid argument and quits the program entirely*)
       else if option = "QUIT" then raise Quit
       else
         (* prompts the user to try again. *)

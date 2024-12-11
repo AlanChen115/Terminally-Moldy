@@ -14,6 +14,7 @@ type t = {
   projectiles : Assets.Projectilemap.t ref;
   player : Entities.Player.t ref;
   enemy_count : int ref;
+  killed : int ref;
   level_name : string;
 }
 
@@ -24,6 +25,7 @@ let create_director file_path level_name =
     projectiles = Assets.Projectilemap.create_projectile_map;
     enemies = ref Assets.Entitymap.enemy_map;
     enemy_count = ref 0;
+    killed = ref 0;
     level_name;
   }
 
@@ -544,7 +546,9 @@ let spawn_enemies () =
       for amount_spawned = 1 to spawn_amount do
         check_tile ()
       done;
-      List.iter (fun x -> spawn_enemy dir x (Random.int 3)) !found_tiles)
+      List.iter
+        (fun x -> spawn_enemy dir x (Random.int_in_range ~min:1 ~max:2))
+        !found_tiles)
 
 let move direction dir =
   dir.player := Assets.Level.move direction !(dir.player) dir.board
@@ -615,11 +619,15 @@ let collisions dir =
           let enemy =
             find_enemy (Entities.Projectile.get_position x) !(dir.enemies)
           in
-
           Entities.Entity.take_damage (Entities.Projectile.get_damage x) enemy;
-          if Entities.Entity.get_health enemy <= 0 then
-            dir.enemies := remove_enemy projectile_position !(dir.enemies)
+
+          if Entities.Entity.get_health enemy <= 0 then (
+            dir.killed := !(dir.killed) + 1;
+            dir.enemies := remove_enemy projectile_position !(dir.enemies))
           else ())
     present_projectiles
 
 let get_entitymap dir = !(dir.enemies)
+let enemy_count dir = enemy_number !(dir.enemies)
+let projectile_count dir = number_of_projectiles !(dir.projectiles)
+let killed_count dir = !(dir.killed)

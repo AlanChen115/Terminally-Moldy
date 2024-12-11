@@ -7,7 +7,7 @@ exception Dead of int
 type t
 (**[t] is a unit comprised of all necessary game assets. *)
 
-val create_director : string -> t
+val create_director : string -> string -> t
 (**[create_director lvl] creates a new blank director object for a game on map
    [lvl]. Requires: [lvl] is a valid file location Requires: That [lvl]
    corresponds to a valid map_data file. *)

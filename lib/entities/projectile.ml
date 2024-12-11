@@ -34,3 +34,4 @@ let get_sprite p =
   else snd (List.hd updated)
 
 let get_direction p = snd p.velocity
+let get_lifespan p = p.lifespan

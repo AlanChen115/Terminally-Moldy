@@ -20,6 +20,7 @@ let do_projectile_actions (proj_brd : t ref) (brd : Level.board) =
            List.map Entities.Projectile.tick_projectile projectiles
          in
          new_projectiles
+         |> List.filter (fun x -> Entities.Projectile.get_lifespan x >= 0)
          |> List.iter (fun projectile ->
                 let projectile_position =
                   Entities.Projectile.get_position projectile

@@ -119,7 +119,7 @@ module Cannon : helper_gun_sig = struct
           ammo_count = prior_ammo - 1;
         },
         [
-          create_projectile ~position:coordinate ~velocity:(2, direction)
+          create_projectile ~position:coordinate ~velocity:(1, direction)
             ~damage:10 ~lifespan:6
             ~sprite_sheet:[ (Up, "o"); (Down, "o"); (Left, "o"); (Right, "o") ]
             ();

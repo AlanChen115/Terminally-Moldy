@@ -28,3 +28,7 @@ val get_damage : projectile -> int
 (**[get_damage p] returns the damage of the projectile [p].*)
 
 val get_direction : projectile -> direction
+(**[get_direction p] returns the current direction of the projectile.*)
+
+val get_lifespan : projectile -> int
+(**[get_lifespan p] returns the current lifespan of the projectile. *)

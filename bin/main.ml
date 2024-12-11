@@ -131,8 +131,9 @@ let rec start_game (dir : Director.t) spawn =
   in
   newBoard command;
   try
-    do_projectile_actions dir;
     do_enemy_actions dir;
+    do_projectile_actions dir;
+    collisions dir;
     start_game dir spawn
   with IncorrectInput -> start_game dir spawn
 

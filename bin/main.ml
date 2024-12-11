@@ -137,12 +137,16 @@ let rec start_game (dir : Director.t) spawn =
         Thread.delay 2.0;
         start_game dir spawn
   in
+  Printf.printf "Enemies: %i\n Projectiles: %i\nKilled: %i " (enemy_count dir)
+    (projectile_count dir) (killed_count dir);
   newBoard command;
   try
-    do_enemy_actions dir;
     update_gun_states dir;
-    do_projectile_actions dir;
+
     do_enemy_actions dir;
+    collisions dir;
+    do_projectile_actions dir;
+    collisions dir;
     update_gun_states dir;
     start_game dir spawn
   with IncorrectInput -> start_game dir spawn

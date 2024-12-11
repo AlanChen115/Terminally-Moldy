@@ -14,6 +14,7 @@ type t = {
   projectiles : Assets.Projectilemap.t ref;
   player : Entities.Player.t ref;
   enemy_count : int ref;
+  killed : int ref;
 }
 
 let create_director file_path =
@@ -23,6 +24,7 @@ let create_director file_path =
     projectiles = Assets.Projectilemap.create_projectile_map;
     enemies = ref Assets.Entitymap.enemy_map;
     enemy_count = ref 0;
+    killed = ref 0;
   }
 
 (** Helper function to repeat a [str]ing [rep]eat times. *)
@@ -202,7 +204,7 @@ let get_corner_piece (brd : Assets.Level.board) x y =
     | true, true, false, false -> "└"
     | true, true, false, true -> "┴"
     | true, true, true, false -> "├"
-    | true, true, true, true -> "+"
+    | true, true, true, true -> "┼"
     | _ -> " "
 
 (**[helper_combo] is the helper function for printable_board_from_list used to
@@ -424,22 +426,39 @@ let tack_hud raw dir =
   let full_hud_width = get_real_length hud.(0) in
   ();
   write_direct_align hud (string_of_int last_gun_type_fired) 3 "left" 0;
-  for row = 17 to Array.length hud - 2 do
-    hud.(row) <- overwrite hud.(row) "│" (full_hud_width / 2)
+  for row = 15 to Array.length hud - 2 do
+    write_direct_align hud single_vertical_line (row - 1) "center" 0
   done;
   hud.(Array.length hud - 1) <-
     overwrite hud.(Array.length hud - 1) "┴" (full_hud_width / 2);
   hud.(16) <-
     overwrite
-      (overwrite
-         (overwrite
-            (overwrite hud.(16)
-               (repeat_string single_horizontal_line (full_hud_width - 2))
-               1)
-            "┬" (full_hud_width / 2))
-         "├" 0)
-      "┤" (full_hud_width - 1);
+      (overwrite hud.(16)
+         (repeat_string single_horizontal_line (full_hud_width - 2))
+         1)
+      "┼" (full_hud_width / 2);
+  hud.(16) <- "├" ^ grab_real_substring hud.(16) 1 (full_hud_width - 2) ^ "┤";
+  hud.(14) <-
+    "├"
+    ^ overwrite
+        (repeat_string single_horizontal_line (full_hud_width - 2))
+        "┬"
+        ((full_hud_width / 2) - 1)
+    ^ "┤";
+  hud.(15) <- overwrite hud.(15) "Pistol" 2;
+  hud.(15) <- overwrite hud.(15) "Cannon" 16;
+  hud.(15) <-
+    (let pos = if last_gun_type_fired = 1 then 12 else full_hud_width - 3 in
+     overwrite hud.(15) "*" pos);
+  write_direct_position hud "__,____" 16 1;
+  write_direct_position hud " / ,#.---\"" 17 1;
+  write_direct_position hud "!/" 18 1;
+  write_direct_position hud " _?____" 16 15;
+  write_direct_position hud "/ ||  ||8 *" 17 15;
+  write_direct_position hud "\\_||__||8* " 18 15;
+  write_direct_position hud " \\(-'" 19 15;
   join_horizontal board_main hud
+(* ┼ ┬ *)
 
 let max_seen_cord dir =
   ( fst !(dir.player).position + !(dir.player).visionRadius,
@@ -592,11 +611,15 @@ let collisions dir =
           let enemy =
             find_enemy (Entities.Projectile.get_position x) !(dir.enemies)
           in
-
           Entities.Entity.take_damage (Entities.Projectile.get_damage x) enemy;
-          if Entities.Entity.get_health enemy <= 0 then
-            dir.enemies := remove_enemy projectile_position !(dir.enemies)
+
+          if Entities.Entity.get_health enemy <= 0 then (
+            dir.killed := !(dir.killed) + 1;
+            dir.enemies := remove_enemy projectile_position !(dir.enemies))
           else ())
     present_projectiles
 
 let get_entitymap dir = !(dir.enemies)
+let enemy_count dir = enemy_number !(dir.enemies)
+let projectile_count dir = number_of_projectiles !(dir.projectiles)
+let killed_count dir = !(dir.killed)

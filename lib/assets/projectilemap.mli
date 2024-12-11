@@ -35,3 +35,7 @@ val as_list : t -> Entities.Projectile.projectile list
 val remove_projectile : coordinate -> direction -> t -> t
 (**[remove_projectile coordinate direction proj_brd] removes a projectile at the
    position [coordinate] moving in the [direction] direction in proj_brd*)
+
+val number_of_projectiles : t -> int
+(**[number_of_projectiles t] returns the number of projectiles that currently
+   exist in the projectile map. *)

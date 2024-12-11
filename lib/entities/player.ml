@@ -48,7 +48,7 @@ let create_player_basic ?(sprt = default_sprite) ?(direction = Up) ?(vR = 4)
     visionRadius = vR;
     hand_gun = Pistol.create;
     secondary = Cannon.create;
-    health = 3;
+    health = 7;
     last_fired_weapon = 1;
   }
 

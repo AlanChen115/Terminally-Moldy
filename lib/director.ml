@@ -120,7 +120,7 @@ let vertical_line_merge (brd : Assets.Level.board) x y =
 let text_from_tile (brd : Assets.Level.board) (cord : coordinate) line =
   if is_void brd cord then
     match line with
-    | "bottom" -> " ─── "
+    | "bottom" -> "     "
     | "row1" | "row2" -> "     "
     | "top" -> if is_void brd (fst cord, snd cord - 1) then "     " else "^^^^^"
     | _ -> failwith "Unknown tile line type."
@@ -234,7 +234,8 @@ let helper_combo output dir x min_x max_x y min_y max_y line =
       else if is_mid then
         if (find_tile (x, y) dir.board).t_type == Vacant then "?"
         else single_vertical_line
-      else if line_index = 0 then get_corner_piece dir.board (x - 1) (y - 1)
+      else if line_index = 0 then
+        if y > min_y then get_corner_piece dir.board (x - 1) (y - 1) else "┌"
       else if not b_void then get_corner_piece dir.board (x - 1) y
       else "└"
     else if is_mid && ((not c_void) || not l_void) then
@@ -243,7 +244,11 @@ let helper_combo output dir x min_x max_x y min_y max_y line =
       if y > min_y then get_corner_piece dir.board (x - 1) (y - 1)
       else if c_void then if l_void then " " else "┐"
       else if l_void then "┌"
-      else get_corner_piece dir.board (x - 1) (y - 1)
+      else if
+        (find_tile (x, y) dir.board).t_type
+        == (find_tile (x - 1, y) dir.board).t_type
+      then single_horizontal_line
+      else "┬"
     else if y = max_y && line_index = 3 then
       if c_void then if l_void then " " else "┘"
       else if l_void then "└"
@@ -256,6 +261,7 @@ let helper_combo output dir x min_x max_x y min_y max_y line =
   in
   let right_border =
     if x < max_x then ""
+    else if y = min_y && line_index = 0 then if c_void then " " else "┐"
     else if c_void then if line_index > 0 || t_void then "" else "┘"
     else if is_mid then
       if (find_tile (x, y) dir.board).t_type == Vacant then "?"

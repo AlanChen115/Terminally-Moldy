@@ -424,8 +424,8 @@ let tack_hud raw dir =
   let full_hud_width = get_real_length hud.(0) in
   ();
   write_direct_align hud (string_of_int last_gun_type_fired) 3 "left" 0;
-  for row = 17 to Array.length hud - 2 do
-    hud.(row) <- overwrite hud.(row) "│" (full_hud_width / 2)
+  for row = 15 to Array.length hud - 2 do
+    write_direct_align hud single_vertical_line (row - 1) "center" 0
   done;
   hud.(Array.length hud - 1) <-
     overwrite hud.(Array.length hud - 1) "┴" (full_hud_width / 2);
@@ -443,14 +443,18 @@ let tack_hud raw dir =
         "┬"
         ((full_hud_width / 2) - 1)
     ^ "┤";
-  hud.(15) <- overwrite hud.(15) single_vertical_line (full_hud_width / 2);
   hud.(15) <- overwrite hud.(15) "Pistol" 2;
   hud.(15) <- overwrite hud.(15) "Cannon" 16;
   hud.(15) <-
-    (let pos =
-       if !(dir.player).last_fired_weapon = 1 then 12 else full_hud_width - 3
-     in
+    (let pos = if last_gun_type_fired = 1 then 12 else full_hud_width - 3 in
      overwrite hud.(15) "*" pos);
+  write_direct_position hud "__,____" 16 1;
+  write_direct_position hud " / ,#.---\"" 17 1;
+  write_direct_position hud "!/" 18 1;
+  write_direct_position hud " _?____" 16 15;
+  write_direct_position hud "/ ||  ||8 *" 17 15;
+  write_direct_position hud "\\_||__||8* " 18 15;
+  write_direct_position hud " \\(-'" 19 15;
   join_horizontal board_main hud
 (* ┼ ┬ *)
 

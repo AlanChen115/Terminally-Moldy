@@ -46,7 +46,7 @@ let print_board dir print_function =
 
 let terminal_width = Size.get_columns ()
 let terminal_height = Size.get_rows ()
-let min_terminal_width = 83
+let min_terminal_width = 90
 let min_terminal_height = 32
 
 (* A function that unboxes Some int option, and returns 0 if None is found.*)
@@ -111,8 +111,10 @@ let rec start_game (dir : Director.t) spawn =
   print_endline
     "\n\
      Please use WASD to move, 1 to fire primary gun or 2 for secondary in \
-     direction facing, reload 1 and reload 2 to reload primary and secondary \
-     respectivly, 'quit' to quit the game, or 'back' to return to the menu.";
+     direction facing, \n\
+     reload 1 and reload 2 to reload primary and secondary respectively, \
+     'quit' to quit the \n\
+     game, or 'back' to return to the menu.";
   let command = String.uppercase_ascii (read_line ()) in
   let newBoard command =
     match String.uppercase_ascii command with

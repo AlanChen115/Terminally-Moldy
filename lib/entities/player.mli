@@ -9,6 +9,7 @@ type t = {
   hand_gun : Pistol.t;
   secondary : Cannon.t;
   mutable health : int;
+  last_fired_weapon : int;
 }
 (**[t] Is a record containing all internal fields of the player. [sprite] is the
    image used to represent the player. [position] is the current coordinate

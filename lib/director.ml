@@ -25,6 +25,14 @@ let create_director file_path =
     enemy_count = ref 0;
   }
 
+(** Helper function to repeat a [str]ing [rep]eat times. *)
+let rec repeat_string str rep =
+  if rep <= 0 then "" else str ^ repeat_string str (rep - 1)
+
+let single_vertical_line = "│"
+let single_horizontal_line = "―"
+let five_horizontal_line = repeat_string single_horizontal_line 5
+
 (** Helper function to find how wide a given character is in bytes given the
     first byte's code.*)
 let find_character_byte_width c =
@@ -94,13 +102,13 @@ let overwrite str section pos =
    indicating that the tile should be merged using the string as the separation
    between.*)
 let vertical_line_merge (brd : Assets.Level.board) x y =
-  if false then "-----"
+  if false then five_horizontal_line
   else if (not (has_tile (x, y) brd)) || not (has_tile (x, y + 1) brd) then
-    "-----"
+    five_horizontal_line
   else
     let left = find_tile (x, y) brd in
     let below = find_tile (x, y + 1) brd in
-    if left.t_type != below.t_type then "-----"
+    if left.t_type != below.t_type then five_horizontal_line
     else
       match left.t_type with
       | Wall -> "#####"
@@ -123,7 +131,7 @@ let text_from_tile (brd : Assets.Level.board) (cord : coordinate) line =
       barriers between walls*)
     | "row1" -> fst (find_tile cord brd).sprite
     | "row2" -> snd (find_tile cord brd).sprite
-    | "bottom" -> "-----"
+    | "bottom" -> five_horizontal_line
     | _ -> failwith "Unknown tile line type."
   else "     "
 
@@ -133,12 +141,13 @@ let text_from_tile (brd : Assets.Level.board) (cord : coordinate) line =
    one-long string, indicating that the tile should be merged using the string
    as the separation between.*)
 let horizontal_line_merge (brd : Assets.Level.board) x y =
-  if false then "|"
-  else if (not (has_tile (x, y) brd)) || not (has_tile (x - 1, y) brd) then "|"
+  if false then single_vertical_line
+  else if (not (has_tile (x, y) brd)) || not (has_tile (x - 1, y) brd) then
+    single_vertical_line
   else
     let left = find_tile (x, y) brd in
     let right = find_tile (x - 1, y) brd in
-    if left.t_type != right.t_type then "|"
+    if left.t_type != right.t_type then single_vertical_line
     else
       match left.t_type with
       | Wall -> "#"
@@ -184,11 +193,11 @@ let get_corner_piece (brd : Assets.Level.board) x y =
     match (needs_up, needs_right, needs_down, needs_left) with
     | false, false, false, false -> " "
     | false, false, true, true -> "┐"
-    | false, true, false, true -> "-"
+    | false, true, false, true -> single_horizontal_line
     | false, true, true, false -> "┌"
     | false, true, true, true -> "┬"
     | true, false, false, true -> "┘"
-    | true, false, true, false -> "|"
+    | true, false, true, false -> single_vertical_line
     | true, false, true, true -> "┤"
     | true, true, false, false -> "└"
     | true, true, false, true -> "┴"
@@ -223,7 +232,8 @@ let helper_combo output dir x min_x max_x y min_y max_y line =
     if x = min_x then
       if c_void then if t_void || line_index > 0 then " " else "└"
       else if is_mid then
-        if (find_tile (x, y) dir.board).t_type == Vacant then "?" else "|"
+        if (find_tile (x, y) dir.board).t_type == Vacant then "?"
+        else single_vertical_line
       else if line_index = 0 then get_corner_piece dir.board (x - 1) (y - 1)
       else if not b_void then get_corner_piece dir.board (x - 1) y
       else "└"
@@ -242,7 +252,7 @@ let helper_combo output dir x min_x max_x y min_y max_y line =
       else if
         (find_tile (x, y) dir.board).t_type
         == (find_tile (x - 1, y) dir.board).t_type
-      then "-"
+      then single_horizontal_line
       else "┴"
     else " "
   in
@@ -250,16 +260,19 @@ let helper_combo output dir x min_x max_x y min_y max_y line =
     if x < max_x then ""
     else if c_void then if line_index > 0 || t_void then "" else "┘"
     else if is_mid then
-      if (find_tile (x, y) dir.board).t_type == Vacant then "?" else "|"
+      if (find_tile (x, y) dir.board).t_type == Vacant then "?"
+      else single_vertical_line
     else if line_index = 0 then get_corner_piece dir.board x (y - 1)
     else if y = max_y then if b_void then "┘" else "┤"
     else " "
   in
   let tile_text =
     if y = min_y && line_index = 0 && ((not c_void) || not t_void) then
-      if (find_tile (x, y) dir.board).t_type == Vacant then "--?--" else "-----"
+      if (find_tile (x, y) dir.board).t_type == Vacant then "--?--"
+      else five_horizontal_line
     else if y = max_y && line_index = 3 && not c_void then
-      if (find_tile (x, y) dir.board).t_type == Vacant then "--?--" else "-----"
+      if (find_tile (x, y) dir.board).t_type == Vacant then "--?--"
+      else five_horizontal_line
     else
       match
         (player_present, enemy_present, c_void, t_void, b_void, line_index)
@@ -316,19 +329,18 @@ let pad_to_width input width =
 
 (** Builds a rectangle on the right side of the board to make space for a hud.*)
 let build_maximal_rect board_view =
-  let total_width =
-    match Size.get_columns () with
-    | Some s -> s
-    | None -> failwith "Hmm, expected terminal to have *some* width."
+  let right_space = 29 in
+  let standard_line =
+    single_vertical_line
+    ^ String.make (right_space - 2) ' '
+    ^ single_vertical_line
   in
-  let available_space = total_width - get_real_length board_view.(0) in
-  let right_space = if available_space >= 40 then 40 else available_space in
-  let standard_line = "|" ^ String.make (right_space - 2) ' ' ^ "|" in
   let empty_rect = Array.make (Array.length board_view) "" in
   ();
-  empty_rect.(0) <- "┌" ^ String.make (right_space - 2) '-' ^ "┐";
+  empty_rect.(0) <-
+    "┌" ^ repeat_string single_horizontal_line (right_space - 2) ^ "┐";
   empty_rect.(Array.length board_view - 1) <-
-    "└" ^ String.make (right_space - 2) '-' ^ "┘";
+    "└" ^ repeat_string single_horizontal_line (right_space - 2) ^ "┘";
   for row = 1 to Array.length board_view - 2 do
     empty_rect.(row) <- standard_line
   done;
@@ -393,15 +405,27 @@ let join_horizontal left right =
     joined
 
 (** A helper function to tack on a hud onto the [raw] board view.*)
-let tack_hud raw =
+let tack_hud raw dir =
   let board_main = pad_to_width raw 60 in
   let hud = build_maximal_rect board_main in
+  let player = !(dir.player) in
+  let last_gun_type_fired = player.last_fired_weapon in
+  let full_hud_width = get_real_length hud.(0) in
   ();
-  write_direct_align hud "Test!" 0 "left" 1;
-  write_direct_align hud "!" 0 "right" 0;
-  write_direct_align hud "This is a hud." 20 "center" (-100);
-  write_direct_align hud "." 10 "center" 3;
-  write_direct_align hud "++" 15 "center" 100;
+  write_direct_align hud (string_of_int last_gun_type_fired) 3 "left" 0;
+  for row = 17 to Array.length hud - 2 do
+    hud.(row) <- overwrite hud.(row) "│" (full_hud_width / 2)
+  done;
+  hud.(Array.length hud - 1) <-
+    overwrite hud.(Array.length hud - 1) "┴" (full_hud_width / 2);
+  hud.(16) <-
+    overwrite
+      (overwrite
+         (overwrite
+            (overwrite hud.(16) (repeat_string "―" (full_hud_width - 2)) 1)
+            "┬" (full_hud_width / 2))
+         "├" 0)
+      "┤" (full_hud_width - 1);
   join_horizontal board_main hud
 
 let max_seen_cord dir =
@@ -415,7 +439,8 @@ let min_seen_cord dir =
 let display_board dir =
   Array.to_list
     (tack_hud
-       (printable_board_of_list dir (max_seen_cord dir) (min_seen_cord dir)))
+       (printable_board_of_list dir (max_seen_cord dir) (min_seen_cord dir))
+       dir)
 
 let display_board_without_hud dir =
   Array.to_list
@@ -489,6 +514,14 @@ let move direction dir =
 let fire_gun dir gun_type =
   let new_player, projectiles = Assets.Level.fire_gun !(dir.player) gun_type in
   dir.player := new_player;
+  dir.player :=
+    {
+      !(dir.player) with
+      last_fired_weapon =
+        (match gun_type with
+        | "Pistol" -> 1
+        | _ -> 2);
+    };
   List.iter
     (fun x ->
       dir.projectiles :=

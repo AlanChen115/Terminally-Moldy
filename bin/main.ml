@@ -73,9 +73,7 @@ let print_middle str =
 let rec level_select () =
   let _ = Sys.command "clear" in
   print_endline
-    "Select which map you'd like to play:\n\n\
-     1) Hall of Hell\n\
-    \     2) The Bridge";
+    "Select which map you'd like to play:\n\n1) Hall of Hell\n2) The Bridge";
   let line = read_line () in
   match int_of_string_opt line with
   | None ->

@@ -28,3 +28,4 @@ val get_projectile_opt :
    otherwise. *)
 
 val as_list : t -> Entities.Projectile.projectile list
+(**[as_list proj_brd] gives a list of all projectiles in the projectile map. *)

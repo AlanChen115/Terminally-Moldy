@@ -31,3 +31,10 @@ val get_health : t -> int
 
 val get_damage : t -> int
 (**[get_damage enemy] returns the damage of the enemy. *)
+
+val mutate : t -> int -> int -> unit
+(**[mutate enemy health dmg] updates an enemy when it is merged with another to
+   become a stronger mutant enemy. *)
+
+val is_mutant : t -> bool
+(**[is_mutant enemy] returns whether or not enemy is a mutant enemy. *)

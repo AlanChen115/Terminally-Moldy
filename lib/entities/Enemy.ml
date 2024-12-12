@@ -8,17 +8,19 @@ module Enemy = struct
     position : coordinate;
     facing : direction;
     mutable health : int;
-    damage : int;
+    mutable damage : int;
     range : int;
     mutable action_timer : int;
     max_timer : int;
+    mutable mutant : bool;
   }
 
-  let get_sprite ent = ent.sprite
+  let get_sprite ent = if ent.mutant then (" O|O ", "/|_|\\") else ent.sprite
   let get_positon ent = ent.position
   let get_damage ent = ent.damage
   let get_range ent = ent.range
   let get_health ent = ent.health
+  let is_mutant ent = ent.mutant
 end
 
 (*Sample enemy 1*)
@@ -35,6 +37,7 @@ module Deterministic = struct
       range = 0;
       action_timer = 0;
       max_timer = 0;
+      mutant = false;
     }
 
   (*the move function for the enemy*)
@@ -63,6 +66,7 @@ module Moss2 = struct
       range = 0;
       action_timer = 2;
       max_timer = 2;
+      mutant = false;
     }
 
   let move dir (entity : t) =
@@ -95,6 +99,7 @@ module Ranged = struct
       range = 6;
       action_timer = 3;
       max_timer = 3;
+      mutant = false;
     }
 
   let move dir (entity : t) =
@@ -152,3 +157,8 @@ let shoot enemy position direction =
   | _ -> failwith "should have all move matched"
 
 let take_damage dmg enemy = enemy.health <- enemy.health - dmg
+
+let mutate enemy dmg health =
+  enemy.health <- enemy.health + health;
+  enemy.damage <- enemy.damage + dmg;
+  enemy.mutant <- true

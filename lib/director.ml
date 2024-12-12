@@ -687,3 +687,5 @@ let health dir = !(dir.player).health
 
 let spawn_projectile p dir =
   dir.projectiles := add_projectile !(dir.projectiles) p
+
+let mutants dir = mutant_number !(dir.enemies)

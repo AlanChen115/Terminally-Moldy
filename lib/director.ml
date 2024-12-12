@@ -356,7 +356,7 @@ let pad_to_width input width =
 (** Builds a 'health bar', given the [health] amount, [max_health], and output
     [width] *)
 let build_health_bar health max_health width key =
-  if health = 0 then
+  if health <= 0 then
     if width <= 1 then repeat_string " " width
     else
       (if key = "top" then "┌" else "└")

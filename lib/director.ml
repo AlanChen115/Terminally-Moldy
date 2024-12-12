@@ -444,38 +444,43 @@ let tack_hud raw dir =
   let player = !(dir.player) in
   let last_gun_type_fired = player.last_fired_weapon in
   let full_hud_width = get_real_length hud.(0) in
+  let top_of_gun_info = 12 in
   ();
-  for row = 14 to Array.length hud - 2 do
+  for row = top_of_gun_info + 1 to Array.length hud - 2 do
     write_direct_align hud single_vertical_line (row - 1) "center" 0
   done;
   hud.(Array.length hud - 1) <-
     overwrite hud.(Array.length hud - 1) "┴" (full_hud_width / 2);
-  hud.(15) <-
+  hud.(top_of_gun_info + 2) <-
     overwrite
-      (overwrite hud.(15)
+      (overwrite
+         hud.(top_of_gun_info + 2)
          (repeat_string single_horizontal_line (full_hud_width - 2))
          1)
       "┼" (full_hud_width / 2);
-  hud.(15) <- "├" ^ grab_real_substring hud.(15) 1 (full_hud_width - 2) ^ "┤";
-  hud.(13) <-
+  hud.(top_of_gun_info + 2) <-
+    "├"
+    ^ grab_real_substring hud.(top_of_gun_info + 2) 1 (full_hud_width - 2)
+    ^ "┤";
+  hud.(top_of_gun_info) <-
     "├"
     ^ overwrite
         (repeat_string single_horizontal_line (full_hud_width - 2))
         "┬"
         ((full_hud_width / 2) - 1)
     ^ "┤";
-  hud.(14) <- overwrite hud.(14) "Pistol" 2;
-  hud.(14) <- overwrite hud.(14) "Cannon" 16;
-  hud.(14) <-
+  hud.(top_of_gun_info + 1) <- overwrite hud.(top_of_gun_info + 1) "Pistol" 2;
+  hud.(top_of_gun_info + 1) <- overwrite hud.(top_of_gun_info + 1) "Cannon" 16;
+  hud.(top_of_gun_info + 1) <-
     (let pos = if last_gun_type_fired = 1 then 12 else full_hud_width - 3 in
-     overwrite hud.(14) "*" pos);
-  write_direct_position hud "__,____" 15 3;
-  write_direct_position hud " / ,#.---\"" 16 1;
-  write_direct_position hud "!/" 17 1;
-  write_direct_position hud " _?____" 15 15;
-  write_direct_position hud "/ ||  ||8 *" 16 15;
-  write_direct_position hud "\\_||__||8* " 17 15;
-  write_direct_position hud " \\(-'" 18 15;
+     overwrite hud.(top_of_gun_info + 1) "*" pos);
+  write_direct_position hud "__,____" (top_of_gun_info + 2) 3;
+  write_direct_position hud " / ,#.---\"" (top_of_gun_info + 3) 1;
+  write_direct_position hud "!/" (top_of_gun_info + 4) 1;
+  write_direct_position hud " _?____" (top_of_gun_info + 2) 15;
+  write_direct_position hud "/ ||  ||8 *" (top_of_gun_info + 3) 15;
+  write_direct_position hud "\\_||__||8* " (top_of_gun_info + 4) 15;
+  write_direct_position hud " \\(-'" (top_of_gun_info + 5) 15;
   if 15 + get_real_length dir.level_name < full_hud_width then
     write_direct_align hud ("Now playing: " ^ dir.level_name) 0 "center" 0
   else if 11 + get_real_length dir.level_name < full_hud_width then
@@ -502,6 +507,10 @@ let tack_hud raw dir =
   write_direct_align hud
     ("Enemies Killed: " ^ string_of_int !(dir.killed))
     6 "center" 0;
+  hud.(8) <-
+    "├" ^ repeat_string single_horizontal_line (full_hud_width - 2) ^ "┤";
+  hud.(10) <-
+    "├" ^ repeat_string single_horizontal_line (full_hud_width - 2) ^ "┤";
   join_horizontal board_main hud
 (* ┼ ┬ *)
 

@@ -16,10 +16,7 @@ module Enemy = struct
   }
 
   let get_sprite ent = if ent.mutant then (" O|O ", "/|_|\\") else ent.sprite
-  let get_positon ent = ent.position
   let get_damage ent = ent.damage
-  let get_range ent = ent.range
-  let get_health ent = ent.health
   let is_mutant ent = ent.mutant
 end
 

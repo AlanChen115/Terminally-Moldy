@@ -158,7 +158,7 @@ let shoot enemy position direction =
 
 let take_damage dmg enemy = enemy.health <- enemy.health - dmg
 
-let mutate enemy dmg health =
+let mutate enemy health dmg =
   enemy.health <- enemy.health + health;
   enemy.damage <- enemy.damage + dmg;
   enemy.mutant <- true

@@ -461,6 +461,22 @@ let collisions_test =
            assert_equal 0 (enemy_count collisions_dir) ~printer:string_of_int );
        ]
 
+let mutated_enemy =
+  let enemy = make_enemy 0 in
+  let () = mutate enemy 2 1 in
+  enemy
+
+let mutant_test =
+  "Test Mutation"
+  >::: [
+         ( "Make sure mutated enemy has right health" >:: fun _ ->
+           assert_equal 3 (get_health mutated_enemy) ~printer:string_of_int );
+         ( "Make sure mutated enemy has right damaage" >:: fun _ ->
+           assert_equal 2
+             (Entities.Entity.get_damage mutated_enemy)
+             ~printer:string_of_int );
+       ]
+
 let tests =
   [
     entity_tests;
@@ -472,6 +488,7 @@ let tests =
     projectile_map_test_p1;
     projectile_map_test_p2;
     collisions_test;
+    mutant_test;
   ]
 
 let _ = List.iter run_test_tt_main tests

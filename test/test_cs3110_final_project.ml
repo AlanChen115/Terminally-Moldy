@@ -27,6 +27,8 @@ let string_of_int_pair_list lst =
   in
   string_of_list formatted_pairs
 
+let string_list_of_string string = List.of_seq (String.to_seq string)
+
 (**[comma_removed_csv] is the [csv_location] in lines with the commas removed*)
 let comma_removed_csv csv_location =
   let loaded_file = List.flatten (Csv.load csv_location) in
@@ -152,10 +154,10 @@ let rec make_dir_list list =
   | [] -> []
   | h :: t ->
       (match h with
-      | "w" -> Up
-      | "a" -> Down
-      | "s" -> Left
-      | "d" -> Right
+      | 'w' -> Up
+      | 'a' -> Down
+      | 's' -> Left
+      | 'd' -> Right
       | _ -> failwith "not possible")
       :: make_dir_list t
 
@@ -197,10 +199,7 @@ let specific_enemy_tests =
            assert_equal (0, 0)
              (move_around
                 (Entities.Entity.make_enemy 1)
-                (make_dir_list
-                   [
-                     "a"; "a"; "a"; "w"; "w"; "w"; "d"; "d"; "d"; "s"; "s"; "s";
-                   ]))
+                (make_dir_list (string_list_of_string "aaawwwdddsss")))
              ~printer:coordinate_printer );
          ( "moss2 shoot test" >:: fun _ ->
            assert_equal (0, 0)
@@ -210,25 +209,7 @@ let specific_enemy_tests =
            assert_equal (0, 0)
              (move_around
                 (Entities.Entity.make_enemy 2)
-                (make_dir_list
-                   [
-                     "a";
-                     "a";
-                     "a";
-                     "a";
-                     "w";
-                     "w";
-                     "w";
-                     "w";
-                     "d";
-                     "d";
-                     "d";
-                     "d";
-                     "s";
-                     "s";
-                     "s";
-                     "s";
-                   ]))
+                (make_dir_list (string_list_of_string "aaaawwwwddddssss")))
              ~printer:coordinate_printer );
          ( "Ranged shoot test" >:: fun _ ->
            assert_equal (0, 0)
@@ -242,7 +223,7 @@ let test_projectile =
   >::: [
          ( "tick projectile" >:: fun _ ->
            assert_equal
-             [ (3, 0); (0, 4); (0, -2) ]
+             [ (3, 0); (0, 2); (0, -4) ]
              Entities.Projectile.(
                List.map get_position
                  (List.map tick_projectile
@@ -317,10 +298,7 @@ let player_tests =
          ( "test player movement" >:: fun _ ->
            assert_equal (0, 0)
              (player_movement dir
-                (make_dir_list
-                   [
-                     "a"; "a"; "a"; "w"; "w"; "w"; "d"; "d"; "d"; "s"; "s"; "s";
-                   ]);
+                (make_dir_list (string_list_of_string "aaawwwdddsss"));
               Director.player_position dir)
              ~printer:coordinate_printer );
        ]
@@ -345,21 +323,7 @@ let enemy_action_test =
            assert_equal (0, 0)
              (Assets.Entitymap.find_enemy (0, 0)
                 (player_movement_with_enemy dir3
-                   (make_dir_list
-                      [
-                        "a";
-                        "a";
-                        "a";
-                        "w";
-                        "w";
-                        "w";
-                        "d";
-                        "d";
-                        "d";
-                        "s";
-                        "s";
-                        "s";
-                      ]);
+                   (make_dir_list (string_list_of_string "aaawwwdddsss"));
                  Director.get_entitymap dir3)
              |> Entities.Entity.get_position)
              ~printer:coordinate_printer );

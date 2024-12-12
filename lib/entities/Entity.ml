@@ -15,8 +15,4 @@ let get_health entity = entity.health
 let get_damage entity = entity.damage
 
 (*returns a projectile that the enemy shoots*)
-let shoot direction enemy =
-  match direction with
-  | Up -> shoot enemy enemy.position Down
-  | Down -> shoot enemy enemy.position Up
-  | x -> shoot enemy enemy.position x
+let shoot direction enemy = shoot enemy enemy.position direction

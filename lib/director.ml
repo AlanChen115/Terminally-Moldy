@@ -489,6 +489,7 @@ let display_board_without_hud dir =
     (printable_board_of_list dir (max_seen_cord dir) (min_seen_cord dir))
 
 let get_entitymap dir = !(dir.enemies)
+let get_projectilemap_ref dir = dir.projectiles
 
 let spawn_enemy dir coor e_type =
   dir.enemies := Assets.Entitymap.spawn_enemy !(dir.enemies) coor e_type

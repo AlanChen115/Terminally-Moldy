@@ -2,6 +2,7 @@ open OUnit2
 open Game
 open Utilities.Tile
 open Entities.Player
+open Entities.Gun
 open Assets.Level
 open Entities.Entity
 open Utilities.Utility
@@ -9,6 +10,7 @@ open QCheck
 open Entities.Projectile
 open Director
 open Assets.Entitymap
+open Assets.Projectilemap
 
 (**[empty_tile] is a vacant tile created for testing. *)
 let empty_tile = create_tile "V"
@@ -37,30 +39,6 @@ let count_characters_in_string_list char str_list =
   List.fold_left
     (fun acc line -> acc + (List.length (String.split_on_char char line) - 1))
     0 str_list
-
-(**[end2end_count_board_test] is an end to end test comparing the actual [char]
-   in the board printout with an expected number from the [csv_location]*)
-let end2end_count_board_test name csv_location char =
-  let printout_equiv =
-    match char with
-    | 'W' -> '#'
-    | 'V' -> '\xb7'
-    | _ -> failwith "unknown char in end2end_count_board_test"
-  in
-  name >:: fun _ ->
-  let expected_count =
-    count_characters_in_string_list char (comma_removed_csv csv_location)
-  in
-  let actual_count =
-    count_characters_in_string_list printout_equiv
-      (Director.display_board
-         (Director.create_director csv_location "Sample map name."))
-  in
-  let player_modif_for_empty = if char = 'V' then 10 else 0 in
-  (* *10 for 10 symbols per tile on an empty map *)
-  assert_equal
-    ((expected_count * 10) - player_modif_for_empty)
-    actual_count ~printer:string_of_int
 
 (**[movement_check] is the check that given a random [map_code] it generates the
    map then for [n] movments the player moves around, then ensures they are not
@@ -363,41 +341,116 @@ let enemy_action_test =
                string_of_int (x |> fst) ^ string_of_int (x |> snd)) );
        ]
 
-let dummy_projectile_map =
-  let projectiles_test = ref Assets.Projectilemap.create_projectile_map in
-  projectiles_test :=
-    Assets.Projectilemap.add_projectile !projectiles_test
-      (create_projectile ~position:(0, 0) ~velocity:(1, Right) ());
-  projectiles_test :=
-    Assets.Projectilemap.add_projectile !projectiles_test
-      (create_projectile ~position:(4, 0) ~velocity:(1, Left) ());
-  let board = create_board "../data/levels/testroom.csv" in
-  Assets.Projectilemap.do_projectile_actions projectiles_test board;
-  projectiles_test
+let dir4 = Director.create_director "../data/levels/testroom4.csv" "testroom4"
+let dir5 = Director.create_director "../data/levels/testroom4.csv" "testroom4"
+let board = create_board "../data/levels/testroom4.csv"
 
-let projectile_map_test =
+let dummy_projectile_map =
+  List.iter
+    (fun director ->
+      Director.move Right director;
+      Director.fire_gun director "Pistol";
+      Assets.Projectilemap.do_projectile_actions
+        (get_projectilemap_ref director)
+        board;
+      update_gun_states director;
+      Director.fire_gun director "Pistol";
+      Assets.Projectilemap.do_projectile_actions
+        (get_projectilemap_ref director)
+        board;
+      update_gun_states director;
+      Director.fire_gun director "Cannon";
+      Director.fire_gun director "Cannon";
+      Assets.Projectilemap.do_projectile_actions
+        (get_projectilemap_ref director)
+        board;
+      Assets.Projectilemap.do_projectile_actions
+        (get_projectilemap_ref director)
+        board;
+      update_gun_states director)
+    [ dir4; dir5 ];
+  !(get_projectilemap_ref dir4)
+
+(* let x = List.map (fun x -> print_endline (string_of_int (fst (get_position
+   x)) ^ string_of_int (snd (get_position x)))) (as_list
+   dummy_projectile_map) *)
+
+let projectile_map_test_p1 =
   "Tests the projectile board"
   >::: [
-         ( "Ensure Projectile is on a new tile. " >:: fun _ ->
-           assert_equal true
-             (Assets.Projectilemap.has_projectile (1, 0) !dummy_projectile_map)
-             ~printer:string_of_bool );
-         ( "Ensure Projectile not on old tile." >:: fun _ ->
-           assert_equal false
-             (Assets.Projectilemap.has_projectile (0, 0) !dummy_projectile_map)
-             ~printer:string_of_bool );
-         ( "Ensure Projectile that hit wall no longer exists." >:: fun _ ->
-           assert_equal false
-             (Assets.Projectilemap.has_projectile (4, 0) !dummy_projectile_map)
-             ~printer:string_of_bool );
-         ( "Ensure Projectile that hit wall no longer exists." >:: fun _ ->
-           assert_equal false
-             (Assets.Projectilemap.has_projectile (3, 0) !dummy_projectile_map)
-             ~printer:string_of_bool );
-         ( "Ensure Projectile Count Correct" >:: fun _ ->
-           assert_equal 1
-             (Assets.Projectilemap.number_of_projectiles !dummy_projectile_map)
-             ~printer:string_of_int );
+         ( "Ensure that all movment there are projectiles in the following \
+            locations, indicating that one hit a wall and all moved and total \
+            count is two. "
+         >:: fun _ ->
+           assert_equal
+             [ (3, 0); (2, 0) ]
+             (List.map (fun x -> get_position x) (as_list dummy_projectile_map))
+             ~printer:string_of_int_pair_list );
+         ( "Ensures the cannon did not fire when it was empty" >:: fun _ ->
+           assert_bool "the cannon shot while empty"
+             (not (has_projectile (1, 0) dummy_projectile_map)) );
+         ( "Check projectile on 3,0 is of pistol category" >:: fun _ ->
+           assert_bool "the pistol projectile is of a different sprite"
+             (">"
+             = get_sprite (List.hd (get_projectile (3, 0) dummy_projectile_map))
+             ) );
+         ( "Check projectile on 2,0 is of cannon category" >:: fun _ ->
+           assert_bool "the cannon projectile is of a different sprite"
+             ("o"
+             = get_sprite (List.hd (get_projectile (2, 0) dummy_projectile_map))
+             ) );
+         ( "Check pistol is state idle" >:: fun _ ->
+           assert_bool "the pistol is not of idle state"
+             (Pistol.Idle = Pistol.get_state (dir4 |> get_player).hand_gun) );
+         ( "Check pistol has 4 ammp" >:: fun _ ->
+           assert_bool "the pistol does not have 4 ammo"
+             (4 = Pistol.get_ammo_count (dir4 |> get_player).hand_gun) );
+         ( "Check pistol has clipsize still 6" >:: fun _ ->
+           assert_bool "the pistol does not have 4 ammo"
+             (6 = Pistol.get_clip_size (dir4 |> get_player).hand_gun) );
+         ( "Check cannon is state empty" >:: fun _ ->
+           assert_bool "the cannon is not of empty state"
+             (Cannon.Empty = Cannon.get_state (dir4 |> get_player).secondary) );
+         ( "Check Cannon has 0 ammo" >:: fun _ ->
+           assert_bool "the cannon does not have 0 ammo"
+             (0 = Cannon.get_ammo_count (dir4 |> get_player).secondary) );
+       ]
+
+let projectile_map_test_p2 =
+  Director.reload_gun dir5 "Pistol";
+  Director.reload_gun dir5 "Cannon";
+  Assets.Projectilemap.do_projectile_actions (get_projectilemap_ref dir5) board;
+  update_gun_states dir5;
+  update_gun_states dir5;
+  let dummy_projectile_map = !(get_projectilemap_ref dir5) in
+  "Tests the projectile board after some movemnt and gun reloading"
+  >::: [
+         ( "Ensure that after round of movment again there is no stray \
+            projectile"
+         >:: fun _ ->
+           assert_bool "there is a projectile present on 2,0"
+             (not (has_projectile (2, 0) dummy_projectile_map)) );
+         ( "Check pistol is state idle" >:: fun _ ->
+           assert_bool "the pistol is not of idle state"
+             (Pistol.Idle = Pistol.get_state (dir5 |> get_player).hand_gun) );
+         ( "Check pistol has 6 ammp after correctly reloading" >:: fun _ ->
+           assert_bool "the pistol does not have 6 ammo"
+             (6 = Pistol.get_ammo_count (dir5 |> get_player).hand_gun) );
+         ( "Check cannon is state reloading" >:: fun _ ->
+           assert_bool "the pistol is not of idle state"
+             (Cannon.Reloading = Cannon.get_state (dir5 |> get_player).secondary)
+         );
+         ( "Read cannon reload timer to make sure its on track to reload"
+         >:: fun _ ->
+           assert_bool "the cannon reload timer is off"
+             ((4, 2) = Cannon.get_reload_time (dir5 |> get_player).secondary) );
+         ( "Check projectile on 3,0 is of cannon category" >:: fun _ ->
+           assert_bool "the cannon projectile is of a different sprite"
+             ("o"
+             = get_sprite
+                 (match get_projectile_opt (3, 0) dummy_projectile_map with
+                 | None -> failwith "error getting projectile"
+                 | Some x -> List.hd x)) );
        ]
 
 let collisions_dir =
@@ -428,7 +481,8 @@ let tests =
     test_director;
     player_tests;
     enemy_action_test;
-    projectile_map_test;
+    projectile_map_test_p1;
+    projectile_map_test_p2;
     collisions_test;
   ]
 

@@ -72,6 +72,7 @@ module type helper_gun_sig = sig
   val get_reload_time : t -> int * int
   val get_ammo_count : t -> int
   val get_clip_size : t -> int
+  val get_state : t -> gun_states
   val reload_gun : t -> t
   val tick_gun : t -> t
   val fire_gun : t -> coordinate -> direction -> t * projectile list

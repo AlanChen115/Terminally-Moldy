@@ -36,3 +36,6 @@ val remove_enemy : coordinate -> t -> t
 
 val enemy_number : t -> int
 (**[enemy_number brd] is the number of enemies on [brd]*)
+
+val mutant_number : t -> int
+(**[mutant_number brd] is the number of mutant enemies on [brd]*)

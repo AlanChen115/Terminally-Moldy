@@ -12,6 +12,15 @@ type t = Entities.Entity.t Board.t
 let enemy_map = Board.empty
 (*this is the reference fo the map of enemies*)
 
+let has_enemy pos (brd : t) = Board.mem pos brd
+let find_enemy pos (brd : t) = Board.find pos brd
+let find_enemy_opt pos (brd : t) = Board.find_opt pos brd
+let remove_enemy = Board.remove
+let enemy_number brd = Board.fold (fun (_, _) x acc -> acc + 1) brd 0
+
+let mutant_number brd =
+  Board.fold (fun (_, _) x acc -> if is_mutant x then acc + 1 else acc) brd 0
+
 let spawn_enemy e_map position enemy_type =
   Board.add position (Entities.Entity.make_enemy ~position enemy_type) e_map
 
@@ -55,23 +64,32 @@ let do_enemy_actions (brd : Level.board) projectilemap player enemies =
               player.health - Entities.Entity.get_damage updated_enemy
           else ()
         in
-        new_enemy_map :=
-          Board.add
-            (Entities.Entity.get_position updated_enemy)
-            updated_enemy !new_enemy_map
+        if has_enemy (Entities.Entity.get_position updated_enemy) !new_enemy_map
+        then
+          mutate
+            (Board.find
+               (Entities.Entity.get_position updated_enemy)
+               !new_enemy_map)
+            (get_health updated_enemy)
+            (Entities.Entity.get_damage updated_enemy)
+        else
+          new_enemy_map :=
+            Board.add
+              (Entities.Entity.get_position updated_enemy)
+              updated_enemy !new_enemy_map
       else
         let () =
           if player.position = Entities.Entity.get_position enemy then
             player.health <- player.health - Entities.Entity.get_damage enemy
           else ()
         in
-        new_enemy_map :=
-          Board.add (Entities.Entity.get_position enemy) enemy !new_enemy_map)
+        if has_enemy (Entities.Entity.get_position enemy) !new_enemy_map then
+          mutate
+            (Board.find (Entities.Entity.get_position enemy) !new_enemy_map)
+            (get_health enemy)
+            (Entities.Entity.get_damage enemy)
+        else
+          new_enemy_map :=
+            Board.add (Entities.Entity.get_position enemy) enemy !new_enemy_map)
     enemies;
   !new_enemy_map
-
-let has_enemy pos (brd : t) = Board.mem pos brd
-let find_enemy pos (brd : t) = Board.find pos brd
-let find_enemy_opt pos (brd : t) = Board.find_opt pos brd
-let remove_enemy = Board.remove
-let enemy_number brd = Board.fold (fun (_, _) x acc -> acc + 1) brd 0

@@ -106,8 +106,10 @@ let rec start_game (dir : Director.t) spawn =
         Thread.delay 2.0;
         start_game dir spawn
   in
-  Printf.printf "Enemies: %i\nProjectiles: %i\nKilled: %i\nHealth: %i\n"
-    (enemy_count dir) (projectile_count dir) (killed_count dir) (health dir);
+  Printf.printf
+    "Enemies: %i\nProjectiles: %i\nKilled: %i\nHealth: %i\nMutants: %i\n"
+    (enemy_count dir) (projectile_count dir) (killed_count dir) (health dir)
+    (mutants dir);
   newBoard command;
   try
     update_gun_states dir;

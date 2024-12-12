@@ -91,3 +91,6 @@ val health : t -> int
 val spawn_projectile : Entities.Projectile.projectile -> t -> unit
 (**[spawn_projectile proj dir] inserts the projectile into the director's entity
    map. *)
+
+val mutants : t -> int
+(**[mutants dir] returns the number of mutant enemies in the game. *)

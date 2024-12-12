@@ -3,27 +3,38 @@ open Game.Director
 open Terminal
 
 exception IncorrectInput
-exception Quit
-exception Back
-exception Done
+(**[IncorrectInput] is thrown when the user enters in an invalid command. *)
 
+exception Quit
+(**[Quit] is thrown then the player quits the game. *)
+
+exception Back
+(**[Back] is thrown then the player goes back in the menu. *)
+
+exception Done
+(**[Done] is thrown when the game is over. *)
+
+(**[print_board dir print_function] Using [print_function] display the current
+   game state to the terminal. *)
 let print_board dir print_function =
-  let sample =
-    Director.display_board dir
-    (* display_board (get_seen_board (create_board "data/levels/testroom2.csv")
-       blank_player) *)
-  in
-  (* while true do *)
+  let sample = Director.display_board dir in
+
   ignore (Sys.command "clear");
   List.iter print_function sample
 
-(* done *)
-
+(**[terminal_width] returns the current size of the terminal. *)
 let terminal_width = Size.get_columns ()
+
+(**[terminal_height] returns the current height of the terminal. *)
 let terminal_height = Size.get_rows ()
+
+(**[min_terminal_width] is the miminum terminal width in order to display the
+   game properly. *)
 let min_terminal_width = 90
+
+(**[min_terminal_height] is the minimum height in order to display the game
+   properly. *)
 let min_terminal_height = 33
-let print_debug_info = false
 
 (* A function that unboxes Some int option, and returns 0 if None is found.*)
 let unbox_option = function
@@ -108,11 +119,6 @@ let rec start_game (dir : Director.t) spawn =
         start_game dir spawn
   in
   ();
-  if print_debug_info then
-    Printf.printf
-      "Enemies: %i\nKilled: %i\nHealth: %i\nMutants: %i\nStreak: %i\n "
-      (enemy_count dir) (killed_count dir) (health dir) (mutants dir)
-      (kill_streak dir);
   newBoard command;
   try
     update_gun_states dir;

@@ -110,14 +110,9 @@ let rec start_game (dir : Director.t) spawn =
   ();
   if print_debug_info then
     Printf.printf
-      "Enemies: %i\n\
-       Projectiles: %i\n\
-       Killed: %i\n\
-       Health: %i\n\
-       Mutants: %i\n\
-       Streak: %i\n\
-      \ " (enemy_count dir) (projectile_count dir) (killed_count dir)
-      (health dir) (mutants dir) (kill_streak dir);
+      "Enemies: %i\nKilled: %i\nHealth: %i\nMutants: %i\nStreak: %i\n "
+      (enemy_count dir) (killed_count dir) (health dir) (mutants dir)
+      (kill_streak dir);
   newBoard command;
   try
     update_gun_states dir;

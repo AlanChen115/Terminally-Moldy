@@ -77,10 +77,6 @@ val enemy_count : t -> int
 (**[enemy_count dir] returns the number of currently existing enemies in the
    game. *)
 
-val projectile_count : t -> int
-(**[projectile_count dir] returns the number of currently existing projectiles
-   in the game. *)
-
 val killed_count : t -> int
 (**[killer_count dir] returns the number of enemies that have been killed in the
    game. *)

@@ -720,7 +720,6 @@ let collisions dir =
 
 let get_entitymap dir = !(dir.enemies)
 let enemy_count dir = enemy_number !(dir.enemies)
-let projectile_count dir = number_of_projectiles !(dir.projectiles)
 let killed_count dir = !(dir.killed)
 let health dir = !(dir.player).health
 

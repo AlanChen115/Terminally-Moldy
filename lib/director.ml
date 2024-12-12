@@ -408,11 +408,11 @@ let write_direct_align hud str line_num align padding =
     failwith "Expected non-negative hud write padding."
   else
     let padded_string =
-      (if align = "left" then String.make padding ' ' else "")
+      (if align = "left" then repeat_string " " padding else "")
       ^ str
-      ^ if align = "right" then String.make padding ' ' else ""
+      ^ if align = "right" then repeat_string " " padding else ""
     in
-    let available_space = get_real_length hud.(0) - 2 in
+    let available_space = get_real_length hud.(line_num + 1) - 2 in
     if available_space < get_real_length padded_string then
       failwith
         (str
@@ -420,12 +420,17 @@ let write_direct_align hud str line_num align padding =
         ^ string_of_int (line_num + 1)
         ^ ", which is longer than the "
         ^ string_of_int available_space
-        ^ " characters available on the line. ")
+        ^ " characters available on the line. The input string is "
+        ^ string_of_int (get_real_length str)
+        ^ " long.")
     else
       let write_pos =
         match align with
         | "left" -> 1
-        | "right" -> get_real_length hud.(0) - get_real_length padded_string - 1
+        | "right" ->
+            get_real_length hud.(line_num + 1)
+            - get_real_length padded_string
+            - 1
         | "center" -> 1 + ((available_space - get_real_length padded_string) / 2)
         | x ->
             failwith

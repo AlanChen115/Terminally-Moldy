@@ -344,6 +344,22 @@ let pad_to_width input width =
     (fun str -> str ^ String.make (width - get_real_length str) ' ')
     input
 
+(** Builds a 'health bar', given the [health] amount, [max_health], and output
+    [width] *)
+let build_health_bar health max_health width key =
+  let body = if key = "top" then "▄" else "▀" in
+  let fraction = float_of_int health /. float_of_int max_health in
+  let actual_covered = fraction *. float_of_int width in
+  let full_blocks = int_of_float (floor actual_covered) in
+  let main_section = repeat_string body full_blocks in
+  if full_blocks = width then main_section
+  else
+    let middle =
+      repeat_string single_horizontal_line (width - full_blocks - 1)
+    in
+    let right = if key = "top" then "┐" else "┘" in
+    main_section ^ middle ^ right
+
 (** Builds a rectangle on the right side of the board to make space for a hud.*)
 let build_maximal_rect board_view =
   let right_space = 29 in
@@ -421,7 +437,7 @@ let join_horizontal left right =
     done;
     joined
 
-(** A helper function to tack on a hud onto the [raw] board view.*)
+(** A helper function to generate and tack a hud onto the [raw] board view.*)
 let tack_hud raw dir =
   let board_main = pad_to_width raw 60 in
   let hud = build_maximal_rect board_main in
@@ -466,6 +482,22 @@ let tack_hud raw dir =
     write_direct_align hud ("Playing: " ^ dir.level_name) 0 "center" 0
   else write_direct_align hud dir.level_name 0 "center" 0;
   hud.(2) <-
+    "├" ^ repeat_string single_horizontal_line (full_hud_width - 2) ^ "┤";
+  write_direct_align hud
+    ("Health: "
+    ^ string_of_int !(dir.player).health
+    ^ "/"
+    ^ string_of_int Entities.Player.max_player_health)
+    2 "center" 0;
+  write_direct_align hud
+    (build_health_bar !(dir.player).health Entities.Player.max_player_health 19
+       "top")
+    3 "center" 0;
+  write_direct_align hud
+    (build_health_bar !(dir.player).health Entities.Player.max_player_health 19
+       "bottom")
+    4 "center" 0;
+  hud.(6) <-
     "├" ^ repeat_string single_horizontal_line (full_hud_width - 2) ^ "┤";
   join_horizontal board_main hud
 (* ┼ ┬ *)

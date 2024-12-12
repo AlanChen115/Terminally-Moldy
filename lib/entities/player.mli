@@ -17,6 +17,9 @@ type t = {
 
    More fields may be added in the future.*)
 
+val max_player_health : int
+(** [max_player_health] returns the maximum/starting player health. *)
+
 val blank_player : t
 (**[blank_player] returns a player with all values set to the default value. *)
 

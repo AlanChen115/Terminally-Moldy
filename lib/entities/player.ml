@@ -38,6 +38,8 @@ let default_sprite =
     downSprite = (" \\-/ ", " |v| ");
   }
 
+let max_player_health = 7
+
 (*optional arg as a defualt sprite*)
 let create_player_basic ?(sprt = default_sprite) ?(direction = Up) ?(vR = 4)
     coor =
@@ -48,7 +50,7 @@ let create_player_basic ?(sprt = default_sprite) ?(direction = Up) ?(vR = 4)
     visionRadius = vR;
     hand_gun = Pistol.create;
     secondary = Cannon.create;
-    health = 7;
+    health = max_player_health;
     last_fired_weapon = 1;
   }
 

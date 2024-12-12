@@ -499,7 +499,7 @@ let spawn_enemies () =
   fun dir ->
     count := 1 + !count;
     if !count mod 5 = 0 then (
-      let max_enemy_count = 10 in
+      let max_enemy_count = 10 + (!(dir.killed) / 10) in
       let found_tiles = ref [] in
       let current_enemy_count () =
         Assets.Entitymap.enemy_number !(dir.enemies)
@@ -637,6 +637,8 @@ let collisions dir =
 
             if Entities.Entity.get_health enemy <= 0 then (
               dir.killed := !(dir.killed) + 1;
+              if !(dir.killed) mod 10 = 0 && !(dir.player).health < 7 then
+                !(dir.player).health <- !(dir.player).health + 1;
               dir.enemies := remove_enemy projectile_position !(dir.enemies)))
     present_projectiles
 

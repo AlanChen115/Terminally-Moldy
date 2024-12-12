@@ -9,6 +9,7 @@ type t = {
   hand_gun : Pistol.t;
   secondary : Cannon.t;
   mutable health : int;
+  mutable kill_streak : int;
   last_fired_weapon : int;
 }
 (**[t] Is a record containing all internal fields of the player. [sprite] is the

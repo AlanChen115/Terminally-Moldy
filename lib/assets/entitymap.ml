@@ -60,8 +60,11 @@ let do_enemy_actions (brd : Level.board) projectilemap player enemies =
       if tile then
         let () =
           if player.position = Entities.Entity.get_position updated_enemy then
-            player.health <-
-              player.health - Entities.Entity.get_damage updated_enemy
+            let () =
+              player.health <-
+                player.health - Entities.Entity.get_damage updated_enemy
+            in
+            player.kill_streak <- 0
           else ()
         in
         if has_enemy (Entities.Entity.get_position updated_enemy) !new_enemy_map
@@ -80,7 +83,10 @@ let do_enemy_actions (brd : Level.board) projectilemap player enemies =
       else
         let () =
           if player.position = Entities.Entity.get_position enemy then
-            player.health <- player.health - Entities.Entity.get_damage enemy
+            let () =
+              player.health <- player.health - Entities.Entity.get_damage enemy
+            in
+            player.kill_streak <- 0
           else ()
         in
         if has_enemy (Entities.Entity.get_position enemy) !new_enemy_map then

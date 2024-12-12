@@ -608,6 +608,7 @@ let update_gun_states dir =
 let player_position dir = !(dir.player).position
 let get_player dir = !(dir.player)
 let get_board dir = dir.board
+let kill_streak dir = !(dir.player).kill_streak
 
 let kill_projectile_helper dir projectile_position projectile =
   dir.projectiles :=
@@ -637,6 +638,7 @@ let collisions dir =
 
             if Entities.Entity.get_health enemy <= 0 then (
               dir.killed := !(dir.killed) + 1;
+              !(dir.player).kill_streak <- !(dir.player).kill_streak + 1;
               if !(dir.killed) mod 10 = 0 && !(dir.player).health < 7 then
                 !(dir.player).health <- !(dir.player).health + 1;
               dir.enemies := remove_enemy projectile_position !(dir.enemies)))

@@ -94,3 +94,6 @@ val spawn_projectile : Entities.Projectile.projectile -> t -> unit
 
 val mutants : t -> int
 (**[mutants dir] returns the number of mutant enemies in the game. *)
+
+val kill_streak : t -> int
+(**[kill_streak dir] returns the player's current kill streak. *)

@@ -9,6 +9,7 @@ type t = {
   hand_gun : Pistol.t;
   secondary : Cannon.t;
   mutable health : int;
+  mutable kill_streak : int;
   last_fired_weapon : int;
 }
 
@@ -28,6 +29,7 @@ let blank_player =
     secondary = Cannon.create;
     health = 3;
     last_fired_weapon = 1;
+    kill_streak = 0;
   }
 
 let default_sprite =
@@ -50,6 +52,7 @@ let create_player_basic ?(sprt = default_sprite) ?(direction = Up) ?(vR = 4)
     secondary = Cannon.create;
     health = 7;
     last_fired_weapon = 1;
+    kill_streak = 0;
   }
 
 let move_player player ?(direction = Up) new_coor =

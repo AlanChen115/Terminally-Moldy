@@ -627,10 +627,7 @@ let collisions dir =
           if Entities.Entity.get_health enemy <= 0 then (
             dir.killed := !(dir.killed) + 1;
             dir.enemies := remove_enemy projectile_position !(dir.enemies))
-          else if !(dir.player).position = projectile_position then
-            !(dir.player).health <-
-              !(dir.player).health - Entities.Projectile.get_damage x;
-          if !(dir.player).health <= 0 then raise (Dead !(dir.killed)))
+          else ())
     present_projectiles
 
 let get_entitymap dir = !(dir.enemies)
@@ -638,3 +635,6 @@ let enemy_count dir = enemy_number !(dir.enemies)
 let projectile_count dir = number_of_projectiles !(dir.projectiles)
 let killed_count dir = !(dir.killed)
 let health dir = !(dir.player).health
+
+let spawn_projectile p dir =
+  dir.projectiles := add_projectile !(dir.projectiles) p

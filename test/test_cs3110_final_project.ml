@@ -400,6 +400,26 @@ let projectile_map_test =
              ~printer:string_of_int );
        ]
 
+let collisions_dir =
+  let coll_dir = create_director "../data/levels/testroom.csv" "Test" in
+  spawn_projectile
+    (create_projectile ~position:(4, 0) ~velocity:(1, Left) ())
+    coll_dir;
+  spawn_projectile
+    (create_projectile ~position:(player_position coll_dir) ~velocity:(1, Left)
+       ())
+    coll_dir;
+  Director.spawn_enemy coll_dir (4, 0) 1;
+  collisions coll_dir;
+  coll_dir
+
+let collisions_test =
+  "Tests for collisions"
+  >::: [
+         ( "Makes sure all dead" >:: fun _ ->
+           assert_equal 0 (enemy_count collisions_dir) ~printer:string_of_int );
+       ]
+
 let tests =
   [
     entity_tests;
@@ -409,6 +429,7 @@ let tests =
     player_tests;
     enemy_action_test;
     projectile_map_test;
+    collisions_test;
   ]
 
 let _ = List.iter run_test_tt_main tests

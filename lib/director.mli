@@ -81,3 +81,7 @@ val killed_count : t -> int
 
 val health : t -> int
 (**[health dir] returns the current health of the player. *)
+
+val spawn_projectile : Entities.Projectile.projectile -> t -> unit
+(**[spawn_projectile proj dir] inserts the projectile into the director's entity
+   map. *)

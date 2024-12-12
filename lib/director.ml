@@ -128,7 +128,9 @@ let text_from_tile (brd : Assets.Level.board) (cord : coordinate) line =
     match line with
     | "bottom" -> "     "
     | "row1" | "row2" -> "     "
-    | "top" -> if is_void brd (fst cord, snd cord - 1) then "     " else "^^^^^"
+    | "top" ->
+        if is_void brd (fst cord, snd cord - 1) then "     "
+        else five_horizontal_line
     | _ -> failwith "Unknown tile line type."
   else if has_tile cord brd then
     match line with
@@ -184,7 +186,7 @@ let get_corner_piece (brd : Assets.Level.board) x y =
   if
     top_left != Void && top_right != Void && bottom_left = Void
     && bottom_right = Void
-  then "^"
+  then single_horizontal_line
   else if
     top_left = top_right && bottom_left = bottom_right && top_left = bottom_left
   then
@@ -241,8 +243,15 @@ let helper_combo output dir x min_x max_x y min_y max_y line =
         if (find_tile (x, y) dir.board).t_type == Vacant then "?"
         else single_vertical_line
       else if line_index = 0 then
-        if y > min_y then get_corner_piece dir.board (x - 1) (y - 1) else "┌"
-      else if not b_void then get_corner_piece dir.board (x - 1) y
+        if y > min_y then
+          if c_void then "└"
+          else if t_void then "┌"
+          else if
+            (find_tile (x, y) dir.board).t_type
+            == (find_tile (x, y - 1) dir.board).t_type
+          then single_vertical_line
+          else "├"
+        else "┌"
       else "└"
     else if is_mid && ((not c_void) || not l_void) then
       horizontal_line_merge dir.board x y

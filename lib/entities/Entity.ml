@@ -12,6 +12,7 @@ let get_sprite entity = entity.sprite
 let get_position entity = entity.position
 let get_range entity = entity.range
 let get_health entity = entity.health
+let get_damage entity = entity.damage
 
 (*returns a projectile that the enemy shoots*)
 let shoot direction enemy =

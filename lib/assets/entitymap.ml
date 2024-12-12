@@ -21,14 +21,12 @@ let enemy_choose_action enemy projectilemap (p_x, p_y) =
   let x_diff = (position |> fst) - p_x in
   let y_diff = (position |> snd) - p_y in
   let direction =
-    if abs x_diff > abs y_diff && x_diff > 0 then Left
-    else if abs x_diff > abs y_diff && x_diff < 0 then Right
-    else if abs y_diff > abs x_diff && y_diff > 0 then Down
-    else Up
+    if (abs x_diff > abs y_diff || x_diff = 0) && y_diff > 0 then Up
+    else if (abs x_diff > abs y_diff || x_diff = 0) && y_diff < 0 then Down
+    else if (abs y_diff > abs x_diff || y_diff = 0) && x_diff > 0 then Left
+    else Right
   in
 
-  (* Temporarily Commented out. This code is not functional with the way the
-     rest of the code works. *)
   if abs x_diff + abs y_diff < Entities.Entity.get_range enemy then (
     projectilemap :=
       Projectilemap.add_projectile !projectilemap

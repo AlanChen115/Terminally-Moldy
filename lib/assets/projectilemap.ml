@@ -6,7 +6,7 @@ include Utilities.Board
 
 type t = Entities.Projectile.projectile list Utilities.Board.t
 
-let create_projectile_map = ref Board.empty
+let create_projectile_map = Board.empty
 
 let add_projectile (active_set : t) (bullet : Entities.Projectile.projectile) :
     t =

@@ -24,7 +24,7 @@ let create_director file_path level_name =
   {
     player = ref (Entities.Player.create_player_basic (0, 0));
     board = Assets.Level.create_board file_path;
-    projectiles = Assets.Projectilemap.create_projectile_map;
+    projectiles = ref Assets.Projectilemap.create_projectile_map;
     enemies = ref Assets.Entitymap.enemy_map;
     enemy_count = ref 0;
     killed = ref 0;

@@ -363,6 +363,43 @@ let enemy_action_test =
                string_of_int (x |> fst) ^ string_of_int (x |> snd)) );
        ]
 
+let dummy_projectile_map =
+  let projectiles_test = ref Assets.Projectilemap.create_projectile_map in
+  projectiles_test :=
+    Assets.Projectilemap.add_projectile !projectiles_test
+      (create_projectile ~position:(0, 0) ~velocity:(1, Right) ());
+  projectiles_test :=
+    Assets.Projectilemap.add_projectile !projectiles_test
+      (create_projectile ~position:(4, 0) ~velocity:(1, Left) ());
+  let board = create_board "../data/levels/testroom.csv" in
+  Assets.Projectilemap.do_projectile_actions projectiles_test board;
+  projectiles_test
+
+let projectile_map_test =
+  "Tests the projectile board"
+  >::: [
+         ( "Ensure Projectile is on a new tile. " >:: fun _ ->
+           assert_equal true
+             (Assets.Projectilemap.has_projectile (1, 0) !dummy_projectile_map)
+             ~printer:string_of_bool );
+         ( "Ensure Projectile not on old tile." >:: fun _ ->
+           assert_equal false
+             (Assets.Projectilemap.has_projectile (0, 0) !dummy_projectile_map)
+             ~printer:string_of_bool );
+         ( "Ensure Projectile that hit wall no longer exists." >:: fun _ ->
+           assert_equal false
+             (Assets.Projectilemap.has_projectile (4, 0) !dummy_projectile_map)
+             ~printer:string_of_bool );
+         ( "Ensure Projectile that hit wall no longer exists." >:: fun _ ->
+           assert_equal false
+             (Assets.Projectilemap.has_projectile (3, 0) !dummy_projectile_map)
+             ~printer:string_of_bool );
+         ( "Ensure Projectile Count Correct" >:: fun _ ->
+           assert_equal 1
+             (Assets.Projectilemap.number_of_projectiles !dummy_projectile_map)
+             ~printer:string_of_int );
+       ]
+
 let tests =
   [
     entity_tests;
@@ -371,6 +408,7 @@ let tests =
     test_director;
     player_tests;
     enemy_action_test;
+    projectile_map_test;
   ]
 
 let _ = List.iter run_test_tt_main tests

@@ -414,7 +414,13 @@ let write_direct_align hud str line_num align padding =
     in
     let available_space = get_real_length hud.(0) - 2 in
     if available_space < get_real_length padded_string then
-      failwith "String too wide to be written to the hud."
+      failwith
+        (str
+       ^ " is too wide to be written to the hud. Attempted to write it to line "
+        ^ string_of_int (line_num + 1)
+        ^ ", which is longer than the "
+        ^ string_of_int available_space
+        ^ " characters available on the line. ")
     else
       let write_pos =
         match align with
@@ -438,7 +444,7 @@ let write_direct_position hud str line_num write_pos =
   else if
     write_pos < 0
     || get_real_length hud.(0) - 2 < write_pos + get_real_length str
-  then failwith "Invalid hud write pos."
+  then failwith "Invalid hud write pos during direct write."
   else hud.(line_num + 1) <- overwrite hud.(line_num + 1) str (write_pos + 1);
   ()
 

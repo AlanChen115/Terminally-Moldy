@@ -344,6 +344,22 @@ let pad_to_width input width =
     (fun str -> str ^ String.make (width - get_real_length str) ' ')
     input
 
+(** Builds a 'health bar', given the [health] amount, [max_health], and output
+    [width] *)
+let build_health_bar health max_health width key =
+  let body = if key = "top" then "▄" else "▀" in
+  let fraction = float_of_int health /. float_of_int max_health in
+  let actual_covered = fraction *. float_of_int width in
+  let full_blocks = int_of_float (floor actual_covered) in
+  let main_section = repeat_string body full_blocks in
+  if full_blocks = width then main_section
+  else
+    let middle =
+      repeat_string single_horizontal_line (width - full_blocks - 1)
+    in
+    let right = if key = "top" then "┐" else "┘" in
+    main_section ^ middle ^ right
+
 (** Builds a rectangle on the right side of the board to make space for a hud.*)
 let build_maximal_rect board_view =
   let right_space = 29 in
@@ -421,51 +437,79 @@ let join_horizontal left right =
     done;
     joined
 
-(** A helper function to tack on a hud onto the [raw] board view.*)
+(** A helper function to generate and tack a hud onto the [raw] board view.*)
 let tack_hud raw dir =
   let board_main = pad_to_width raw 60 in
   let hud = build_maximal_rect board_main in
   let player = !(dir.player) in
   let last_gun_type_fired = player.last_fired_weapon in
   let full_hud_width = get_real_length hud.(0) in
+  let top_of_gun_info = 12 in
   ();
-  for row = 15 to Array.length hud - 2 do
+  for row = top_of_gun_info + 1 to Array.length hud - 2 do
     write_direct_align hud single_vertical_line (row - 1) "center" 0
   done;
   hud.(Array.length hud - 1) <-
     overwrite hud.(Array.length hud - 1) "┴" (full_hud_width / 2);
-  hud.(16) <-
+  hud.(top_of_gun_info + 2) <-
     overwrite
-      (overwrite hud.(16)
+      (overwrite
+         hud.(top_of_gun_info + 2)
          (repeat_string single_horizontal_line (full_hud_width - 2))
          1)
       "┼" (full_hud_width / 2);
-  hud.(16) <- "├" ^ grab_real_substring hud.(16) 1 (full_hud_width - 2) ^ "┤";
-  hud.(14) <-
+  hud.(top_of_gun_info + 2) <-
+    "├"
+    ^ grab_real_substring hud.(top_of_gun_info + 2) 1 (full_hud_width - 2)
+    ^ "┤";
+  hud.(top_of_gun_info) <-
     "├"
     ^ overwrite
         (repeat_string single_horizontal_line (full_hud_width - 2))
         "┬"
         ((full_hud_width / 2) - 1)
     ^ "┤";
-  hud.(15) <- overwrite hud.(15) "Pistol" 2;
-  hud.(15) <- overwrite hud.(15) "Cannon" 16;
-  hud.(15) <-
+  hud.(top_of_gun_info + 1) <- overwrite hud.(top_of_gun_info + 1) "Pistol" 2;
+  hud.(top_of_gun_info + 1) <- overwrite hud.(top_of_gun_info + 1) "Cannon" 16;
+  hud.(top_of_gun_info + 1) <-
     (let pos = if last_gun_type_fired = 1 then 12 else full_hud_width - 3 in
-     overwrite hud.(15) "*" pos);
-  write_direct_position hud "__,____" 16 3;
-  write_direct_position hud " / ,#.---\"" 17 1;
-  write_direct_position hud "!/" 18 1;
-  write_direct_position hud " _?____" 16 15;
-  write_direct_position hud "/ ||  ||8 *" 17 15;
-  write_direct_position hud "\\_||__||8* " 18 15;
-  write_direct_position hud " \\(-'" 19 15;
+     overwrite hud.(top_of_gun_info + 1) "*" pos);
+  write_direct_position hud "__,____" (top_of_gun_info + 2) 3;
+  write_direct_position hud " / ,#.---\"" (top_of_gun_info + 3) 1;
+  write_direct_position hud "!/" (top_of_gun_info + 4) 1;
+  write_direct_position hud " _?____" (top_of_gun_info + 2) 15;
+  write_direct_position hud "/ ||  ||8 *" (top_of_gun_info + 3) 15;
+  write_direct_position hud "\\_||__||8* " (top_of_gun_info + 4) 15;
+  write_direct_position hud " \\(-'" (top_of_gun_info + 5) 15;
   if 15 + get_real_length dir.level_name < full_hud_width then
     write_direct_align hud ("Now playing: " ^ dir.level_name) 0 "center" 0
   else if 11 + get_real_length dir.level_name < full_hud_width then
     write_direct_align hud ("Playing: " ^ dir.level_name) 0 "center" 0
   else write_direct_align hud dir.level_name 0 "center" 0;
   hud.(2) <-
+    "├" ^ repeat_string single_horizontal_line (full_hud_width - 2) ^ "┤";
+  write_direct_align hud
+    ("Health: "
+    ^ string_of_int !(dir.player).health
+    ^ "/"
+    ^ string_of_int Entities.Player.max_player_health)
+    2 "center" 0;
+  write_direct_align hud
+    (build_health_bar !(dir.player).health Entities.Player.max_player_health 19
+       "top")
+    3 "center" 0;
+  write_direct_align hud
+    (build_health_bar !(dir.player).health Entities.Player.max_player_health 19
+       "bottom")
+    4 "center" 0;
+  hud.(6) <-
+    "├" ^ repeat_string single_horizontal_line (full_hud_width - 2) ^ "┤";
+  write_direct_align hud
+    ("Enemies Killed: " ^ string_of_int !(dir.killed))
+    6 "center" 0;
+  hud.(8) <-
+    "├" ^ repeat_string single_horizontal_line (full_hud_width - 2) ^ "┤";
+  hud.(10) <-
     "├" ^ repeat_string single_horizontal_line (full_hud_width - 2) ^ "┤";
   join_horizontal board_main hud
 (* ┼ ┬ *)

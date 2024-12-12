@@ -64,6 +64,3 @@ let remove_projectile coor dir (brd : t) =
       | None -> failwith "Projectile not found!"
       | Some lst -> Some (remove_first lst coor dir))
     brd
-
-let number_of_projectiles brd =
-  Board.fold (fun (_, _) a acc -> acc + List.length a) brd 0

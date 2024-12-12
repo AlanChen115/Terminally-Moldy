@@ -126,22 +126,25 @@ let test_entity_movement =
     ~name:"Random movement of entity checks if position is correct"
     random_movement_intlist check_correct_position
 
+let coordinate_printer (x, y) = Printf.sprintf "(%d, %d)" x y
+
 let entity_tests =
   "Tests for entity module"
   >::: [
          ( "get_sprite check" >:: fun _ ->
            assert_equal
              ("(≧▽≦)", "(≧▽≦)")
-             Entities.Entity.(get_sprite (make_enemy 0)) );
+             Entities.Entity.(get_sprite (make_enemy 0))
+             ~printer:(fun x -> (x |> fst) ^ "," ^ (x |> snd)) );
          ( "get_position check" >:: fun _ ->
            assert_equal (1, 1)
              Entities.Entity.(
-               make_enemy ~position:(1, 1) ~direction:Down 0 |> get_position) );
+               make_enemy ~position:(1, 1) ~direction:Down 0 |> get_position)
+             ~printer:coordinate_printer );
          ( "basic movement check" >:: fun _ ->
            assert_equal (1, 0)
              Entities.Entity.(move (make_enemy 0) Right |> get_position)
-             ~printer:(fun x ->
-               (x |> fst |> string_of_int) ^ (x |> snd |> string_of_int)) );
+             ~printer:coordinate_printer );
        ]
 
 let rec make_dir_list list =
@@ -175,7 +178,8 @@ let specific_enemy_tests =
              [ (0, -1); (1, 0); (0, 1); (-1, 0) ]
              (List.map
                 (fun x -> Entities.Projectile.get_position x)
-                (shoot_around (Entities.Entity.make_enemy 0))) );
+                (shoot_around (Entities.Entity.make_enemy 0)))
+             ~printer:string_of_int_pair_list );
          ( "moss2 test" >:: fun _ ->
            assert_equal (0, 0)
              (move_around
@@ -183,7 +187,8 @@ let specific_enemy_tests =
                 (make_dir_list
                    [
                      "a"; "a"; "a"; "w"; "w"; "w"; "d"; "d"; "d"; "s"; "s"; "s";
-                   ])) );
+                   ]))
+             ~printer:coordinate_printer );
          ( "moss2 shoot test" >:: fun _ ->
            assert_equal (0, 1)
              Entities.Entity.(
@@ -210,11 +215,13 @@ let specific_enemy_tests =
                      "s";
                      "s";
                      "s";
-                   ])) );
+                   ]))
+             ~printer:coordinate_printer );
          ( "Ranged shoot test" >:: fun _ ->
            assert_equal (0, 1)
              Entities.Entity.(
-               shoot Up (make_enemy 2) |> Entities.Projectile.get_position) );
+               shoot Up (make_enemy 2) |> Entities.Projectile.get_position)
+             ~printer:coordinate_printer );
        ]
 
 let test_projectile =
@@ -248,7 +255,8 @@ let test_director =
   >::: [
          ( "test spawn enemy" >:: fun _ ->
            assert_equal true
-             (Assets.Entitymap.has_enemy (0, 1) Director.(get_entitymap dir)) );
+             (Assets.Entitymap.has_enemy (0, 1) Director.(get_entitymap dir))
+             ~printer:(fun x -> string_of_bool x) );
          ( "test display board" >:: fun _ ->
            assert_equal
              (comma_removed_csv "../data/correctprintable.csv")
@@ -289,7 +297,10 @@ let player_tests =
                (" |^| ", " /-\\ ");
                ("/__/ ", "\\--\\ ");
              ]
-             (rotate dir [ Left; Up; Right; Down ]) );
+             (rotate dir [ Left; Up; Right; Down ])
+             ~printer:(fun x ->
+               string_of_list
+                 (List.map (fun (x, y) -> Printf.sprintf "(%s,%s)" x y) x)) );
          ( "test player movement" >:: fun _ ->
            assert_equal (0, 0)
              (player_movement dir
@@ -297,7 +308,8 @@ let player_tests =
                    [
                      "a"; "a"; "a"; "w"; "w"; "w"; "d"; "d"; "d"; "s"; "s"; "s";
                    ]);
-              Director.player_position dir) );
+              Director.player_position dir)
+             ~printer:coordinate_printer );
        ]
 
 let dir3 = Director.create_director "../data/levels/testroom3.csv" "testroom3"
@@ -337,8 +349,7 @@ let enemy_action_test =
                       ]);
                  Director.get_entitymap dir3)
              |> Entities.Entity.get_position)
-             ~printer:(fun x ->
-               string_of_int (x |> fst) ^ string_of_int (x |> snd)) );
+             ~printer:coordinate_printer );
        ]
 
 let dir4 = Director.create_director "../data/levels/testroom4.csv" "testroom4"

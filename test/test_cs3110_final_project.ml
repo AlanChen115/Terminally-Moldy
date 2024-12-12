@@ -115,8 +115,8 @@ let check_correct_position list =
       match dir with
       | Left -> (x - 1, y)
       | Right -> (x + 1, y)
-      | Up -> (x, y + 1)
-      | Down -> (x, y - 1))
+      | Up -> (x, y - 1)
+      | Down -> (x, y + 1))
     (0, 0) dirlist
   = Entities.Entity.get_position entity
 

@@ -672,6 +672,7 @@ let collisions dir =
         | None ->
             if not (List.mem (get_sprite x) [ "o"; ">"; "v"; "<"; "^" ]) then (
               !(dir.player).health <- !(dir.player).health - get_damage x;
+              !(dir.player).kill_streak <- 0;
               kill_projectile_helper dir projectile_position x)
         | Some enemy ->
             if List.mem (get_sprite x) [ "o"; ">"; "v"; "<"; "^" ] then (

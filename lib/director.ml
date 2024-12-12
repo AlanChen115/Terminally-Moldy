@@ -347,18 +347,25 @@ let pad_to_width input width =
 (** Builds a 'health bar', given the [health] amount, [max_health], and output
     [width] *)
 let build_health_bar health max_health width key =
-  let body = if key = "top" then "▄" else "▀" in
-  let fraction = float_of_int health /. float_of_int max_health in
-  let actual_covered = fraction *. float_of_int width in
-  let full_blocks = int_of_float (floor actual_covered) in
-  let main_section = repeat_string body full_blocks in
-  if full_blocks = width then main_section
+  if health = 0 then
+    if width <= 1 then repeat_string " " width
+    else
+      (if key = "top" then "┌" else "└")
+      ^ repeat_string single_horizontal_line (width - 2)
+      ^ if key = "top" then "┐" else "┘"
   else
-    let middle =
-      repeat_string single_horizontal_line (width - full_blocks - 1)
-    in
-    let right = if key = "top" then "┐" else "┘" in
-    main_section ^ middle ^ right
+    let body = if key = "top" then "▄" else "▀" in
+    let fraction = float_of_int health /. float_of_int max_health in
+    let actual_covered = fraction *. float_of_int width in
+    let full_blocks = int_of_float (floor actual_covered) in
+    let main_section = repeat_string body full_blocks in
+    if full_blocks = width then main_section
+    else
+      let middle =
+        repeat_string single_horizontal_line (width - full_blocks - 1)
+      in
+      let right = if key = "top" then "┐" else "┘" in
+      main_section ^ middle ^ right
 
 (** Builds a rectangle on the right side of the board to make space for a hud.*)
 let build_maximal_rect board_view =
@@ -509,8 +516,15 @@ let tack_hud raw dir =
     6 "center" 0;
   hud.(8) <-
     "├" ^ repeat_string single_horizontal_line (full_hud_width - 2) ^ "┤";
+  write_direct_align hud
+    ("Kill Streak: " ^ string_of_int !(dir.player).kill_streak)
+    8 "center" 0;
   hud.(10) <-
     "├" ^ repeat_string single_horizontal_line (full_hud_width - 2) ^ "┤";
+  let until_regen = 10 - (!(dir.killed) mod 10) in
+  write_direct_align hud
+    (string_of_int until_regen ^ " kills until regen")
+    10 "center" 0;
   join_horizontal board_main hud
 (* ┼ ┬ *)
 

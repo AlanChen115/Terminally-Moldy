@@ -160,8 +160,10 @@ let shoot enemy position direction =
       Projectile.create_projectile ~position ~velocity:(0, direction)
         ~damage:(Moss2.get_damage enemy) ~lifespan:1 ()
   | "____O", "__/\\_" ->
-      Projectile.create_projectile ~position ~velocity:(2, direction)
-        ~damage:(Ranged.get_damage enemy) ~lifespan:3 ()
+      Projectile.create_projectile ~position ~velocity:(1, direction)
+        ~damage:(Ranged.get_damage enemy) ~lifespan:3
+        ~sprite_sheet:[ (Up, "↑"); (Down, "↓"); (Left, "←"); (Right, "→") ]
+        ()
   | _ -> failwith "should have all move matched"
 
 let take_damage dmg enemy = enemy.health <- enemy.health - dmg

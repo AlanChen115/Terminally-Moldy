@@ -15,11 +15,7 @@ let get_health entity = entity.health
 
 (*returns a projectile that the enemy shoots*)
 let shoot direction enemy =
-  let projectile_position =
-    match direction with
-    | Left -> ((enemy.position |> fst) - 1, enemy.position |> snd)
-    | Right -> ((enemy.position |> fst) + 1, enemy.position |> snd)
-    | Down -> (enemy.position |> fst, (enemy.position |> snd) - 1)
-    | Up -> (enemy.position |> fst, (enemy.position |> snd) + 1)
-  in
-  shoot enemy projectile_position direction
+  match direction with
+  | Up -> shoot enemy enemy.position Down
+  | Down -> shoot enemy enemy.position Up
+  | x -> shoot enemy enemy.position x

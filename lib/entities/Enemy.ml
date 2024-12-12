@@ -43,8 +43,8 @@ module Deterministic = struct
       match dir with
       | Left -> (fst entity.position - 1, snd entity.position)
       | Right -> (fst entity.position + 1, snd entity.position)
-      | Up -> (fst entity.position, snd entity.position + 1)
-      | Down -> (fst entity.position, snd entity.position - 1)
+      | Up -> (fst entity.position, snd entity.position - 1)
+      | Down -> (fst entity.position, snd entity.position + 1)
     in
     { entity with position = new_position }
 end
@@ -74,8 +74,8 @@ module Moss2 = struct
           match entity.facing with
           | Left -> (fst entity.position - 1, snd entity.position)
           | Right -> (fst entity.position + 1, snd entity.position)
-          | Up -> (fst entity.position, snd entity.position + 1)
-          | Down -> (fst entity.position, snd entity.position - 1)
+          | Up -> (fst entity.position, snd entity.position - 1)
+          | Down -> (fst entity.position, snd entity.position + 1)
         in
         { entity with position = new_position; action_timer = entity.max_timer }
     else entity
@@ -106,29 +106,14 @@ module Ranged = struct
           match entity.facing with
           | Left -> (fst entity.position - 1, snd entity.position)
           | Right -> (fst entity.position + 1, snd entity.position)
-          | Up -> (fst entity.position, snd entity.position + 1)
-          | Down -> (fst entity.position, snd entity.position - 1)
+          | Up -> (fst entity.position, snd entity.position - 1)
+          | Down -> (fst entity.position, snd entity.position + 1)
         in
         { entity with position = new_position; action_timer = entity.max_timer }
     else entity
 end
 
 include Enemy
-
-(**[make position direction sprite] given an image of a enemy makes an enemy at
-   specified direction and position if not specified will use default values*)
-let make ?(position = (0, 0)) ?(direction = Up) sprite hp attack range timer
-    max_timer =
-  {
-    sprite;
-    position;
-    facing = direction;
-    health = hp;
-    damage = attack;
-    range;
-    action_timer = timer;
-    max_timer;
-  }
 
 (**[enemy_types position direction] is a list of enemies at the given position
    and direction default if they are not given*)
@@ -160,8 +145,10 @@ let shoot enemy position direction =
       Projectile.create_projectile ~position ~velocity:(0, direction)
         ~damage:(Moss2.get_damage enemy) ~lifespan:1 ()
   | "____O", "__/\\_" ->
-      Projectile.create_projectile ~position ~velocity:(2, direction)
-        ~damage:(Ranged.get_damage enemy) ~lifespan:3 ()
+      Projectile.create_projectile ~position ~velocity:(1, direction)
+        ~damage:(Ranged.get_damage enemy) ~lifespan:3
+        ~sprite_sheet:[ (Up, "↑"); (Down, "↓"); (Left, "←"); (Right, "→") ]
+        ()
   | _ -> failwith "should have all move matched"
 
 let take_damage dmg enemy = enemy.health <- enemy.health - dmg

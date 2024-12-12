@@ -115,8 +115,8 @@ let check_correct_position list =
       match dir with
       | Left -> (x - 1, y)
       | Right -> (x + 1, y)
-      | Up -> (x, y + 1)
-      | Down -> (x, y - 1))
+      | Up -> (x, y - 1)
+      | Down -> (x, y + 1))
     (0, 0) dirlist
   = Entities.Entity.get_position entity
 
@@ -162,20 +162,34 @@ let move_around entity list =
     |> get_position)
 
 let shoot_around entity =
+  let dir0 =
+    Director.create_director "../data/levels/farmhouse.csv" "farmhouse"
+  in
+  let board = create_board "../data/levels/farmhouse.csv" in
   Entities.Entity.(
-    List.fold_left
-      (fun acc x -> shoot x entity :: acc)
-      [] [ Left; Up; Right; Down ])
+    List.iter
+      (fun x ->
+        get_projectilemap_ref dir0 :=
+          add_projectile !(get_projectilemap_ref dir0) (shoot x entity);
+        Assets.Projectilemap.do_projectile_actions
+          (get_projectilemap_ref dir0)
+          board)
+      [ Left; Up; Right; Down ]);
+
+  as_list !(get_projectilemap_ref dir0)
 
 let specific_enemy_tests =
   "Tests for the movement operation of the entity"
   >::: [
-         ( "moss1 shoot test" >:: fun _ ->
+         ( "moss1 shoot test, all 4 projectiles in same starting space because \
+            shoots relative to planned move and only 1 movment"
+         >:: fun _ ->
            assert_equal
-             [ (0, -1); (1, 0); (0, 1); (-1, 0) ]
+             [ (3, 3) ]
              (List.map
                 (fun x -> Entities.Projectile.get_position x)
-                (shoot_around (Entities.Entity.make_enemy 0))) );
+                (shoot_around (Entities.Entity.make_enemy 0 ~position:(3, 3))))
+             ~printer:string_of_int_pair_list );
          ( "moss2 test" >:: fun _ ->
            assert_equal (0, 0)
              (move_around
@@ -185,7 +199,7 @@ let specific_enemy_tests =
                      "a"; "a"; "a"; "w"; "w"; "w"; "d"; "d"; "d"; "s"; "s"; "s";
                    ])) );
          ( "moss2 shoot test" >:: fun _ ->
-           assert_equal (0, 1)
+           assert_equal (0, 0)
              Entities.Entity.(
                shoot Up (make_enemy 1) |> Entities.Projectile.get_position) );
          ( "Ranged test" >:: fun _ ->
@@ -212,7 +226,7 @@ let specific_enemy_tests =
                      "s";
                    ])) );
          ( "Ranged shoot test" >:: fun _ ->
-           assert_equal (0, 1)
+           assert_equal (0, 0)
              Entities.Entity.(
                shoot Up (make_enemy 2) |> Entities.Projectile.get_position) );
        ]
@@ -222,7 +236,7 @@ let test_projectile =
   >::: [
          ( "tick projectile" >:: fun _ ->
            assert_equal
-             [ (0, 1); (3, 0); (0, -1); (-3, 0) ]
+             [ (3, 0); (0, 4); (0, -2) ]
              Entities.Projectile.(
                List.map get_position
                  (List.map tick_projectile

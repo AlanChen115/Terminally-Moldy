@@ -625,7 +625,8 @@ let do_projectile_actions dir =
 
 let do_enemy_actions dir =
   dir.enemies :=
-    Assets.Entitymap.do_enemy_actions dir.board !(dir.player) !(dir.enemies);
+    Assets.Entitymap.do_enemy_actions dir.board dir.projectiles !(dir.player)
+      !(dir.enemies);
   if !(dir.player).health <= 0 then raise (Dead !(dir.killed)) else ()
 
 let update_gun_states dir =
@@ -640,27 +641,35 @@ let player_position dir = !(dir.player).position
 let get_player dir = !(dir.player)
 let get_board dir = dir.board
 
+let kill_projectile_helper dir projectile_position projectile =
+  dir.projectiles :=
+    remove_projectile projectile_position (get_direction projectile)
+      !(dir.projectiles)
+
 let collisions dir =
   let present_projectiles = as_list !(dir.projectiles) in
   List.iter
     (fun x ->
-      let projectile_position = Entities.Projectile.get_position x in
-      match has_enemy projectile_position !(dir.enemies) with
-      | false -> ()
-      | true ->
-          dir.projectiles :=
-            remove_projectile projectile_position
-              (Entities.Projectile.get_direction x)
-              !(dir.projectiles);
-          let enemy =
-            find_enemy (Entities.Projectile.get_position x) !(dir.enemies)
-          in
-          Entities.Entity.take_damage (Entities.Projectile.get_damage x) enemy;
+      let projectile_position = get_position x in
+      if
+        has_enemy projectile_position !(dir.enemies)
+        || projectile_position = player_position dir
+      then
+        match find_enemy_opt projectile_position !(dir.enemies) with
+        | None ->
+            if not (List.mem (get_sprite x) [ "o"; ">"; "v"; "<"; "^" ]) then (
+              !(dir.player).health <- !(dir.player).health - get_damage x;
+              kill_projectile_helper dir projectile_position x)
+        | Some enemy ->
+            if List.mem (get_sprite x) [ "o"; ">"; "v"; "<"; "^" ] then (
+              Entities.Entity.take_damage
+                (Entities.Projectile.get_damage x)
+                enemy;
+              kill_projectile_helper dir projectile_position x);
 
-          if Entities.Entity.get_health enemy <= 0 then (
-            dir.killed := !(dir.killed) + 1;
-            dir.enemies := remove_enemy projectile_position !(dir.enemies))
-          else ())
+            if Entities.Entity.get_health enemy <= 0 then (
+              dir.killed := !(dir.killed) + 1;
+              dir.enemies := remove_enemy projectile_position !(dir.enemies)))
     present_projectiles
 
 let get_entitymap dir = !(dir.enemies)

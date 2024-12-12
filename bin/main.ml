@@ -22,7 +22,7 @@ let print_board dir print_function =
 let terminal_width = Size.get_columns ()
 let terminal_height = Size.get_rows ()
 let min_terminal_width = 90
-let min_terminal_height = 32
+let min_terminal_height = 33
 
 (* A function that unboxes Some int option, and returns 0 if None is found.*)
 let unbox_option = function

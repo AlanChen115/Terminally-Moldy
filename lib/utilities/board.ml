@@ -13,9 +13,3 @@ module Board = Map.Make (OrderedCoord)
    contains all map operations. *)
 
 type 'a t = 'a Board.t
-
-let print_bindings brd =
-  Board.iter
-    (fun (x, y) value ->
-      print_endline ("(" ^ string_of_int x ^ "," ^ string_of_int y ^ ")"))
-    brd

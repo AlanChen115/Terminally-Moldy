@@ -31,6 +31,3 @@ val enemy_types : ?position:coordinate -> ?direction:direction -> unit -> t list
 val mutate : t -> int -> int -> unit
 (**[mutate enemy other_damage other_health] is the mutant enemy with the health
    and damage from another enemy*)
-
-val is_mutant : t -> bool
-(**[is_mutant enemy] is whether the enemy is a mutant*)

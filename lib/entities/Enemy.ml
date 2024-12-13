@@ -14,10 +14,13 @@ module Enemy = struct
     max_timer : int;
     mutable mutant : bool;
   }
+  (*AF: Enemy is the record type with a image, coordinate, facing, health,
+    damage, range, action_timer, max_timer, and mutant. RI: all int values
+    (health, damage, range, action_timer, max_timer) are not negative, facing is
+    a valid direction*)
 
   let get_sprite ent = if ent.mutant then (" O|O ", "/|_|\\") else ent.sprite
   let get_damage ent = ent.damage
-  let is_mutant ent = ent.mutant
 end
 
 (*Sample enemy 1*)

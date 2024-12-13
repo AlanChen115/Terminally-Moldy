@@ -1,6 +1,9 @@
 open Utilities.Utility
 include Enemy
 
+(**AF: Entity is the same as Enemy except all enemies are an Entities. RI:
+   Entity must be a module in the Enemy.ml file*)
+
 (* Returns the entity moved in the given direction. If not facing in the correct
    direction, turns the entity. Otherwise, changes the postition. *)
 let move = move

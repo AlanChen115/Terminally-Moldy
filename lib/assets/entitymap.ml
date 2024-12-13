@@ -18,9 +18,6 @@ let find_enemy_opt pos (brd : t) = Board.find_opt pos brd
 let remove_enemy = Board.remove
 let enemy_number brd = Board.fold (fun (_, _) x acc -> acc + 1) brd 0
 
-let mutant_number brd =
-  Board.fold (fun (_, _) x acc -> if is_mutant x then acc + 1 else acc) brd 0
-
 let spawn_enemy e_map position enemy_type =
   Board.add position (Entities.Entity.make_enemy ~position enemy_type) e_map
 

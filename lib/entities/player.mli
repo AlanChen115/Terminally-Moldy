@@ -12,17 +12,30 @@ type t = {
   mutable kill_streak : int;
   last_fired_weapon : int;
 }
-(**[t] Is a record containing all internal fields of the player. [sprite] is the
-   image used to represent the player. [position] is the current coordinate
-   position of the player.
+(** Abstraction Function:
+[t] Is a record containing all internal fields of the player. 
+[sprite] is the image used to represent the player based on the current direction they are facing. 
+ [position] is the current coordinate position of the player.
+ [facing] is the direction the player is curently facing.
+ [visionRadius] is how far the player can see in each direction.
+ [hand_gun] is the player's pistol.
+ [secondary] is the player's alternate weapon.
+ [health] is the player's current HP
+ [kill_streak] is the number of enemies the player has killed since taking damage. 
+ [last_fired_weapon] is an integer code indicating which weapon they used last. 1 for handgun, 2 for secondary. 
 
-   More fields may be added in the future.*)
+*)
+(**Representation Invariant: The current [position] of the player must be a mapping in the 
+corresponding Level.board. 
+[VisionRadius] must not be negative. 
+[kill_streak] must not be negative. 
+[last_fired_weapon] must be 1 or 2. *)
 
 val max_player_health : int
 (** [max_player_health] returns the maximum/starting player health. *)
 
 val blank_player : t
-(**[blank_player] returns a player with all values set to the default value. *)
+(**[blank_player] returns a player with all values set to the default values. *)
 
 val create_player_basic :
   ?sprt:directionalImage -> ?direction:direction -> ?vR:int -> coordinate -> t

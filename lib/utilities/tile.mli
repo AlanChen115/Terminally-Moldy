@@ -11,8 +11,9 @@ type tile_type =
   | Wall
   | Void
   | Finish
-      (**[tile_type] is an enumeraton depicting all possible types of tiles in
-         the game.*)
+
+(**[tile_type] is an enumeraton depicting all possible types of tiles in the
+   game.*)
 
 type t = {
   t_type : tile_type;

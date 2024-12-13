@@ -9,11 +9,17 @@ type tile_type =
 type t = {
   t_type : tile_type;
   sprite : image;
-  contents : int (*entity*) list;
 }
 
+(**Abstraction function: t is a record with
+   [ {t_type : tile_type; sprite:image}] where [t_type] represents the type of
+   tile t is, and [sprite] is the image to be displayed to represent the tile
+   during printing. *)
+
+(**Representation Invariant: None*)
+
 let create_tile = function
-  | "V" -> { t_type = Vacant; sprite = ("·····", "·····"); contents = [] }
-  | "W" -> { t_type = Wall; sprite = ("#####", "#####"); contents = [] }
-  | "F" -> { t_type = Finish; sprite = ("0 0 0", " 0 0 "); contents = [] }
-  | _ -> { t_type = Void; sprite = ("     ", "     "); contents = [] }
+  | "V" -> { t_type = Vacant; sprite = ("·····", "·····") }
+  | "W" -> { t_type = Wall; sprite = ("#####", "#####") }
+  | "F" -> { t_type = Finish; sprite = ("0 0 0", " 0 0 ") }
+  | _ -> { t_type = Void; sprite = ("     ", "     ") }

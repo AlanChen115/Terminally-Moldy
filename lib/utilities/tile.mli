@@ -12,19 +12,14 @@ type tile_type =
   | Void
   | Finish
       (**[tile_type] is an enumeraton depicting all possible types of tiles in
-         the game.
-
-         Initially, this will be just Vacant and Wall, but make code flexible to
-         account for new types down the line. *)
+         the game.*)
 
 type t = {
   t_type : tile_type;
   sprite : Utility.image;
-  contents : (*entitty*) int list;
 }
-(**[t] is a record with all relevant data of a tile.
-
-   This is subject to change should we decide to add new fields to the record.*)
+(**[t] is a record with all relevant data of a tile. [t_type] is the type of the
+   tile [sprite] is the image that should be displayed when printing *)
 
 val create_tile : string -> t
 (**[create] will return a new empty [tile] of type dependent on [string] passed

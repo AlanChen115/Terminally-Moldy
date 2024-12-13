@@ -367,7 +367,9 @@ let build_health_bar health max_health width key =
         repeat_string single_horizontal_line (width - full_blocks - 1)
       in
       let right = if key = "top" then "┐" else "┘" in
-      main_section ^ middle ^ right
+      let untrimmed_answer = main_section ^ middle ^ right in
+      if get_real_length untrimmed_answer = width then untrimmed_answer
+      else repeat_string " " width
 
 (** Builds a rectangle on the right side of the board to make space for a hud.*)
 let build_maximal_rect board_view =

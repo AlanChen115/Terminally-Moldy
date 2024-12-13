@@ -3,39 +3,52 @@ open Game.Director
 open Terminal
 
 exception IncorrectInput
-exception Quit
-exception Back
-exception Done
+(**[IncorrectInput] is thrown when the user enters in an invalid command. *)
 
+exception Quit
+(**[Quit] is thrown then the player quits the game. *)
+
+exception Back
+(**[Back] is thrown then the player goes back in the menu. *)
+
+exception Done
+(**[Done] is thrown when the game is over. *)
+
+(**[print_board dir print_function] Using [print_function] display the current
+   game state to the terminal. *)
 let print_board dir print_function =
-  let sample =
-    Director.display_board dir
-    (* display_board (get_seen_board (create_board "data/levels/testroom2.csv")
-       blank_player) *)
-  in
-  (* while true do *)
+  let sample = Director.display_board dir in
+
   ignore (Sys.command "clear");
   List.iter print_function sample
 
-(* done *)
-
+(**[terminal_width] returns the current size of the terminal. *)
 let terminal_width = Size.get_columns ()
-let terminal_height = Size.get_rows ()
-let min_terminal_width = 90
-let min_terminal_height = 33
-let print_debug_info = false
 
-(* A function that unboxes Some int option, and returns 0 if None is found.*)
+(**[terminal_height] returns the current height of the terminal. *)
+let terminal_height = Size.get_rows ()
+
+(**[min_terminal_width] is the miminum terminal width in order to display the
+   game properly. *)
+let min_terminal_width = 90
+
+(**[min_terminal_height] is the minimum height in order to display the game
+   properly. *)
+let min_terminal_height = 33
+
+(** [unbox_option o] unpacks an option [o]. If none, returns a default value of
+    0. If some x, returns x. *)
 let unbox_option = function
   | Some x -> x
   | None -> 0
 
-(** A function that checks whether the terminal view is too small. *)
+(**[invalid_terminal_size ()] returns whether or not the current terminal size
+   is big enough to display the HUD properly. *)
 let invalid_terminal_size () =
   unbox_option terminal_height < min_terminal_height
   || unbox_option terminal_width < min_terminal_width
 
-(* A function which prints the given string centered on the screen. *)
+(**[print_midle str] prints [str] centered on the screen. *)
 let print_middle str =
   let space_width = guess_printed_width " " in
   let space_number =
@@ -43,8 +56,9 @@ let print_middle str =
   in
   print_endline (String.make space_number ' ' ^ str)
 
-(* A level selector function. Handles invalid inputs and returns the relative
-   filename of a map. *)
+(**[level_select ()] allows the player to select the level they would like to
+   play on, and returns the corresponding files. Raises: If the player gives an
+   incorrect input, print a friendly message and allow them to try again. *)
 let rec level_select () =
   let _ = Sys.command "clear" in
   print_endline
@@ -68,22 +82,27 @@ let rec level_select () =
           Thread.delay 1.0;
           level_select ())
 
-(**[spawned] is the current number of enemies in the game. *)
+(**[spawn_count] is the current number of enemies in the game. *)
 let spawn_count = ref 0
 
-(*Starts the game with the player on the correct square idk if we want the
-  things in here in here*)
+(**[start_game dir spawn] spawns new enemies (using the spawning function
+   [spawn] and allows the player to make an action based on the game data in
+   [dir].
+
+   The player is allowed to move in the four directions, fire or reload either
+   of their weapons.
+
+   Raises: Should the player give an incorrect input, will print a friendly
+   message and allow them to try again after a second. *)
 let rec start_game (dir : Director.t) spawn =
-  (* if !spawn_count = 0 then spawn_enemy dir (0, 0) 1; spawn_count := 1 +
-     !spawn_count; *)
   spawn dir;
   print_board dir print_endline;
   print_endline
     "\n\
      Please use WASD to move, 1 to fire primary gun or 2 for secondary in \
      direction facing, \n\
-     reload 1 and reload 2 to reload primary and secondary respectively, \
-     'quit' to quit the \n\
+     \"reload 1\" and \"reload 2\" to reload primary and secondary \
+     respectively, 'quit' to quit the \n\
      game, or 'back' to return to the menu.";
   let command = String.uppercase_ascii (read_line ()) in
   let newBoard command =
@@ -104,17 +123,12 @@ let rec start_game (dir : Director.t) spawn =
           print_endline
             "\nHmm- didn't recognize that command. Please try again!"
         in
-        Thread.delay 2.0;
+        Thread.delay 1.0;
         start_game dir spawn
   in
   ();
-  if print_debug_info then
-    Printf.printf "Enemies: %i\nKilled: %i\nHealth: %i\nStreak: %i\n "
-      (enemy_count dir) (killed_count dir) (health dir) (kill_streak dir);
   newBoard command;
   try
-    update_gun_states dir;
-
     do_enemy_actions dir;
     collisions dir;
     do_projectile_actions dir;
@@ -125,13 +139,10 @@ let rec start_game (dir : Director.t) spawn =
   | IncorrectInput -> start_game dir spawn
   | Dead k ->
       ignore (Sys.command "clear");
-      Printf.printf "\t\tGAME OVER\n\n\t You killed %i enemies" k;
+      Printf.printf "\t\tGAME OVER\n\n\t You killed %i enemies\n" k;
       raise Done
 
-(*Whatever continue is supposed to do *)
-let continue i = print_endline "I don't know what to do with this"
-
-(* The printing code for the currently-used menu. *)
+(** [print_menu_1 ()] displays the main menu of the game. *)
 let print_menu_1 () =
   ignore (Sys.command "clear");
   print_endline "\n\n";
@@ -140,6 +151,8 @@ let print_menu_1 () =
   print_middle "QUIT\n\n";
   print_middle "Enter START to start"
 
+(**[terminal_too_small_message ()] prints out a friendly message if the terminal
+   is too small. User is forced to restart the program. *)
 let terminal_too_small_message () =
   print_endline "Hmm, your terminal view is a bit too small.";
   print_endline
@@ -157,8 +170,9 @@ let terminal_too_small_message () =
   let _ = read_line () in
   ()
 
-(* The main menu handler code. Prints the main menu and handles game
-   starting. *)
+(** [main_menu ()] simulates the main menu of the game. Allows the player
+    whether to start or quit the game. Raises: If the player gives an incorrect
+    input, displays a friendly message and allows them to try again. *)
 let rec main_menu () =
   if invalid_terminal_size () then terminal_too_small_message ()
   else (
@@ -182,6 +196,5 @@ let rec main_menu () =
     | Back -> main_menu ()
     | Done -> ())
 
-(* Starts the program. Can choose different driver code in the future once the
-   real game is in place. *)
+(**Begins the program. *)
 let _ = main_menu ()

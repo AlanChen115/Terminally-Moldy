@@ -1,5 +1,7 @@
 open Utility
 
+(**[OrderedCoord] is a module that utilizes type [coordinate] and gives it a
+   compare function to become an ordered type. *)
 module OrderedCoord : Map.OrderedType with type t = coordinate = struct
   type t = coordinate
 
@@ -13,9 +15,3 @@ module Board = Map.Make (OrderedCoord)
    contains all map operations. *)
 
 type 'a t = 'a Board.t
-
-let print_bindings brd =
-  Board.iter
-    (fun (x, y) value ->
-      print_endline ("(" ^ string_of_int x ^ "," ^ string_of_int y ^ ")"))
-    brd

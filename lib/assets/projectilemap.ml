@@ -6,6 +6,15 @@ include Utilities.Board
 
 type t = Entities.Projectile.projectile list Utilities.Board.t
 
+(**Abstraction Function: The Map
+   [ [(k1,[v11...v1a]), (k2,[v21...v2b])... (kn,[vn1...vnm])]] contained in the
+   board represents the collection of projectiles where each value is a list of
+   all projectiles at that coordinate , and its position is its corresponding
+   key ki in the map. The empty map represents a game with no projectiles. *)
+
+(**Representation Invariant: When utilized with a corresponding level board, no
+   projectiles may exist inside wall tiles.*)
+
 let create_projectile_map = Board.empty
 
 let add_projectile (active_set : t) (bullet : Entities.Projectile.projectile) :

@@ -9,9 +9,16 @@ include Utilities.Board
 
 type t = Entities.Entity.t Board.t
 
-let enemy_map = Board.empty
-(*this is the reference fo the map of enemies*)
+(**Abstraction Function: The Map [ [(k1,v1), (k2,v2)... (kn,vn)]] contained in
+   the board represents the collection of enemies on the board where each enemy
+   is a value vi, and its position is its corresponding key ki in the map. The
+   empty map represents a game with no enemies. *)
 
+(**Representation Invariant: No two entities may be at the same loation. When
+   used with a corresponding Level.t, to enemies are allowed to exist on
+   non-standable tiles. *)
+
+let enemy_map = Board.empty
 let has_enemy pos (brd : t) = Board.mem pos brd
 let find_enemy pos (brd : t) = Board.find pos brd
 let find_enemy_opt pos (brd : t) = Board.find_opt pos brd

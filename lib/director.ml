@@ -408,11 +408,11 @@ let write_direct_align hud str line_num align padding =
     failwith "Expected non-negative hud write padding."
   else
     let padded_string =
-      (if align = "left" then String.make padding ' ' else "")
+      (if align = "left" then repeat_string " " padding else "")
       ^ str
-      ^ if align = "right" then String.make padding ' ' else ""
+      ^ if align = "right" then repeat_string " " padding else ""
     in
-    let available_space = get_real_length hud.(0) - 2 in
+    let available_space = get_real_length hud.(line_num + 1) - 2 in
     if available_space < get_real_length padded_string then
       failwith
         (str
@@ -420,12 +420,17 @@ let write_direct_align hud str line_num align padding =
         ^ string_of_int (line_num + 1)
         ^ ", which is longer than the "
         ^ string_of_int available_space
-        ^ " characters available on the line. ")
+        ^ " characters available on the line. The input string is "
+        ^ string_of_int (get_real_length str)
+        ^ " long.")
     else
       let write_pos =
         match align with
         | "left" -> 1
-        | "right" -> get_real_length hud.(0) - get_real_length padded_string - 1
+        | "right" ->
+            get_real_length hud.(line_num + 1)
+            - get_real_length padded_string
+            - 1
         | "center" -> 1 + ((available_space - get_real_length padded_string) / 2)
         | x ->
             failwith
@@ -540,6 +545,77 @@ let tack_hud raw dir =
   write_direct_align hud
     (string_of_int until_regen ^ " kills until regen")
     10 "center" 0;
+  hud.(top_of_gun_info + 7) <-
+    overwrite
+      (overwrite
+         hud.(top_of_gun_info + 2)
+         (repeat_string single_horizontal_line (full_hud_width - 2))
+         1)
+      "┼" (full_hud_width / 2);
+  let pistol = player.hand_gun in
+  let cannon = player.secondary in
+  ();
+  write_direct_align hud
+    ("Ammo: "
+    ^ string_of_int (Pistol.get_ammo_count pistol)
+    ^ "/"
+    ^ string_of_int (Pistol.get_clip_size pistol))
+    (top_of_gun_info + 7) "left" 2;
+
+  write_direct_position hud
+    ("Ammo: "
+    ^ string_of_int (Cannon.get_ammo_count cannon)
+    ^ "/"
+    ^ string_of_int (Cannon.get_clip_size cannon))
+    (top_of_gun_info + 7) 16;
+  write_direct_position hud
+    (build_health_bar
+       (Pistol.get_ammo_count pistol)
+       (Pistol.get_clip_size pistol)
+       11 "top")
+    20 1;
+  write_direct_position hud
+    (build_health_bar
+       (Pistol.get_ammo_count pistol)
+       (Pistol.get_clip_size pistol)
+       11 "bottom")
+    21 1;
+  write_direct_position hud
+    (build_health_bar
+       (Cannon.get_ammo_count cannon)
+       (Cannon.get_clip_size cannon)
+       11 "top")
+    20 15;
+  write_direct_position hud
+    (build_health_bar
+       (Cannon.get_ammo_count cannon)
+       (Cannon.get_clip_size cannon)
+       11 "bottom")
+    21 15;
+  hud.(23) <-
+    overwrite
+      (overwrite hud.(23)
+         (repeat_string single_horizontal_line (full_hud_width - 2))
+         1)
+      "┼" (full_hud_width / 2);
+  hud.(23) <- "├" ^ grab_real_substring hud.(23) 1 (full_hud_width - 2) ^ "┤";
+  let pistol_status_text =
+    match Pistol.get_state pistol with
+    | Reloading ->
+        "Wait " ^ string_of_int (snd (Pistol.get_reload_time pistol)) ^ "secs."
+    | Empty -> "Empty!"
+    | Idle | Fired -> "Ready."
+  in
+  let cannon_status_text =
+    match Cannon.get_state cannon with
+    | Reloading ->
+        "Wait " ^ string_of_int (snd (Cannon.get_reload_time cannon)) ^ " secs"
+    | Empty -> "Empty!"
+    | Idle | Fired -> "Ready."
+  in
+  ();
+  write_direct_position hud pistol_status_text 24 1;
+  write_direct_position hud cannon_status_text 24 15;
   join_horizontal board_main hud
 (* ┼ ┬ *)
 

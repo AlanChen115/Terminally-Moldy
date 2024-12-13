@@ -12,6 +12,7 @@ type t = {
   mutable kill_streak : int;
   last_fired_weapon : int;
 }
+(*AF and RI in MLI. *)
 
 let blank_player =
   {

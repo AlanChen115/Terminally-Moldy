@@ -602,18 +602,14 @@ let tack_hud raw dir =
   let pistol_status_text =
     match Pistol.get_state pistol with
     | Reloading ->
-        "Wait "
-        ^ string_of_int (snd (Pistol.get_reload_time pistol) - 1)
-        ^ "secs."
+        "Wait " ^ string_of_int (snd (Pistol.get_reload_time pistol)) ^ "secs."
     | Empty -> "Empty!"
     | Idle | Fired -> "Ready."
   in
   let cannon_status_text =
     match Cannon.get_state cannon with
     | Reloading ->
-        "Wait "
-        ^ string_of_int (snd (Cannon.get_reload_time cannon) - 1)
-        ^ " secs"
+        "Wait " ^ string_of_int (snd (Cannon.get_reload_time cannon)) ^ " secs"
     | Empty -> "Empty!"
     | Idle | Fired -> "Ready."
   in

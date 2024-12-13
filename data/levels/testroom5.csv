@@ -1,9 +1,9 @@
-V,E,E,E,E,F,E,W,W
-V,E,E,E,E,E,W,V,E
+V,E,V,E,V,F,E,W,W
+V,E,E,E,V,E,W,V,E
 V,E,W,V,W,W,E,F,W
 V,E,W,E,E,E,V,E,E
 V,V,V,V,V,E,W,W,E
 E,E,V,W,E,E,W,W,W
 E,V,V,E,W,E,V,E,W
-E,W,W,E,E,W,V,E,E
-E,V,W,E,E,E,W,E,E
+E,W,W,E,E,W,V
+E,V,W,E,E,E,W

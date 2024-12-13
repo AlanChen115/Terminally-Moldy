@@ -487,7 +487,8 @@ let dummy_projectile_map =
   Director.fire_gun dir6 "Pistol";
   Director.fire_gun dir6 "Cannon";
   Director.fire_gun dir6 "Pistol";
-  Director.fire_gun dir6 "Pistol"
+  Director.fire_gun dir6 "Pistol";
+  Director.spawn_enemies
 
 let test_printing =
   "test more printing"

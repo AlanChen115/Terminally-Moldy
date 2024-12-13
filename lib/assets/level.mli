@@ -9,9 +9,9 @@ open Entities.Projectile
 type board
 (**[board] represents a data type storing all tiles in the map. .*)
 
-exception FileNotFound
+exception FileNotFound of string
 (**[FileNotFound] will be raised if the corresponding CSV file to create a board
-   cannot be found. *)
+   cannot be found where string is the file that was attempted. *)
 
 val create_board : string -> board
 (**[create_board file] given a string [file] location, will attempt to create

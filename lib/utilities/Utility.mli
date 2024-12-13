@@ -1,5 +1,5 @@
 type coordinate = int * int
-(**[coordinate] is a coordinate on the map. *)
+(**[coordinate] is a coordinate on the map to be interpreted as (x,y) *)
 
 type image = string * string
 (**[image] is a representation of a tile when printed out to the console.

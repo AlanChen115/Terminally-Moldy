@@ -162,13 +162,6 @@ let horizontal_line_merge (brd : Assets.Level.board) x y =
       | Finish | Void -> " "
       | Vacant -> "·"
 
-let has_neighboring brd x y =
-  (Board.mem (x, y) brd && (Board.find (x, y) brd).t_type != Void)
-  || (Board.mem (x + 1, y) brd && (Board.find (x + 1, y) brd).t_type != Void)
-  || (Board.mem (x, y + 1) brd && (Board.find (x, y + 1) brd).t_type != Void)
-  || Board.mem (x + 1, y + 1) brd
-     && (Board.find (x + 1, y + 1) brd).t_type != Void
-
 let get_corner_piece (brd : Assets.Level.board) x y =
   let top_left =
     if has_tile (x, y) brd then (find_tile (x, y) brd).t_type else Void

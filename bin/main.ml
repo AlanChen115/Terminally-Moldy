@@ -82,9 +82,6 @@ let rec level_select () =
           Thread.delay 1.0;
           level_select ())
 
-(**[spawn_count] is the current number of enemies in the game. *)
-let spawn_count = ref 0
-
 (**[start_game dir spawn] spawns new enemies (using the spawning function
    [spawn] and allows the player to make an action based on the game data in
    [dir].

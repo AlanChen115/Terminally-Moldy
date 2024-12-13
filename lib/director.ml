@@ -356,7 +356,7 @@ let pad_to_width input width =
 (** Builds a 'health bar', given the [health] amount, [max_health], and output
     [width] *)
 let build_health_bar health max_health width key =
-  if health <= 0 then
+  if health = 0 then
     if width <= 1 then repeat_string " " width
     else
       (if key = "top" then "┌" else "└")
@@ -545,6 +545,81 @@ let tack_hud raw dir =
   write_direct_align hud
     (string_of_int until_regen ^ " kills until regen")
     10 "center" 0;
+  hud.(top_of_gun_info + 7) <-
+    overwrite
+      (overwrite
+         hud.(top_of_gun_info + 2)
+         (repeat_string single_horizontal_line (full_hud_width - 2))
+         1)
+      "┼" (full_hud_width / 2);
+  let pistol = player.hand_gun in
+  let cannon = player.secondary in
+  ();
+  write_direct_align hud
+    ("Ammo: "
+    ^ string_of_int (Pistol.get_ammo_count pistol)
+    ^ "/"
+    ^ string_of_int (Pistol.get_clip_size pistol))
+    (top_of_gun_info + 7) "left" 2;
+
+  write_direct_position hud
+    ("Ammo: "
+    ^ string_of_int (Cannon.get_ammo_count cannon)
+    ^ "/"
+    ^ string_of_int (Cannon.get_clip_size cannon))
+    (top_of_gun_info + 7) 16;
+  write_direct_position hud
+    (build_health_bar
+       (Pistol.get_ammo_count pistol)
+       (Pistol.get_clip_size pistol)
+       11 "top")
+    20 1;
+  write_direct_position hud
+    (build_health_bar
+       (Pistol.get_ammo_count pistol)
+       (Pistol.get_clip_size pistol)
+       11 "bottom")
+    21 1;
+  write_direct_position hud
+    (build_health_bar
+       (Cannon.get_ammo_count cannon)
+       (Cannon.get_clip_size cannon)
+       11 "top")
+    20 15;
+  write_direct_position hud
+    (build_health_bar
+       (Cannon.get_ammo_count cannon)
+       (Cannon.get_clip_size cannon)
+       11 "bottom")
+    21 15;
+  hud.(23) <-
+    overwrite
+      (overwrite hud.(23)
+         (repeat_string single_horizontal_line (full_hud_width - 2))
+         1)
+      "┼" (full_hud_width / 2);
+  hud.(23) <- "├" ^ grab_real_substring hud.(23) 1 (full_hud_width - 2) ^ "┤";
+  let pistol_status_text =
+    match Pistol.get_state pistol with
+    | Reloading ->
+        "Wait "
+        ^ string_of_int (snd (Pistol.get_reload_time pistol) - 1)
+        ^ "secs."
+    | Empty -> "Empty!"
+    | Idle | Fired -> "Ready."
+  in
+  let cannon_status_text =
+    match Cannon.get_state cannon with
+    | Reloading ->
+        "Wait "
+        ^ string_of_int (snd (Cannon.get_reload_time cannon) - 1)
+        ^ " secs"
+    | Empty -> "Empty!"
+    | Idle | Fired -> "Ready."
+  in
+  ();
+  write_direct_position hud pistol_status_text 24 1;
+  write_direct_position hud cannon_status_text 24 15;
   join_horizontal board_main hud
 (* ┼ ┬ *)
 

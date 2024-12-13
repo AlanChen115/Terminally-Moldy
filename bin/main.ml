@@ -23,7 +23,6 @@ let terminal_width = Size.get_columns ()
 let terminal_height = Size.get_rows ()
 let min_terminal_width = 90
 let min_terminal_height = 33
-let print_debug_info = false
 
 (* A function that unboxes Some int option, and returns 0 if None is found.*)
 let unbox_option = function
@@ -108,15 +107,9 @@ let rec start_game (dir : Director.t) spawn =
         start_game dir spawn
   in
   ();
-  if print_debug_info then
-    Printf.printf
-      "Enemies: %i\nKilled: %i\nHealth: %i\nMutants: %i\nStreak: %i\n "
-      (enemy_count dir) (killed_count dir) (health dir) (mutants dir)
-      (kill_streak dir);
   newBoard command;
   try
     update_gun_states dir;
-
     do_enemy_actions dir;
     collisions dir;
     do_projectile_actions dir;

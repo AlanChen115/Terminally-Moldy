@@ -1,46 +1,42 @@
 open Projectile
 open Utilities.Utility
 
-module type Gun = sig
-  type t
-
+module type Base_Gun = sig
   type gun_states =
     | Empty
     | Reloading
     | Idle
     | Fired
 
-  type gun = {
+  type t = {
     state : gun_states;
     clip_size : int;
     ammo_count : int;
     reload_time : int * int;
   }
 
-  val get_reload_time : gun -> int * int
-  val get_ammo_count : gun -> int
-  val get_clip_size : gun -> int
-  val get_state : gun -> gun_states
-  val get_state : gun -> gun_states
-  val reload_gun : gun -> gun
-  val tick_gun : gun -> gun
+  val get_reload_time : t -> int * int
+  val get_ammo_count : t -> int
+  val get_clip_size : t -> int
+  val get_state : t -> gun_states
+  val get_state : t -> gun_states
+  val reload_gun : t -> t
+  val tick_gun : t -> t
 end
 
-module Base_Gun : Gun = struct
+module Base_Gun_Written : Base_Gun = struct
   type gun_states =
     | Empty
     | Reloading
     | Idle
     | Fired
 
-  type gun = {
+  type t = {
     state : gun_states;
     clip_size : int;
     ammo_count : int;
     reload_time : int * int;
   }
-
-  type t = gun
 
   let get_reload_time gun = gun.reload_time
   let get_ammo_count gun = gun.ammo_count
@@ -65,23 +61,15 @@ module Base_Gun : Gun = struct
     | Fired -> { gun with state = Idle }
 end
 
-module type helper_gun_sig = sig
-  include Gun
+module type Create_Full_Gun = sig
+  include Base_Gun
 
   val create : t
-  val get_reload_time : t -> int * int
-  val get_ammo_count : t -> int
-  val get_clip_size : t -> int
-  val get_state : t -> gun_states
-  val reload_gun : t -> t
-  val tick_gun : t -> t
   val fire_gun : t -> coordinate -> direction -> t * projectile list
 end
 
-module Pistol : helper_gun_sig = struct
-  include Base_Gun
-
-  type t = gun
+module Pistol : Create_Full_Gun = struct
+  include Base_Gun_Written
 
   let create =
     { state = Idle; clip_size = 6; ammo_count = 6; reload_time = (1, 1) }
@@ -103,10 +91,8 @@ module Pistol : helper_gun_sig = struct
     else (gun, [])
 end
 
-module Cannon : helper_gun_sig = struct
-  include Base_Gun
-
-  type t = gun
+module Cannon : Create_Full_Gun = struct
+  include Base_Gun_Written
 
   let create =
     { state = Idle; clip_size = 1; ammo_count = 1; reload_time = (4, 4) }

@@ -474,6 +474,37 @@ let projectile_map_test_p2 =
                  | Some x -> List.hd x)) );
        ]
 
+let dir6 = Director.create_director "../data/levels/testroom5.csv" "testroom5"
+let board = create_board "../data/levels/testroom5.csv"
+
+let dummy_projectile_map =
+  Director.spawn_enemy dir6 (0, 2) 1;
+  Director.spawn_enemy dir6 (6, 1) 2;
+  (Director.get_player dir6).health <- 3;
+  List.iter
+    (fun x -> move x dir6)
+    (make_dir_list (string_list_of_string "aaaaaddddd"));
+  Director.fire_gun dir6 "Pistol";
+  Director.fire_gun dir6 "Cannon";
+  Director.fire_gun dir6 "Pistol";
+  Director.fire_gun dir6 "Pistol"
+
+let test_printing =
+  "test more printing"
+  >::: [
+         ( "test display board" >:: fun _ ->
+           assert_equal
+             (comma_removed_csv "../data/extensive_correctprintable.csv")
+             ((List.map (fun str ->
+                   String.map
+                     (fun c ->
+                       if c = ' ' then 'S' else if c = ',' then 'C' else c)
+                     str))
+                (Director.display_board dir6))
+             ~printer:(fun x ->
+               List.fold_right (fun x acc -> x ^ "\n" ^ acc) x "") );
+       ]
+
 let collisions_dir =
   let coll_dir = create_director "../data/levels/testroom.csv" "Test" in
   spawn_projectile
@@ -522,6 +553,7 @@ let tests =
     projectile_map_test_p2;
     collisions_test;
     mutant_test;
+    test_printing;
   ]
 
 let _ = List.iter run_test_tt_main tests

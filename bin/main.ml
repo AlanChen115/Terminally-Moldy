@@ -101,8 +101,8 @@ let rec start_game (dir : Director.t) spawn =
     "\n\
      Please use WASD to move, 1 to fire primary gun or 2 for secondary in \
      direction facing, \n\
-     reload 1 and reload 2 to reload primary and secondary respectively, \
-     'quit' to quit the \n\
+     \"reload 1\" and \"reload 2\" to reload primary and secondary \
+     respectively, 'quit' to quit the \n\
      game, or 'back' to return to the menu.";
   let command = String.uppercase_ascii (read_line ()) in
   let newBoard command =
@@ -129,7 +129,6 @@ let rec start_game (dir : Director.t) spawn =
   ();
   newBoard command;
   try
-    update_gun_states dir;
     do_enemy_actions dir;
     collisions dir;
     do_projectile_actions dir;
@@ -140,7 +139,7 @@ let rec start_game (dir : Director.t) spawn =
   | IncorrectInput -> start_game dir spawn
   | Dead k ->
       ignore (Sys.command "clear");
-      Printf.printf "\t\tGAME OVER\n\n\t You killed %i enemies" k;
+      Printf.printf "\t\tGAME OVER\n\n\t You killed %i enemies\n" k;
       raise Done
 
 (** [print_menu_1 ()] displays the main menu of the game. *)

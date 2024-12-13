@@ -9,20 +9,30 @@ include Utilities.Board
 type board = Utilities.Tile.t Board.t
 (**[board] is a map from coordinates to tiles. *)
 
-exception FileNotFound
+(**Abstraction Function: The Map [ [(k1,v1), (k2,v2)... (kn,vn)]] contained in
+   the board represents the collection of tiles on the board where each tile is
+   a value vi, and its position is its corresponding key ki in the map. The
+   empty map represents a game with no tiles. *)
+
+(**Representation Invariant: No two tiles may have the same mapping. *)
+
+exception FileNotFound of string
 
 let create_board file =
-  let loaded_file = Csv.load file in
-  let board_data =
-    (*iterates over the csv using index cord system*)
-    List.mapi
-      (fun y_index lst ->
-        List.mapi
-          (fun x_index cell_type -> ((x_index, y_index), create_tile cell_type))
-          lst)
-      loaded_file
-  in
-  Board.of_list (List.flatten board_data)
+  try
+    let loaded_file = Csv.load file in
+    let board_data =
+      (*iterates over the csv using index cord system*)
+      List.mapi
+        (fun y_index lst ->
+          List.mapi
+            (fun x_index cell_type ->
+              ((x_index, y_index), create_tile cell_type))
+            lst)
+        loaded_file
+    in
+    Board.of_list (List.flatten board_data)
+  with _ -> raise (FileNotFound file)
 
 let get_tile cord bord = Board.find_opt cord bord
 

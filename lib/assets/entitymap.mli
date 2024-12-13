@@ -9,15 +9,19 @@ type t
 (**[t] represents a map containing all existing enemies in the game. *)
 
 val enemy_map : t
-(**[enemy_map] is an enemy map with noting added to it. *)
+(**[enemy_map] is an enemy map with nothing added to it. *)
 
 val spawn_enemy : t -> coordinate -> int -> t
-(**[spawn_enemy enemies coordinate enemy_type] adds an enemy of type
-   [enemy_type] at the location [coordinate]*)
+(**[spawn_enemy enemy coordinate enemy_type] adds an enemy of type [enemy_type]
+   at the location [coordinate]*)
 
 val do_enemy_actions :
   Level.board -> Projectilemap.t ref -> Entities.Player.t -> t -> t
-(**[do_enemy_actions board] goes through all enemies and does their actions*)
+(**[do_enemy_actions board projectiles player enemies ] simulates one tick for
+   every enemy in [enemies] and returns the updated enemy_map. Enemy decisions
+   are based on the [player], and enemies may shoot projectiles which are added
+   to [projectiles]. If enemies move on top of each other, they will merge
+   together and become mutants. *)
 
 val has_enemy : coordinate -> t -> bool
 (**[has_enemy coor t] returns whether or not an enemy exists at a coordinate

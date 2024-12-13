@@ -1,5 +1,7 @@
 open Utility
 
+(**[OrderedCoord] is a module that utilizes type [coordinate] and gives it a
+   compare function to become an ordered type. *)
 module OrderedCoord : Map.OrderedType with type t = coordinate = struct
   type t = coordinate
 

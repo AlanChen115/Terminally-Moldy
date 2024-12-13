@@ -259,6 +259,17 @@ let test_director =
                 (Director.display_board_without_hud dir))
              ~printer:(fun x ->
                List.fold_right (fun x acc -> x ^ "\n" ^ acc) x "") );
+         ( "test display board w/ hud" >:: fun _ ->
+           assert_equal
+             (comma_removed_csv "../data/correctprintablewithhud.csv")
+             ((List.map (fun str ->
+                   String.map
+                     (fun c ->
+                       if c = ' ' then 'S' else if c = ',' then 'C' else c)
+                     str))
+                (Director.display_board dir))
+             ~printer:(fun x ->
+               List.fold_right (fun x acc -> x ^ "\n" ^ acc) x "") );
          ( "test enemy spawn limit" >:: fun _ ->
            assert_equal 10
              (for i = 0 to 100 do

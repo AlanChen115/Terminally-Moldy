@@ -270,6 +270,28 @@ let test_director =
                 (Director.display_board dir))
              ~printer:(fun x ->
                List.fold_right (fun x acc -> x ^ "\n" ^ acc) x "") );
+         ( "test display board w/ hud + projectile + altered health + bullets \
+            fired. "
+         >:: fun _ ->
+           let dir42345 =
+             Director.create_director "../data/levels/truehallofdaedalus.csv"
+               "True Hall of Daedalus"
+           in
+           (Director.get_player dir42345).health <- 4;
+           let proj = Entities.Projectile.create_projectile () in
+           Director.spawn_projectile proj dir42345;
+           Director.fire_gun dir42345 "Pistol";
+           Director.fire_gun dir42345 "Cannon";
+           assert_equal
+             (comma_removed_csv "../data/printingwhudwtestbars.csv")
+             ((List.map (fun str ->
+                   String.map
+                     (fun c ->
+                       if c = ' ' then 'S' else if c = ',' then 'C' else c)
+                     str))
+                (Director.display_board dir42345))
+             ~printer:(fun x ->
+               List.fold_right (fun x acc -> x ^ "\n" ^ acc) x "") );
          ( "test enemy spawn limit" >:: fun _ ->
            assert_equal 10
              (for i = 0 to 100 do
